@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#4f7758" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Qalbu App v1.3.4 — Komunitas & Mutaba'ah Ramadhan</title>
+  <title>Qalbu App v1.3.5 — Komunitas & Mutaba'ah Ramadhan</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -860,27 +860,21 @@
     }
 
 
-    /* STICKY ACTION DOCK DI ATAS BOTTOM NAV (INSTAN TANPA DELAY) */
+    /* ACTION DOCK DI BAWAH KONTEN (TIDAK MENUTUPI DAFTAR CEKLIS) */
     .sticky-action-dock {
-      position: fixed;
-      left: 50%;
-      transform: translate3d(-50%, 0, 0);
-      bottom: calc(82px + env(safe-area-inset-bottom));
-      width: calc(100% - 32px);
-      max-width: 428px;
-      z-index: 35;
-      background: rgba(244, 247, 244, 0.96);
-      padding: 6px;
+      position: relative;
+      width: 100%;
+      margin-top: 10px;
+      margin-bottom: 18px;
+      z-index: 5;
+      background: transparent;
+      padding: 0;
       border-radius: 18px;
-      box-shadow: 0 8px 22px rgba(24, 36, 27, 0.14);
-      border: 1px solid var(--sage-200);
-      display: none;
+      box-shadow: none;
+      border: none;
+      display: block;
       transition: none !important;
       animation: none !important;
-    }
-
-    .page-view.active .sticky-action-dock {
-      display: block;
     }
 
     /* KARTU TUMPUKAN (STACKED DECK) MENU KOMUNITAS */
@@ -1038,7 +1032,7 @@
         <path d="M18.5 4.5L19.3 6.7L21.5 7.5L19.3 8.3L18.5 10.5L17.7 8.3L15.5 7.5L17.7 6.7L18.5 4.5Z" fill="#D9F99D"/>
       </svg>
     </div>
-    <h1 style="font-size:26px; font-weight:800; letter-spacing:-0.5px;">Qalbu App <span style="font-size:13px; background:rgba(255,255,255,0.2); padding:3px 9px; border-radius:999px;">v1.3.4</span></h1>
+    <h1 style="font-size:26px; font-weight:800; letter-spacing:-0.5px;">Qalbu App <span style="font-size:13px; background:rgba(255,255,255,0.2); padding:3px 9px; border-radius:999px;">v1.3.5</span></h1>
     <p style="font-size:12.5px; opacity:0.88; margin-top:6px;">Menyiapkan Ruang Ibadah & Komunitas...</p>
     <div class="splash-bar-track">
       <div class="splash-bar-fill"></div>
@@ -1050,7 +1044,7 @@
   <!-- GERBANG LOGIN & REGISTRASI (WAJIB SEBELUM MASUK APP) -->
   <div id="authScreen" class="auth-screen">
     <div class="auth-hero-green">
-      <div class="auth-badge">🌙 QALBU APP v1.3.4 • KOMUNITAS RAMADHAN</div>
+      <div class="auth-badge">🌙 QALBU APP v1.3.5 • KOMUNITAS RAMADHAN</div>
       <h2 style="font-size:25px; font-weight:800; line-height:1.2;">Assalamu'alaikum,<br/>Ahlan Wa Sahlan</h2>
       <p style="font-size:12.5px; opacity:0.9; margin-top:6px;">Masuk atau daftar singkat menggunakan Nomor WhatsApp & PIN 4 angka untuk mengakses mutaba'ah dan ruang chat komunitas.</p>
     </div>
@@ -1101,7 +1095,7 @@
         <div>
           <div class="brand-row">
             <span class="brand-title">Qalbu</span>
-            <span class="ver-pill">v1.3.4</span>
+            <span class="ver-pill">v1.3.5</span>
           </div>
           <p class="brand-sub" id="userSubtitle">Anggota Komunitas</p>
         </div>
@@ -1171,7 +1165,7 @@
           <button onclick="openModal('modalAddHabit')" style="width:36px; height:36px; border-radius:50%; border:none; background:var(--sage-700); color:#fff; font-size:20px; font-weight:700; cursor:pointer;">+</button>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:8px; padding-bottom:64px;" id="fullHabitsContainer"></div>
+        <div style="display:flex; flex-direction:column; gap:8px;" id="fullHabitsContainer"></div>
 
         <div class="sticky-action-dock" id="dock-amalan">
           <button class="btn-sage-full" onclick="saveProgressToadmin()">✓ Simpan &amp; Sinkronkan Amalan</button>
@@ -1193,7 +1187,7 @@
         <div class="chat-roster-list" id="chatRosterContainer"></div>
 
         <!-- Ruang Percakapan (Persis Gaya Bubble Kanan-Kiri Gambar 3) -->
-        <div class="chat-thread-box" style="margin-bottom:64px;">
+        <div class="chat-thread-box" style="margin-bottom:24px;">
           <div class="chat-thread-header">
             <div style="display:flex; align-items:center; gap:9px;">
               <div class="contact-avatar" style="width:32px; height:32px; font-size:12px;" id="activeRoomAvatar">
@@ -1209,10 +1203,8 @@
           </div>
 
           <div class="chat-messages-scroll" id="chatMessagesContainer"></div>
-        </div>
 
-        <div class="sticky-action-dock" id="dock-chat">
-          <form class="chat-compose-row" style="margin-top:0;" onsubmit="sendChatMessage(event)">
+          <form class="chat-compose-row" style="margin-top:6px;" onsubmit="sendChatMessage(event)">
             <input type="text" id="chatInputText" class="chat-input" placeholder="Tulis pesan ke komunitas..." required />
             <button type="submit" class="chat-send-btn" title="Kirim">➤</button>
           </form>
@@ -1412,7 +1404,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="width:26px; height:26px; border-radius:50%; background:var(--sage-100); color:var(--sage-800); display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:13px;">!</span>
-          <h3 style="font-size:15px; font-weight:800;">Qalbu App Ver.1.3.4</h3>
+          <h3 style="font-size:15px; font-weight:800;">Qalbu App Ver.1.3.5</h3>
         </div>
         <button onclick="closeModal('modalUpdateInfo')" style="border:none; background:var(--sage-100); width:28px; height:28px; border-radius:50%; font-weight:800; cursor:pointer;">✕</button>
       </div>
@@ -1495,8 +1487,6 @@
       if (targetBtn) targetBtn.classList.add('active');
       if (targetPage) {
         targetPage.classList.add('active');
-        const dock = targetPage.querySelector('.sticky-action-dock');
-        if (dock) dock.style.display = 'block';
       }
 
       // Geser lekukan notch smooth (0%, 100%, 200%, 300%, 400%)
