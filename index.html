@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#4f7758" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Qalbu App v1.3.2 — Komunitas & Mutaba'ah Ramadhan</title>
+  <title>Qalbu App v1.3.3 — Komunitas & Mutaba'ah Ramadhan</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -851,6 +851,89 @@
       opacity: 0;
     }
 
+
+    /* STICKY ACTION DOCK DI ATAS BOTTOM NAV */
+    .sticky-action-dock {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      width: calc(100% - 32px);
+      max-width: 428px;
+      z-index: 35;
+      background: rgba(244, 247, 244, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 6px;
+      border-radius: 18px;
+      box-shadow: 0 8px 22px rgba(24, 36, 27, 0.14);
+      border: 1px solid var(--sage-200);
+      display: none;
+    }
+
+    .page-view.active .sticky-action-dock {
+      display: block;
+    }
+
+    /* KARTU TUMPUKAN (STACKED DECK) MENU KOMUNITAS */
+    .stack-deck-stage {
+      position: relative;
+      height: 192px;
+      margin-top: 6px;
+      perspective: 900px;
+    }
+
+    .stacked-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      padding: 16px;
+      background: #ffffff;
+      border: 1.5px solid var(--sage-200);
+      box-shadow: 0 12px 26px rgba(24, 36, 27, 0.12);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .stacked-card.top-card {
+      background: linear-gradient(155deg, #4f7758 0%, #37573e 100%);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.3);
+      z-index: 3;
+      transform: translateY(0px) scale(1);
+      opacity: 1;
+    }
+
+    .stacked-card.mid-card {
+      z-index: 2;
+      transform: translateY(10px) scale(0.95);
+      opacity: 0.85;
+    }
+
+    .stacked-card.back-card {
+      z-index: 1;
+      transform: translateY(20px) scale(0.90);
+      opacity: 0.6;
+    }
+
+    .stacked-card.hidden-card {
+      z-index: 0;
+      transform: translateY(26px) scale(0.86);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .stack-infaq-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 15px;
+      border: 1.5px solid var(--sage-200);
+      box-shadow: 0 12px 24px rgba(36, 59, 42, 0.1);
+      position: relative;
+    }
+
     /* TASBIH & MODAL */
     .tasbih-orb {
       width: 148px;
@@ -924,7 +1007,7 @@
         <path d="M18.5 4.5L19.3 6.7L21.5 7.5L19.3 8.3L18.5 10.5L17.7 8.3L15.5 7.5L17.7 6.7L18.5 4.5Z" fill="#D9F99D"/>
       </svg>
     </div>
-    <h1 style="font-size:26px; font-weight:800; letter-spacing:-0.5px;">Qalbu App <span style="font-size:13px; background:rgba(255,255,255,0.2); padding:3px 9px; border-radius:999px;">v1.3.2</span></h1>
+    <h1 style="font-size:26px; font-weight:800; letter-spacing:-0.5px;">Qalbu App <span style="font-size:13px; background:rgba(255,255,255,0.2); padding:3px 9px; border-radius:999px;">v1.3.3</span></h1>
     <p style="font-size:12.5px; opacity:0.88; margin-top:6px;">Menyiapkan Ruang Ibadah & Komunitas...</p>
     <div class="splash-bar-track">
       <div class="splash-bar-fill"></div>
@@ -937,7 +1020,7 @@
   <!-- GERBANG LOGIN & REGISTRASI (WAJIB SEBELUM MASUK APP) -->
   <div id="authScreen" class="auth-screen">
     <div class="auth-hero-green">
-      <div class="auth-badge">🌙 QALBU APP v1.3.2 • KOMUNITAS RAMADHAN</div>
+      <div class="auth-badge">🌙 QALBU APP v1.3.3 • KOMUNITAS RAMADHAN</div>
       <h2 style="font-size:25px; font-weight:800; line-height:1.2;">Assalamu'alaikum,<br/>Ahlan Wa Sahlan</h2>
       <p style="font-size:12.5px; opacity:0.9; margin-top:6px;">Masuk atau daftar singkat menggunakan Nomor WhatsApp & PIN 4 angka untuk mengakses mutaba'ah dan ruang chat komunitas.</p>
     </div>
@@ -988,14 +1071,14 @@
         <div>
           <div class="brand-row">
             <span class="brand-title">Qalbu</span>
-            <span class="ver-pill">v1.3.2</span>
+            <span class="ver-pill">v1.3.3</span>
           </div>
           <p class="brand-sub" id="userSubtitle">Anggota Komunitas</p>
         </div>
       </div>
       <div class="header-btns">
-        <button class="icon-btn-sage" onclick="openModal('modalImsak')" title="Jadwal Imsakiyah">🕰️</button>
-        <button class="icon-btn-sage" onclick="openModal('modalProfile')" title="Profil & Foto">📷</button>
+        <button class="icon-btn-sage" onclick="openModal('modalImsak')" title="Jadwal Waktu Ibadah">🕰️</button>
+        <button class="icon-btn-sage" onclick="openModal('modalUpdateInfo')" title="Info Update Aplikasi" style="font-weight:800; font-size:16px;">!</button>
       </div>
     </header>
 
@@ -1058,9 +1141,11 @@
           <button onclick="openModal('modalAddHabit')" style="width:36px; height:36px; border-radius:50%; border:none; background:var(--sage-700); color:#fff; font-size:20px; font-weight:700; cursor:pointer;">+</button>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:8px;" id="fullHabitsContainer"></div>
+        <div style="display:flex; flex-direction:column; gap:8px; padding-bottom:64px;" id="fullHabitsContainer"></div>
 
-        <button class="btn-sage-full" onclick="saveProgressToSupabase()">✓ Simpan & Sinkronkan Amalan</button>
+        <div class="sticky-action-dock" id="dock-amalan">
+          <button class="btn-sage-full" onclick="saveProgressToSupabase()">✓ Simpan &amp; Sinkronkan Amalan</button>
+        </div>
       </section>
 
       <!-- TAB 2 (PAS DI TENGAH): CHAT KOMUNITAS — PERSIS REFERENSI GAMBAR 3 -->
@@ -1078,7 +1163,7 @@
         <div class="chat-roster-list" id="chatRosterContainer"></div>
 
         <!-- Ruang Percakapan (Persis Gaya Bubble Kanan-Kiri Gambar 3) -->
-        <div class="chat-thread-box">
+        <div class="chat-thread-box" style="margin-bottom:64px;">
           <div class="chat-thread-header">
             <div style="display:flex; align-items:center; gap:9px;">
               <div class="contact-avatar" style="width:32px; height:32px; font-size:12px;" id="activeRoomAvatar">
@@ -1094,37 +1179,54 @@
           </div>
 
           <div class="chat-messages-scroll" id="chatMessagesContainer"></div>
+        </div>
 
-          <form class="chat-compose-row" onsubmit="sendChatMessage(event)">
+        <div class="sticky-action-dock" id="dock-chat">
+          <form class="chat-compose-row" style="margin-top:0;" onsubmit="sendChatMessage(event)">
             <input type="text" id="chatInputText" class="chat-input" placeholder="Tulis pesan ke komunitas..." required />
             <button type="submit" class="chat-send-btn" title="Kirim">➤</button>
           </form>
         </div>
       </section>
 
-      <!-- TAB 3: KOMUNITAS (KEGIATAN & INFAQ) -->
+      <!-- TAB 3: KOMUNITAS (MODE KARTU TUMPUKAN / STACKED DECK) -->
       <section id="page-3" class="page-view">
-        <div class="botanical-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div class="botanical-card" style="padding-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <div>
-              <h2 style="font-size:16px; font-weight:800;">🌿 Agenda Komunitas 7 Hari</h2>
-              <p style="font-size:11.5px; color:var(--text-muted);">Kegiatan bersama selama Ramadhan</p>
+              <span style="font-size:10px; font-weight:800; color:var(--sage-700); letter-spacing:0.5px;">MODE TUMPUKAN KARTU</span>
+              <h2 style="font-size:16px; font-weight:800;">🌿 Agenda &amp; Kas Komunitas</h2>
             </div>
-            <button onclick="openModal('modalAddEvent')" style="width:34px; height:34px; border-radius:50%; border:none; background:var(--sage-700); color:#fff; font-size:18px; cursor:pointer;">+</button>
+            <div style="display:flex; gap:6px;">
+              <button onclick="prevCommunityCard()" style="border:1px solid var(--sage-200); background:var(--sage-100); color:var(--sage-900); padding:6px 10px; border-radius:12px; font-size:11.5px; font-weight:800; cursor:pointer;">‹ Prev</button>
+              <button onclick="nextCommunityCard()" style="border:1px solid var(--sage-200); background:var(--sage-700); color:#fff; padding:6px 10px; border-radius:12px; font-size:11.5px; font-weight:800; cursor:pointer;">Tumpuk ›</button>
+              <button onclick="openModal('modalAddEvent')" style="width:32px; height:32px; border-radius:50%; border:none; background:var(--sage-800); color:#fff; font-size:17px; font-weight:700; cursor:pointer;">+</button>
+            </div>
           </div>
-          <div style="display:flex; flex-direction:column; gap:8px;" id="communityEventsContainer"></div>
+
+          <div class="stack-deck-stage" id="communityStackDeck"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:11.5px; color:var(--text-muted);">
+            <span id="stackDeckCounter">Kartu 1 dari 8</span>
+            <span>Ketuk kartu atau tekan Tumpuk</span>
+          </div>
         </div>
 
-        <div class="botanical-card">
-          <h3 style="font-size:15.5px; font-weight:800; margin-bottom:4px;">🤲 Infaq & Patungan Bukber</h3>
-          <div id="infaqTotalBox" style="background:var(--sage-100); padding:10px 12px; border-radius:14px; font-weight:800; font-size:13px; margin:8px 0 10px; color:var(--sage-900);">
+        <!-- Kartu Tumpukan Interaktif Infaq & Bukber -->
+        <div class="stack-infaq-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h3 style="font-size:15px; font-weight:800;">🤲 Infaq &amp; Patungan Bukber</h3>
+            <span style="font-size:10.5px; font-weight:800; background:var(--sage-100); color:var(--sage-800); padding:3px 9px; border-radius:999px;">Kas Komunitas</span>
+          </div>
+          <div id="infaqTotalBox" style="background:var(--sage-100); padding:9px 12px; border-radius:14px; font-weight:800; font-size:13px; margin-bottom:10px; color:var(--sage-900);">
             Total Infaq Terkumpul: Rp 0
           </div>
-          <input type="text" id="donorName" class="sage-input" placeholder="Nama Donatur / Hamba Allah" />
-          <input type="number" id="donorAmount" class="sage-input" placeholder="Nominal (Rp), misal: 50000" />
-          <input type="text" id="donorNote" class="sage-input" placeholder="Peruntukan (misal: Takjil Jumat)" />
-          <button class="btn-sage-full" onclick="addDonation()">Catat Infaq ke Supabase</button>
-          <div id="infaqListBody" style="margin-top:12px; display:flex; flex-direction:column; gap:7px;"></div>
+          <input type="text" id="donorName" class="sage-input" style="margin-bottom:8px; padding:10px 12px;" placeholder="Nama Donatur / Hamba Allah" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input type="number" id="donorAmount" class="sage-input" style="margin-bottom:8px; padding:10px 12px;" placeholder="Nominal (Rp)" />
+            <input type="text" id="donorNote" class="sage-input" style="margin-bottom:8px; padding:10px 12px;" placeholder="Peruntukan" />
+          </div>
+          <button class="btn-sage-full" onclick="addDonation()" style="padding:11px;">Catat Infaq ke Supabase</button>
+          <div id="infaqListBody" style="margin-top:10px; display:flex; flex-direction:column; gap:6px;"></div>
         </div>
       </section>
 
@@ -1229,13 +1331,13 @@
         </label>
       </div>
 
-      <label class="field-label">Nama Tampilan</label>
-      <input type="text" id="editProfileName" class="sage-input" />
+      <label class="field-label">Nama Terdaftar (Terkunci)</label>
+      <input type="text" id="editProfileName" class="sage-input" readonly style="opacity:0.75; background:#eef3ef;" />
 
       <label class="field-label">Nomor WhatsApp</label>
-      <input type="text" id="editProfileWa" class="sage-input" readonly style="opacity:0.7;" />
+      <input type="text" id="editProfileWa" class="sage-input" readonly style="opacity:0.75; background:#eef3ef;" />
 
-      <button class="btn-sage-full" onclick="updateUserProfile()" style="margin-bottom:8px;">Simpan Perubahan Profil</button>
+      <button class="btn-sage-full" onclick="updateUserProfile()" style="margin-bottom:8px;">Simpan Foto Profil</button>
       <button onclick="handleLogout()" style="width:100%; padding:10px; border-radius:12px; border:1.5px solid #fecaca; background:#fef2f2; color:#dc2626; font-weight:800; font-size:12.5px; cursor:pointer;">Keluar Akun (Logout)</button>
     </div>
   </div>
@@ -1266,21 +1368,43 @@
     </div>
   </div>
 
-  <!-- MODAL JADWAL IMSAKIYAH -->
+  <!-- MODAL JADWAL WAKTU IBADAH (PULAU BAWEAN - KAB. GRESIK) -->
   <div class="modal-backdrop" id="modalImsak" onclick="closeOnBackdrop(event, 'modalImsak')">
     <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
         <h3 style="font-size:16px; font-weight:800;">🕰️ Jadwal Waktu Ibadah</h3>
-        <button onclick="closeModal('modalImsak')" style="border:none; background:var(--sage-100); width:30px; height:30px; border-radius:50%; font-weight:800;">✕</button>
+        <button onclick="closeModal('modalImsak')" style="border:none; background:var(--sage-100); width:30px; height:30px; border-radius:50%; font-weight:800; cursor:pointer;">✕</button>
       </div>
-      <div style="display:flex; flex-direction:column; gap:7px; font-size:13px;">
-        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Imsak</span><strong>04:15 WIB</strong></div>
-        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Subuh</span><strong>04:25 WIB</strong></div>
-        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Dzuhur</span><strong>11:45 WIB</strong></div>
-        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Ashar</span><strong>15:05 WIB</strong></div>
-        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Maghrib (Buka)</span><strong>17:52 WIB</strong></div>
-        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Isya & Tarawih</span><strong>19:02 WIB</strong></div>
+      <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;" id="baweanScheduleMeta">Pulau Bawean • Kab. Gresik (Kemenag RI)</p>
+      <div id="baweanScheduleList" style="display:flex; flex-direction:column; gap:7px; font-size:13px;">
+        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Imsak</span><strong id="jw-imsak">03:31 WIB</strong></div>
+        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Subuh</span><strong id="jw-subuh">03:41 WIB</strong></div>
+        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Dzuhur</span><strong id="jw-dzuhur">11:22 WIB</strong></div>
+        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Ashar</span><strong id="jw-ashar">14:46 WIB</strong></div>
+        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Maghrib</span><strong id="jw-maghrib">17:32 WIB</strong></div>
+        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Isya</span><strong id="jw-isya">18:46 WIB</strong></div>
       </div>
+    </div>
+  </div>
+
+  <!-- POPUP MINI INFO UPDATE APLIKASI (TOMBOL TANDA SERU !) -->
+  <div class="modal-backdrop" id="modalUpdateInfo" onclick="closeOnBackdrop(event, 'modalUpdateInfo')">
+    <div class="modal-card" style="max-width:340px; border:1.5px solid var(--sage-200);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="width:26px; height:26px; border-radius:50%; background:var(--sage-100); color:var(--sage-800); display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:13px;">!</span>
+          <h3 style="font-size:15px; font-weight:800;">Qalbu App Ver.1.3.3</h3>
+        </div>
+        <button onclick="closeModal('modalUpdateInfo')" style="border:none; background:var(--sage-100); width:28px; height:28px; border-radius:50%; font-weight:800; cursor:pointer;">✕</button>
+      </div>
+      <div style="background:var(--sage-100); padding:12px 14px; border-radius:16px; font-size:12.5px; line-height:1.6; color:var(--text-dark);">
+        <div style="font-weight:800; color:var(--sage-800); margin-bottom:4px;">Pembaruan Sistem & Antarmuka</div>
+        <ul style="padding-left:16px; margin:0;">
+          <li>Mengoptimalkan stabilitas mesin &amp; responsivitas aplikasi</li>
+          <li>Menyempurnakan arsitektur tata letak &amp; sinkronisasi modul</li>
+        </ul>
+      </div>
+      <button class="btn-sage-full" onclick="closeModal('modalUpdateInfo')" style="margin-top:12px; padding:10px; font-size:12.5px;">Tutup</button>
     </div>
   </div>
 
@@ -1866,6 +1990,137 @@
       } catch (_) {}
     }
 
+
+    // =========================================================
+    // JADWAL WAKTU IBADAH — PULAU BAWEAN, KAB. GRESIK (KEMENAG)
+    // =========================================================
+    const BAWEAN_KEMENAG_DEFAULT = {
+      imsak: '03:31',
+      subuh: '03:41',
+      dzuhur: '11:22',
+      ashar: '14:46',
+      maghrib: '17:32',
+      isya: '18:46'
+    };
+
+    function applyBaweanSchedule(times, sourceLabel) {
+      document.getElementById('jw-imsak').textContent = `${times.imsak} WIB`;
+      document.getElementById('jw-subuh').textContent = `${times.subuh} WIB`;
+      document.getElementById('jw-dzuhur').textContent = `${times.dzuhur} WIB`;
+      document.getElementById('jw-ashar').textContent = `${times.ashar} WIB`;
+      document.getElementById('jw-maghrib').textContent = `${times.maghrib} WIB`;
+      document.getElementById('jw-isya').textContent = `${times.isya} WIB`;
+      document.getElementById('baweanScheduleMeta').textContent =
+        `Pulau Bawean • Kab. Gresik (${sourceLabel})`;
+    }
+
+    async function fetchBaweanKemenagSchedule() {
+      applyBaweanSchedule(BAWEAN_KEMENAG_DEFAULT, 'Data Kemenag Kab. Gresik');
+      try {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        // API jadwal sholat Kemenag RI via myQuran (ID 1612 = Kab. Gresik; penyesuaian bujur Pulau Bawean ~ +1 menit dari pesisir Gresik)
+        const res = await fetch(`https://api.myquran.com/v2/sholat/jadwal/1612/${y}/${m}/${d}`);
+        if (!res.ok) return;
+        const json = await res.json();
+        const j = json && json.data && json.data.jadwal;
+        if (!j) return;
+
+        const addMin = (hhmm, mins) => {
+          const [h, min] = hhmm.split(':').map(Number);
+          const total = (h * 60 + min + mins + 1440) % 1440;
+          return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+        };
+
+        applyBaweanSchedule({
+          imsak: addMin(j.imsak, -1),
+          subuh: addMin(j.subuh, -1),
+          dzuhur: addMin(j.dzuhur, -1),
+          ashar: addMin(j.ashar, -1),
+          maghrib: addMin(j.maghrib, -1),
+          isya: addMin(j.isya, -1)
+        }, `API Kemenag • ${j.tanggal || 'Hari Ini'}`);
+      } catch (_) {}
+    }
+
+    // =========================================================
+    // MODE KARTU TUMPUKAN (STACKED DECK) MENU KOMUNITAS
+    // =========================================================
+    let stackTopIndex = 0;
+
+    function getCommunityStackItems() {
+      const eventCards = state.events.map((ev, i) => ({
+        id: ev.id,
+        badge: `AGENDA • ${ev.day_label.toUpperCase()}`,
+        title: ev.title,
+        meta: `🕰️ ${ev.event_time}`,
+        status: ev.is_done ? '✓ Terlaksana' : 'Menunggu Jadwal',
+        onTap: () => toggleEventDone(ev.id)
+      }));
+      return eventCards;
+    }
+
+    function renderCommunityStackDeck() {
+      const deckEl = document.getElementById('communityStackDeck');
+      if (!deckEl) return;
+      const cards = getCommunityStackItems();
+      const total = cards.length;
+      if (total === 0) return;
+
+      stackTopIndex = ((stackTopIndex % total) + total) % total;
+
+      deckEl.innerHTML = cards.map((c, idx) => {
+        const rel = (idx - stackTopIndex + total) % total;
+        let cls = 'hidden-card';
+        if (rel === 0) cls = 'top-card';
+        else if (rel === 1) cls = 'mid-card';
+        else if (rel === 2) cls = 'back-card';
+
+        return `
+          <div class="stacked-card ${cls}" onclick="handleStackCardClick(${idx})">
+            <div>
+              <span style="display:inline-block; font-size:10px; font-weight:800; padding:3px 9px; border-radius:999px; background:${rel === 0 ? 'rgba(255,255,255,0.2)' : 'var(--sage-100)'}; color:${rel === 0 ? '#fff' : 'var(--sage-800)'};">${c.badge}</span>
+              <div style="font-size:16px; font-weight:800; margin-top:10px; line-height:1.3;">${c.title}</div>
+              <div style="font-size:12px; margin-top:5px; opacity:${rel === 0 ? '0.9' : '0.72'};">${c.meta}</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:800;">
+              <span>${c.status}</span>
+              <span style="opacity:0.85;">Ketuk status / Geser kartu ›</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const counterEl = document.getElementById('stackDeckCounter');
+      if (counterEl) counterEl.textContent = `Kartu ${stackTopIndex + 1} dari ${total}`;
+    }
+
+    function handleStackCardClick(idx) {
+      const cards = getCommunityStackItems();
+      if (idx === stackTopIndex && cards[idx] && typeof cards[idx].onTap === 'function') {
+        cards[idx].onTap();
+      }
+      nextCommunityCard();
+    }
+
+    function nextCommunityCard() {
+      const total = getCommunityStackItems().length;
+      if (total > 0) {
+        stackTopIndex = (stackTopIndex + 1) % total;
+        renderCommunityStackDeck();
+      }
+    }
+
+    function prevCommunityCard() {
+      const total = getCommunityStackItems().length;
+      if (total > 0) {
+        stackTopIndex = (stackTopIndex - 1 + total) % total;
+        renderCommunityStackDeck();
+      }
+    }
+
     function renderAll() {
       if (state.currentUser) {
         document.getElementById('userSubtitle').textContent = `${state.currentUser.full_name} • ${state.currentUser.wa}`;
@@ -1889,7 +2144,8 @@
         </div>
       `).join('');
 
-      document.getElementById('communityEventsContainer').innerHTML = state.events.map((ev, i) => `
+      renderCommunityStackDeck();
+      if (false) document.getElementById('communityEventsContainer').innerHTML = state.events.map((ev, i) => `
         <div class="step-item" onclick="toggleEventDone('${ev.id}')">
           <span class="step-num-badge ${ev.is_done ? 'done' : ''}">${ev.is_done ? '✓' : i + 1}</span>
           <div style="flex:1; min-width:0;">
@@ -1925,6 +2181,7 @@
 
     function bootApp() {
       try { initHardwareBackLock(); } catch (_) {}
+      fetchBaweanKemenagSchedule();
       setTimeout(openAuthOrApp, 1300);
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
