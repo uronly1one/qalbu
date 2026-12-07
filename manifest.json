@@ -1,7 +1,7 @@
 {
   "name": "Qalbu App v1.3 - Komunitas & Mutaba'ah Ramadhan",
   "short_name": "Qalbu App",
-  "version": "1.3.0",
+  "version": "1.3.2",
   "description": "Aplikasi PWA Komunitas Ramadhan: Mutaba'ah Harian, Chat Komunitas, Jadwal Kajian, Tasbih, dan Infaq.",
   "start_url": "./index.html",
   "scope": "./",

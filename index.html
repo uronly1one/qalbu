@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#4f7758" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Qalbu App v1.3 — Komunitas & Mutaba'ah Ramadhan</title>
+  <title>Qalbu App v1.3.2 — Komunitas & Mutaba'ah Ramadhan</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -924,11 +924,12 @@
         <path d="M18.5 4.5L19.3 6.7L21.5 7.5L19.3 8.3L18.5 10.5L17.7 8.3L15.5 7.5L17.7 6.7L18.5 4.5Z" fill="#D9F99D"/>
       </svg>
     </div>
-    <h1 style="font-size:26px; font-weight:800; letter-spacing:-0.5px;">Qalbu App <span style="font-size:13px; background:rgba(255,255,255,0.2); padding:3px 9px; border-radius:999px;">v1.3</span></h1>
+    <h1 style="font-size:26px; font-weight:800; letter-spacing:-0.5px;">Qalbu App <span style="font-size:13px; background:rgba(255,255,255,0.2); padding:3px 9px; border-radius:999px;">v1.3.2</span></h1>
     <p style="font-size:12.5px; opacity:0.88; margin-top:6px;">Menyiapkan Ruang Ibadah & Komunitas...</p>
     <div class="splash-bar-track">
       <div class="splash-bar-fill"></div>
     </div>
+    <button onclick="openAuthOrApp()" style="margin-top:18px; background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.45); color:#fff; padding:7px 14px; border-radius:999px; font-size:11.5px; font-weight:700; cursor:pointer;">Masuk ke Login</button>
   </div>
 
   <div id="toast" class="toast">Berhasil!</div>
@@ -936,7 +937,7 @@
   <!-- GERBANG LOGIN & REGISTRASI (WAJIB SEBELUM MASUK APP) -->
   <div id="authScreen" class="auth-screen">
     <div class="auth-hero-green">
-      <div class="auth-badge">🌙 QALBU APP v1.3 • KOMUNITAS RAMADHAN</div>
+      <div class="auth-badge">🌙 QALBU APP v1.3.2 • KOMUNITAS RAMADHAN</div>
       <h2 style="font-size:25px; font-weight:800; line-height:1.2;">Assalamu'alaikum,<br/>Ahlan Wa Sahlan</h2>
       <p style="font-size:12.5px; opacity:0.9; margin-top:6px;">Masuk atau daftar singkat menggunakan Nomor WhatsApp & PIN 4 angka untuk mengakses mutaba'ah dan ruang chat komunitas.</p>
     </div>
@@ -987,7 +988,7 @@
         <div>
           <div class="brand-row">
             <span class="brand-title">Qalbu</span>
-            <span class="ver-pill">v1.3</span>
+            <span class="ver-pill">v1.3.2</span>
           </div>
           <p class="brand-sub" id="userSubtitle">Anggota Komunitas</p>
         </div>
@@ -1292,10 +1293,12 @@
 
     let sb = null;
     try {
-      if (window.supabase && SUPABASE_URL.startsWith('https://')) {
+      if (window.supabase && typeof window.supabase.createClient === 'function' && SUPABASE_URL.startsWith('https://')) {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
-    } catch (_) {}
+    } catch (err) {
+      console.warn('Supabase init skipped:', err);
+    }
 
     // =========================================================
     // KONTROL TOMBOL KEMBALI SMARTPHONE (ANDROID & iOS PWA)
@@ -1368,7 +1371,7 @@
     // =========================================================
     const DEFAULT_HABITS = [
       { id: 'h1', title: 'Shalat 5 Waktu Berjamaah', done: true },
-      { id: 'h2', title: 'Tadarus Al-Qur'an Minimal 1 Juz', done: true },
+      { id: 'h2', title: 'Tadarus Al-Qur\'an Minimal 1 Juz', done: true },
       { id: 'h3', title: 'Shalat Tarawih & Witir', done: false },
       { id: 'h4', title: 'Dzikir Pagi & Petang', done: false },
       { id: 'h5', title: 'Sedekah Subuh / Berbagi Takjil', done: false },
@@ -1386,8 +1389,8 @@
     ];
 
     const DEFAULT_MESSAGES = [
-      { id: 'm1', sender_wa: '0811111111', sender_name: 'Ustadz Farhan', sender_avatar: '', room: 'komunitas', message_text: 'Assalamu'alaikum jamaah, sore ini kajian dimulai pukul 16:30 WIB ya.', created_at: '10:45 AM' },
-      { id: 'm2', sender_wa: '0822222222', sender_name: 'Siti Aisyah', sender_avatar: '', room: 'komunitas', message_text: 'Wa'alaikumussalam, insyaAllah siap hadir dan membawa 30 paket takjil.', created_at: '11:12 AM' }
+      { id: 'm1', sender_wa: '0811111111', sender_name: 'Ustadz Farhan', sender_avatar: '', room: 'komunitas', message_text: 'Assalamu\'alaikum jamaah, sore ini kajian dimulai pukul 16:30 WIB ya.', created_at: '10:45 AM' },
+      { id: 'm2', sender_wa: '0822222222', sender_name: 'Siti Aisyah', sender_avatar: '', room: 'komunitas', message_text: 'Wa\'alaikumussalam, insyaAllah siap hadir dan membawa 30 paket takjil.', created_at: '11:12 AM' }
     ];
 
     let state = {
@@ -1907,23 +1910,37 @@
       document.getElementById('progressRing').style.strokeDashoffset = offset;
     }
 
-    // INISIALISASI SAAT HALAMAN DIMUAT
-    window.addEventListener('load', () => {
-      initHardwareBackLock();
+    let __appBooted = false;
+    function openAuthOrApp() {
+      if (__appBooted) return;
+      __appBooted = true;
+      const splash = document.getElementById('splashScreen');
+      if (splash) splash.classList.add('hidden');
+      if (!state.currentUser) {
+        document.getElementById('authScreen').classList.add('active');
+      } else {
+        enterApplication();
+      }
+    }
 
-      setTimeout(() => {
-        document.getElementById('splashScreen').classList.add('hidden');
-        if (!state.currentUser) {
-          document.getElementById('authScreen').classList.add('active');
-        } else {
-          enterApplication();
-        }
-      }, 1450);
-
+    function bootApp() {
+      try { initHardwareBackLock(); } catch (_) {}
+      setTimeout(openAuthOrApp, 1300);
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
-    });
+    }
+
+    // Jalankan segera tanpa menunggu resource lambat
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      bootApp();
+    } else {
+      document.addEventListener('DOMContentLoaded', bootApp);
+      window.addEventListener('load', bootApp);
+    }
+
+    // Safety fallback agar tidak pernah nyangkut di splash screen
+    setTimeout(openAuthOrApp, 2200);
 
     document.addEventListener('contextmenu', (e) => {
       if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') e.preventDefault();

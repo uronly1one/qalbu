@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qalbu-app-pwa-v1.3.0';
+const CACHE_NAME = 'qalbu-app-pwa-v1.3.2';
 const CORE_ASSETS = [
   './',
   './index.html',
