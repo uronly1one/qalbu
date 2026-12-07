@@ -1,5 +1,5 @@
--- SKEMA DATABASE SUPABASE QALBU APP v1.3
--- Jalankan di Supabase SQL Editor -> New Query -> Run
+-- SKEMA DATABASE admin QALBU APP v1.3
+-- Jalankan di admin SQL Editor -> New Query -> Run
 
 -- 1. Tabel Pengguna (Registrasi & Login WA + PIN 4 Angka + Foto Profil)
 create table if not exists public.qalbu_users (
