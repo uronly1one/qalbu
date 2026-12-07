@@ -48,7 +48,6 @@
       overflow-x: hidden;
     }
 
-    /* Main Glass Board Frame (Persis bingkai utama gambar referensi) */
     .app-board {
       width: 100%;
       max-width: 440px;
@@ -66,7 +65,6 @@
       overflow: hidden;
     }
 
-    /* Ambient Glow Blobs di belakang kartu */
     .app-board::before {
       content: '';
       position: absolute;
@@ -96,7 +94,6 @@
       z-index: 1;
     }
 
-    /* HEADER */
     .top-header {
       display: flex;
       justify-content: space-between;
@@ -155,7 +152,6 @@
       transform: scale(0.92);
     }
 
-    /* GRID 2 KOLOM PERSIS REFERENSI */
     .main-grid {
       display: grid;
       grid-template-columns: 0.92fr 1.08fr;
@@ -169,7 +165,6 @@
       gap: 11px;
     }
 
-    /* 2 PIL UTAMA KIRI ATAS */
     .hero-pill {
       border-radius: 999px;
       padding: 12px 15px;
@@ -224,7 +219,6 @@
       flex-shrink: 0;
     }
 
-    /* 2 ORB BULAT KACA */
     .orb-row {
       display: flex;
       align-items: center;
@@ -253,7 +247,6 @@
       transform: scale(0.92);
     }
 
-    /* DAFTAR 7 KEGIATAN RAMADHAN (KOLOM KIRI) */
     .day-list {
       display: flex;
       flex-direction: column;
@@ -322,7 +315,6 @@
       margin-top: 2px;
     }
 
-    /* KARTU PROGRESS KANAN ATAS */
     .progress-card {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(186, 230, 253, 0.38) 100%);
       border: 1.4px solid var(--glass-border);
@@ -390,7 +382,6 @@
       transition: width 0.35s ease;
     }
 
-    /* PIL NAVIGASI TENGAH KANAN */
     .nav-pill-bar {
       background: var(--glass-pill);
       border: 1.4px solid var(--glass-border);
@@ -439,7 +430,6 @@
       box-shadow: 0 4px 10px rgba(45, 212, 191, 0.4);
     }
 
-    /* KARTU TODAY'S FOCUS / CEKLIS AMALAN HARI INI */
     .focus-card {
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.56) 0%, rgba(186, 230, 253, 0.36) 100%);
       border: 1.4px solid var(--glass-border);
@@ -474,7 +464,6 @@
       color: #4b5563;
     }
 
-    /* Toggle Switch Ungu seperti gambar */
     .toggle-pill {
       width: 44px;
       height: 24px;
@@ -565,7 +554,6 @@
       opacity: 0.65;
     }
 
-    /* QUICK TASKS / FITUR KOMUNITAS */
     .quick-card {
       background: var(--glass-card);
       border: 1.4px solid var(--glass-border);
@@ -629,7 +617,6 @@
       transform: scale(0.95);
     }
 
-    /* KARTU BAWAH KANAN (FRESH START -> MUHASABAH & SIMPAN PROGRES) */
     .muhasabah-card {
       background: linear-gradient(135deg, rgba(251, 207, 232, 0.52) 0%, rgba(221, 214, 254, 0.48) 52%, rgba(165, 243, 252, 0.55) 100%);
       border: 1.4px solid var(--glass-border);
@@ -702,7 +689,6 @@
       transform: scale(0.96);
     }
 
-    /* MODAL / DRAWER GLASSMORPHISM UNTUK SEMUA FITUR EKSTRA */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -834,7 +820,6 @@
 
   <div class="app-board">
     <div class="content-layer">
-      <!-- HEADER PERSIS REFERENSI -->
       <header class="top-header">
         <div>
           <h1 class="brand-title">
@@ -854,23 +839,18 @@
         </div>
       </header>
 
-      <!-- MAIN 2-COLUMN GRID PERSIS GAMBAR -->
       <div class="main-grid">
-        <!-- KOLOM KIRI -->
         <div class="left-col">
-          <!-- Pil 1: Ungu -->
           <button class="hero-pill pill-purple" onclick="openModal('modalFullChecklist')">
             <span class="pill-icon-box">✓</span>
             <span>Mulai Amalan</span>
           </button>
 
-          <!-- Pil 2: Cyan/Toska -->
           <button class="hero-pill pill-cyan" onclick="openModal('modalEvents')">
             <span class="pill-icon-box">≡</span>
             <span>Info Ramadhan</span>
           </button>
 
-          <!-- 2 Orb Bulat Kaca (+ dan Sparkle) -->
           <div class="orb-row">
             <button class="glass-orb" onclick="openModal('modalAddHabit')" title="Tambah Amalan Baru">+</button>
             <button class="glass-orb" onclick="openModal('modalDoa')" title="Doa & Niat Ramadhan">
@@ -880,18 +860,15 @@
             </button>
           </div>
 
-          <!-- Daftar 7 Hari Kegiatan Komunitas -->
           <div class="day-list" id="eventsListContainer"></div>
         </div>
 
-        <!-- KOLOM KANAN -->
         <div class="right-col">
-          <!-- Kartu Progress -->
           <div class="progress-card">
             <div class="ring-wrap">
               <svg viewBox="0 0 60 60">
                 <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="6"></circle>
-                <circle id="progressRing" cx="30" cy="30" r="24" fill="none" stroke="#7c3aed" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="107"></circle>
+                <circle id="progressRing" cx="30" cy="30" r="24" fill="none" stroke="#7c3aed" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle>
               </svg>
               <span class="ring-text" id="progressPercentText">0%</span>
             </div>
@@ -904,7 +881,6 @@
             </div>
           </div>
 
-          <!-- Pil Navigasi Ceklis Harian -->
           <div class="nav-pill-bar" onclick="openModal('modalFullChecklist')">
             <div class="nav-pill-left">
               <span class="purple-dot-check">✓</span>
@@ -913,7 +889,6 @@
             <span class="cyan-arrow-btn">›</span>
           </div>
 
-          <!-- Kartu Fokus Hari Ini -->
           <div class="focus-card">
             <div class="focus-top">
               <div>
@@ -929,7 +904,6 @@
             <div class="habit-stack" id="dailyHabitsContainer"></div>
           </div>
 
-          <!-- Kartu Fitur Komunitas (Quick Tasks) -->
           <div class="quick-card">
             <div class="quick-header">
               <span class="quick-title">Fitur Komunitas</span>
@@ -942,4 +916,514 @@
             </div>
           </div>
 
-          <!-- Kartu Muhasabah & Simpan Progres -->
+          <div class="muhasabah-card">
+            <div class="muhasabah-top">
+              <div class="home-glass-icon">🕌</div>
+              <div class="pill-badge-empty" onclick="openModal('modalDoa')" style="cursor:pointer" title="Doa Harian"></div>
+            </div>
+            <div class="muhasabah-title">Muhasabah</div>
+            <div class="muhasabah-sub">Satu amalan istiqamah lebih dicintai.</div>
+            <button class="mark-progress-btn" onclick="saveProgressToSupabase()">
+              <span>✓</span>
+              <span id="saveBtnLabel">Simpan Progres</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: CEKLIS AMALAN LENGKAP 1 HARI PENUH -->
+  <div class="modal-backdrop" id="modalFullChecklist" onclick="closeOnBackdrop(event, 'modalFullChecklist')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>📋 Mutaba'ah Harian (1 Hari Penuh)</h3>
+        <button class="close-modal" onclick="closeModal('modalFullChecklist')">✕</button>
+      </div>
+      <div id="fullChecklistBody" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: AGENDA & KEGIATAN KOMUNITAS RAMADHAN -->
+  <div class="modal-backdrop" id="modalEvents" onclick="closeOnBackdrop(event, 'modalEvents')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>🕌 Kegiatan Komunitas Ramadhan</h3>
+        <button class="close-modal" onclick="closeModal('modalEvents')">✕</button>
+      </div>
+      <div id="eventsDetailBody" style="display:flex; flex-direction:column; gap:9px; margin-bottom:14px;"></div>
+      <input type="text" id="newEventDay" class="glass-input" placeholder="Hari (misal: Senin / Malam 27)" />
+      <input type="text" id="newEventTitle" class="glass-input" placeholder="Nama kegiatan (misal: Bukber & Santunan)" />
+      <input type="text" id="newEventTime" class="glass-input" placeholder="Waktu & Lokasi (misal: 17:00 WIB - Masjid)" />
+      <button class="btn-primary-full" onclick="addCommunityEvent()">+ Tambah Kegiatan Komunitas</button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: TAMBAH AMALAN BARU -->
+  <div class="modal-backdrop" id="modalAddHabit" onclick="closeOnBackdrop(event, 'modalAddHabit')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>✨ Tambah Amalan Harian</h3>
+        <button class="close-modal" onclick="closeModal('modalAddHabit')">✕</button>
+      </div>
+      <input type="text" id="newHabitEmoji" class="glass-input" placeholder="Emoji (misal: 📖, 🤲, 🌙)" value="🌙" />
+      <input type="text" id="newHabitTitle" class="glass-input" placeholder="Nama amalan (misal: Shalat Dhuha / Sedekah)" />
+      <button class="btn-primary-full" onclick="addNewHabit()">Simpan ke Ceklis Hari Ini</button>
+    </div>
+  </div>
+
+  <!-- MODAL 4: TASBIH DIGITAL -->
+  <div class="modal-backdrop" id="modalTasbih" onclick="closeOnBackdrop(event, 'modalTasbih')">
+    <div class="modal-sheet" style="text-align:center;">
+      <div class="modal-head">
+        <h3>📿 Tasbih Digital Qalbu</h3>
+        <button class="close-modal" onclick="closeModal('modalTasbih')">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:#4b5563; margin-bottom:6px;">Subhanallah • Alhamdulillah • Allahu Akbar</p>
+      <div class="tasbih-circle" onclick="incrementTasbih()">
+        <span id="tasbihCount" style="font-size:38px; font-weight:800;">0</span>
+        <span style="font-size:11px; opacity:0.85;">Ketuk untuk berdzikir</span>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:10px;">
+        <button class="mini-chip" onclick="setTasbihTarget(33)" style="padding:8px 14px;">Target 33</button>
+        <button class="mini-chip" onclick="setTasbihTarget(100)" style="padding:8px 14px;">Target 100</button>
+        <button class="mini-chip" onclick="resetTasbih()" style="padding:8px 14px;">Reset</button>
+      </div>
+      <p id="tasbihTargetInfo" style="font-size:11.5px; color:#6d28d9; font-weight:700; margin-top:10px;">Target putaran: 33x</p>
+    </div>
+  </div>
+
+  <!-- MODAL 5: INFAQ & PATUNGAN KOMUNITAS -->
+  <div class="modal-backdrop" id="modalInfaq" onclick="closeOnBackdrop(event, 'modalInfaq')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>🤲 Catatan Infaq Komunitas</h3>
+        <button class="close-modal" onclick="closeModal('modalInfaq')">✕</button>
+      </div>
+      <div id="infaqTotalBox" style="background:rgba(139,92,246,0.12); padding:10px 12px; border-radius:14px; font-weight:800; font-size:14px; margin-bottom:10px; color:#4c1d95;">
+        Total Infaq Tercatat: Rp 0
+      </div>
+      <input type="text" id="donorName" class="glass-input" placeholder="Nama Donatur / Hamba Allah" />
+      <input type="number" id="donorAmount" class="glass-input" placeholder="Nominal (Rp), contoh: 50000" />
+      <input type="text" id="donorNote" class="glass-input" placeholder="Catatan (misal: Takjil Jumat / Santunan)" />
+      <button class="btn-primary-full" onclick="addDonation()">Catat Infaq ke Supabase</button>
+      <div id="infaqListBody" style="margin-top:12px; display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: DOA & NIAT RAMADHAN -->
+  <div class="modal-backdrop" id="modalDoa" onclick="closeOnBackdrop(event, 'modalDoa')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>✨ Doa & Niat Ramadhan</h3>
+        <button class="close-modal" onclick="closeModal('modalDoa')">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5;">
+        <div style="background:#fff; padding:11px; border-radius:14px;">
+          <strong>Niat Puasa Ramadhan:</strong><br/>
+          <em>"Nawaitu shauma ghadin 'an ada'i fardhi syahri Ramadhana hadzihis sanati lillahi ta'ala."</em>
+        </div>
+        <div style="background:#fff; padding:11px; border-radius:14px;">
+          <strong>Doa Berbuka Puasa:</strong><br/>
+          <em>"Allahumma laka shumtu wa bika aamantu wa 'ala rizqika afthortu birohmatika ya arhamar rohimin."</em>
+        </div>
+        <div style="background:#fff; padding:11px; border-radius:14px;">
+          <strong>Doa Malam Lailatul Qadar:</strong><br/>
+          <em>"Allahumma innaka 'afuwwun tuhibbul 'afwa fa'fu 'anni."</em>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: KALKULATOR ZAKAT FITRAH -->
+  <div class="modal-backdrop" id="modalZakat" onclick="closeOnBackdrop(event, 'modalZakat')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>🧮 Kalkulator Zakat Fitrah</h3>
+        <button class="close-modal" onclick="closeModal('modalZakat')">✕</button>
+      </div>
+      <input type="number" id="zakatPeople" class="glass-input" placeholder="Jumlah jiwa (orang)" value="1" oninput="calcZakat()" />
+      <input type="number" id="zakatRate" class="glass-input" placeholder="Nominal per jiwa (Rp)" value="45000" oninput="calcZakat()" />
+      <div id="zakatResult" style="background:rgba(45,212,191,0.18); padding:12px; border-radius:14px; font-weight:800; color:#0f766e;">
+        Total Zakat Fitrah (1 jiwa): Rp 45.000 (atau 2,5 kg beras)
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 8: PROFIL ANGGOTA KOMUNITAS -->
+  <div class="modal-backdrop" id="modalMember" onclick="closeOnBackdrop(event, 'modalMember')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>👤 Profil Anggota Komunitas</h3>
+        <button class="close-modal" onclick="closeModal('modalMember')">✕</button>
+      </div>
+      <input type="text" id="memberUsername" class="glass-input" placeholder="Username singkat (tanpa spasi, misal: ahmad)" />
+      <input type="text" id="memberFullName" class="glass-input" placeholder="Nama Lengkap Anggota" />
+      <button class="btn-primary-full" onclick="saveMemberProfile()">Simpan & Hubungkan ke Supabase</button>
+    </div>
+  </div>
+
+  <!-- MODAL 9: JADWAL IMSAKIYAH & PENGINGAT -->
+  <div class="modal-backdrop" id="modalImsak" onclick="closeOnBackdrop(event, 'modalImsak')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>🕰️ Waktu Ibadah Harian</h3>
+        <button class="close-modal" onclick="closeModal('modalImsak')">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:7px; font-size:12.5px;">
+        <div style="background:#fff; padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Imsak</span><strong>04:15 WIB</strong></div>
+        <div style="background:#fff; padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Subuh</span><strong>04:25 WIB</strong></div>
+        <div style="background:#fff; padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Dzuhur</span><strong>11:45 WIB</strong></div>
+        <div style="background:#fff; padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Ashar</span><strong>15:05 WIB</strong></div>
+        <div style="background:#fff; padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Maghrib (Buka)</span><strong>17:52 WIB</strong></div>
+        <div style="background:#fff; padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Isya & Tarawih</span><strong>19:02 WIB</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://jobgimudgdtixykehxzd.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvYmdpbXVkZ2R0aXh5a2VoeHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTA4NzcsImV4cCI6MjExMjE4Njg3N30.EXsrvaXDBk0VcVh-OxkENIhHkK3FLjdKeD9QbMKRtDw';
+
+    let sb = null;
+    try {
+      if (window.supabase && SUPABASE_URL.startsWith('https://')) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (err) {
+      console.warn('Fallback ke penyimpanan lokal:', err);
+    }
+
+    const DEFAULT_HABITS = [
+      { id: 'h1', emoji: '🕌', title: 'Shalat 5 Waktu Berjamaah', done: true },
+      { id: 'h2', emoji: '📖', title: 'Tadarus Al-Qur\'an Minimal 1 Juz', done: true },
+      { id: 'h3', emoji: '🌙', title: 'Shalat Tarawih & Witir', done: false },
+      { id: 'h4', emoji: '🌅', title: 'Dzikir Pagi & Petang', done: false },
+      { id: 'h5', emoji: '💝', title: 'Sedekah Harian / Berbagi Takjil', done: false },
+      { id: 'h6', emoji: '🤲', title: 'Doa & Muhasabah Sebelum Tidur', done: false }
+    ];
+
+    const DEFAULT_EVENTS = [
+      { id: 'e1', day_label: 'Senin', title: 'Kajian Tafsir Juz Amma', event_time: '16:30 WIB', location: 'Masjid Al-Ikhlas', is_done: true },
+      { id: 'e2', day_label: 'Selasa', title: 'Berbagi Takjil On The Road', event_time: '17:00 WIB', location: 'Simpang Kota', is_done: false },
+      { id: 'e3', day_label: 'Rabu', title: 'Tadarus & Setoran Hafalan', event_time: '20:30 WIB', location: 'Aula Komunitas', is_done: true },
+      { id: 'e4', day_label: 'Kamis', title: 'Khataman & Doa Bersama', event_time: '16:45 WIB', location: 'Masjid Al-Ikhlas', is_done: false },
+      { id: 'e5', day_label: 'Jumat', title: 'Sedekah Subuh & Jumat Berkah', event_time: '05:00 WIB', location: 'Posko Komunitas', is_done: false },
+      { id: 'e6', day_label: 'Sabtu', title: 'Bukber Akbar & Santunan', event_time: '17:15 WIB', location: 'Pendopo Utama', is_done: false },
+      { id: 'e7', day_label: 'Ahad', title: 'Muhasabah & Qiyamullail', event_time: '03:00 WIB', location: 'Masjid Al-Ikhlas', is_done: false }
+    ];
+
+    let state = {
+      member: JSON.parse(localStorage.getItem('qalbu_member') || '{"username":"jamaah_qalbu","full_name":"Anggota Komunitas"}'),
+      habits: JSON.parse(localStorage.getItem('qalbu_habits') || 'null') || DEFAULT_HABITS,
+      events: JSON.parse(localStorage.getItem('qalbu_events') || 'null') || DEFAULT_EVENTS,
+      donations: JSON.parse(localStorage.getItem('qalbu_donations') || '[]'),
+      tasbih: 0,
+      tasbihTarget: 33,
+      reminderActive: true
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+
+    function saveLocal() {
+      localStorage.setItem('qalbu_member', JSON.stringify(state.member));
+      localStorage.setItem('qalbu_habits', JSON.stringify(state.habits));
+      localStorage.setItem('qalbu_events', JSON.stringify(state.events));
+      localStorage.setItem('qalbu_donations', JSON.stringify(state.donations));
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+      if (id === 'modalFullChecklist') renderFullChecklist();
+      if (id === 'modalEvents') renderEventsDetail();
+      if (id === 'modalInfaq') renderInfaq();
+      if (id === 'modalMember') {
+        document.getElementById('memberUsername').value = state.member.username || '';
+        document.getElementById('memberFullName').value = state.member.full_name || '';
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function closeOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function toggleReminder(el) {
+      state.reminderActive = !state.reminderActive;
+      el.classList.toggle('off', !state.reminderActive);
+      showToast(state.reminderActive ? 'Pengingat Adzan & Sahur aktif' : 'Pengingat dinonaktifkan');
+    }
+
+    function toggleHabit(id) {
+      state.habits = state.habits.map(h => h.id === id ? { ...h, done: !h.done } : h);
+      saveLocal();
+      renderAll();
+      renderFullChecklist();
+    }
+
+    function toggleEventDone(id, e) {
+      if (e) e.stopPropagation();
+      state.events = state.events.map(ev => ev.id === id ? { ...ev, is_done: !ev.is_done } : ev);
+      saveLocal();
+      renderAll();
+      renderEventsDetail();
+    }
+
+    function addNewHabit() {
+      const emoji = (document.getElementById('newHabitEmoji').value || '🌙').trim();
+      const title = document.getElementById('newHabitTitle').value.trim();
+      if (!title) return showToast('Isi nama amalan terlebih dahulu');
+      state.habits.push({
+        id: 'h_' + Date.now(),
+        emoji,
+        title,
+        done: false
+      });
+      document.getElementById('newHabitTitle').value = '';
+      saveLocal();
+      renderAll();
+      closeModal('modalAddHabit');
+      showToast('Amalan harian ditambahkan');
+    }
+
+    async function addCommunityEvent() {
+      const day_label = document.getElementById('newEventDay').value.trim() || 'Ramadhan';
+      const title = document.getElementById('newEventTitle').value.trim();
+      const timeLoc = document.getElementById('newEventTime').value.trim() || '17:00 WIB - Masjid';
+      if (!title) return showToast('Isi nama kegiatan komunitas');
+
+      const newEv = {
+        id: 'ev_' + Date.now(),
+        day_label,
+        title,
+        event_time: timeLoc,
+        location: 'Komunitas Qalbu',
+        is_done: false
+      };
+      state.events.unshift(newEv);
+      saveLocal();
+      renderAll();
+      renderEventsDetail();
+
+      if (sb) {
+        try {
+          await sb.from('qalbu_events').insert([{
+            day_label: newEv.day_label,
+            title: newEv.title,
+            event_time: newEv.event_time,
+            location: newEv.location,
+            is_done: false
+          }]);
+        } catch (_) {}
+      }
+
+      document.getElementById('newEventTitle').value = '';
+      showToast('Kegiatan komunitas tersimpan');
+    }
+
+    function incrementTasbih() {
+      state.tasbih += 1;
+      if (navigator.vibrate) navigator.vibrate(20);
+      document.getElementById('tasbihCount').textContent = state.tasbih;
+      if (state.tasbih === state.tasbihTarget) {
+        showToast(`Alhamdulillah! Target ${state.tasbihTarget}x tercapai`);
+      }
+    }
+
+    function setTasbihTarget(num) {
+      state.tasbihTarget = num;
+      document.getElementById('tasbihTargetInfo').textContent = `Target putaran: ${num}x`;
+    }
+
+    function resetTasbih() {
+      state.tasbih = 0;
+      document.getElementById('tasbihCount').textContent = 0;
+    }
+
+    function calcZakat() {
+      const people = Math.max(1, parseInt(document.getElementById('zakatPeople').value || '1', 10));
+      const rate = Math.max(0, parseInt(document.getElementById('zakatRate').value || '0', 10));
+      const total = people * rate;
+      const beras = (people * 2.5).toFixed(1).replace('.', ',');
+      document.getElementById('zakatResult').textContent =
+        `Total Zakat Fitrah (${people} jiwa): Rp ${total.toLocaleString('id-ID')} (atau ${beras} kg beras)`;
+    }
+
+    async function addDonation() {
+      const donor_name = document.getElementById('donorName').value.trim() || state.member.full_name;
+      const amount = parseInt(document.getElementById('donorAmount').value || '0', 10);
+      const note = document.getElementById('donorNote').value.trim() || 'Infaq Ramadhan';
+      if (!amount || amount <= 0) return showToast('Masukkan nominal infaq yang valid');
+
+      const item = { donor_name, amount, note, created_at: new Date().toISOString() };
+      state.donations.unshift(item);
+      saveLocal();
+      renderInfaq();
+
+      if (sb) {
+        try {
+          await sb.from('qalbu_donations').insert([{ donor_name, amount, note }]);
+        } catch (_) {}
+      }
+
+      document.getElementById('donorAmount').value = '';
+      document.getElementById('donorNote').value = '';
+      showToast('Catatan infaq berhasil disimpan');
+    }
+
+    function renderInfaq() {
+      const sum = state.donations.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+      document.getElementById('infaqTotalBox').textContent = `Total Infaq Tercatat: Rp ${sum.toLocaleString('id-ID')}`;
+      document.getElementById('infaqListBody').innerHTML = state.donations.map(d => `
+        <div style="background:#fff; padding:9px 11px; border-radius:12px; display:flex; justify-content:space-between; font-size:12px;">
+          <div><strong>${d.donor_name}</strong><div style="color:#6b7280; font-size:11px;">${d.note || '-'}</div></div>
+          <strong style="color:#6d28d9;">Rp ${Number(d.amount).toLocaleString('id-ID')}</strong>
+        </div>
+      `).join('') || '<p style="font-size:12px; color:#6b7280;">Belum ada catatan infaq.</p>';
+    }
+
+    async function saveMemberProfile() {
+      const username = document.getElementById('memberUsername').value.trim().replace(/\s+/g, '_').toLowerCase();
+      const full_name = document.getElementById('memberFullName').value.trim();
+      if (!username || !full_name) return showToast('Lengkapi username & nama');
+
+      state.member = { username, full_name };
+      saveLocal();
+      renderAll();
+
+      if (sb) {
+        try {
+          await sb.from('qalbu_users').upsert([{ username, full_name }], { onConflict: 'username' });
+        } catch (_) {}
+      }
+
+      closeModal('modalMember');
+      showToast(`Assalamu'alaikum, ${full_name}`);
+    }
+
+    async function saveProgressToSupabase() {
+      saveLocal();
+      const btnLabel = document.getElementById('saveBtnLabel');
+      btnLabel.textContent = 'Menyimpan...';
+
+      if (sb) {
+        try {
+          const today = new Date().toISOString().slice(0, 10);
+          await sb.from('qalbu_habits').delete().eq('user_username', state.member.username).eq('habit_date', today);
+          const rows = state.habits.map(h => ({
+            user_username: state.member.username,
+            habit_date: today,
+            title: h.title,
+            icon: h.emoji,
+            is_completed: h.done
+          }));
+          await sb.from('qalbu_habits').insert(rows);
+          showToast('Progres amalan tersinkron ke Supabase');
+        } catch (err) {
+          showToast('Tersimpan lokal (cek tabel Supabase)');
+        }
+      } else {
+        showToast('Progres amalan tersimpan');
+      }
+
+      btnLabel.textContent = 'Simpan Progres';
+    }
+
+    async function hydrateFromSupabase() {
+      if (!sb) return;
+      try {
+        const { data: evData } = await sb.from('qalbu_events').select('*').order('created_at', { ascending: true });
+        if (evData && evData.length > 0) {
+          state.events = evData;
+          saveLocal();
+          renderAll();
+        }
+        const { data: donData } = await sb.from('qalbu_donations').select('*').order('created_at', { ascending: false });
+        if (donData && donData.length > 0) {
+          state.donations = donData;
+          saveLocal();
+        }
+      } catch (_) {}
+    }
+
+    function renderAll() {
+      const daysId = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const now = new Date();
+      document.getElementById('todayDayTitle').textContent = daysId[now.getDay()];
+      document.getElementById('todayDateLabel').textContent = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      document.getElementById('userSubtitle').textContent = `${state.member.full_name} • Ramadhan`;
+
+      const eventsContainer = document.getElementById('eventsListContainer');
+      eventsContainer.innerHTML = state.events.slice(0, 7).map(ev => `
+        <div class="day-pill-card" onclick="toggleEventDone('${ev.id}', event)">
+          <span class="check-square ${ev.is_done ? 'checked' : ''}">✓</span>
+          <div class="day-info">
+            <div class="day-title">${ev.day_label}</div>
+            <div class="day-sub">${ev.title}</div>
+          </div>
+        </div>
+      `).join('');
+
+      const habitsContainer = document.getElementById('dailyHabitsContainer');
+      habitsContainer.innerHTML = state.habits.slice(0, 3).map(h => `
+        <div class="habit-row" onclick="toggleHabit('${h.id}')">
+          <span class="habit-check ${h.done ? 'checked' : ''}">✓</span>
+          <span class="habit-emoji">${h.emoji}</span>
+          <span class="habit-name ${h.done ? 'done' : ''}">${h.title}</span>
+        </div>
+      `).join('');
+
+      const total = state.habits.length || 1;
+      const doneCount = state.habits.filter(h => h.done).length;
+      const pct = Math.round((doneCount / total) * 100);
+      const circumference = 150.8;
+      const offset = circumference - (pct / 100) * circumference;
+
+      document.getElementById('progressPercentText').textContent = `${pct}%`;
+      document.getElementById('progressCountText').textContent = `${doneCount} dari ${total} selesai`;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+      document.getElementById('progressRing').style.strokeDashoffset = offset;
+    }
+
+    function renderFullChecklist() {
+      document.getElementById('fullChecklistBody').innerHTML = state.habits.map(h => `
+        <div class="habit-row" onclick="toggleHabit('${h.id}')" style="padding:11px 12px; border-radius:16px;">
+          <span class="habit-check ${h.done ? 'checked' : ''}">✓</span>
+          <span class="habit-emoji" style="font-size:16px;">${h.emoji}</span>
+          <span class="habit-name ${h.done ? 'done' : ''}" style="font-size:13px;">${h.title}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderEventsDetail() {
+      document.getElementById('eventsDetailBody').innerHTML = state.events.map(ev => `
+        <div class="day-pill-card" onclick="toggleEventDone('${ev.id}', event)" style="padding:11px 13px;">
+          <span class="check-square ${ev.is_done ? 'checked' : ''}">✓</span>
+          <div class="day-info">
+            <div class="day-title">${ev.day_label} — ${ev.title}</div>
+            <div class="day-sub">${ev.event_time} • ${ev.location}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderAll();
+    hydrateFromSupabase();
+  </script>
+</body>
+</html>
