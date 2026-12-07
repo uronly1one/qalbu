@@ -2,8 +2,10 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#8b5cf6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Qalbu App — Komunitas & Mutaba'ah Ramadhan</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -14,171 +16,286 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-base: #d8e1f0;
-      --text-main: #18181b;
+      --text-main: #111827;
       --text-muted: #4b5563;
       --purple-grad: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
       --cyan-grad: linear-gradient(135deg, #34d399 0%, #2dd4bf 55%, #38bdf8 100%);
-      --glass-card: linear-gradient(145deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.22) 100%);
-      --glass-pill: linear-gradient(145deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.28) 100%);
-      --glass-border: rgba(255, 255, 255, 0.72);
-      --glass-shadow: 0 10px 24px -6px rgba(31, 38, 135, 0.14), inset 0 1.5px 2px rgba(255, 255, 255, 0.85), inset 0 -2px 4px rgba(139, 92, 246, 0.08);
+      --glass-card: linear-gradient(145deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.34) 100%);
+      --glass-pill: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.42) 100%);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-shadow: 0 10px 24px -6px rgba(31, 38, 135, 0.12), inset 0 1.5px 2px rgba(255, 255, 255, 0.9);
     }
 
+    /* ANTI-COPAS, ANTI-BLOK, & NATIVE APP FEEL */
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    body {
-      min-height: 100vh;
+    input, textarea {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
       background:
         radial-gradient(circle at 12% 10%, #efe6f7 0%, transparent 45%),
         radial-gradient(circle at 88% 18%, #d2e4f8 0%, transparent 45%),
         radial-gradient(circle at 75% 88%, #cbece9 0%, transparent 45%),
         linear-gradient(160deg, #e5dce8 0%, #cfdcf0 50%, #c6d4ea 100%);
+      color: var(--text-main);
       display: flex;
       justify-content: center;
-      align-items: flex-start;
-      padding: 14px 10px 28px;
-      color: var(--text-main);
-      overflow-x: hidden;
     }
 
-    .app-board {
+    /* PINTU MASUK (SPLASH / LOADING SCREEN) */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.25), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(45, 212, 191, 0.28), transparent 50%),
+        linear-gradient(160deg, #ebe3f5 0%, #d4e1f5 50%, #cde8e6 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo-box {
+      width: 88px;
+      height: 88px;
+      border-radius: 28px;
+      background: var(--purple-grad);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 20px 40px rgba(124, 58, 237, 0.35), inset 0 3px 6px rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      animation: pulseFloat 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+
+    .splash-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #111827;
+      letter-spacing: -0.6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .splash-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4b5563;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .splash-loader-track {
+      width: 180px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      overflow: hidden;
+      margin-top: 22px;
+    }
+
+    .splash-loader-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8b5cf6, #2dd4bf);
+      animation: loadFill 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes loadFill {
+      0% { width: 0%; }
+      60% { width: 78%; }
+      100% { width: 100%; }
+    }
+
+    /* APP SHELL: STICKY HEADER + SCROLLABLE MAIN + STICKY FOOTER */
+    .app-shell {
       width: 100%;
-      max-width: 440px;
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.18) 100%);
+      max-width: 460px;
+      height: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.16) 100%);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
-      border-radius: 34px;
-      border: 1.5px solid rgba(255, 255, 255, 0.78);
-      box-shadow:
-        0 24px 50px rgba(30, 41, 59, 0.16),
-        inset 0 2px 3px rgba(255, 255, 255, 0.9),
-        inset 0 -3px 6px rgba(99, 102, 241, 0.12);
-      padding: 22px 18px 22px;
       position: relative;
       overflow: hidden;
     }
 
-    .app-board::before {
-      content: '';
-      position: absolute;
-      top: 120px;
-      right: -30px;
-      width: 210px;
-      height: 210px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.35), rgba(139, 92, 246, 0.2), transparent 70%);
-      pointer-events: none;
-      z-index: 0;
+    @media (min-width: 480px) {
+      .app-shell {
+        height: calc(100dvh - 24px);
+        margin-top: 12px;
+        border-radius: 34px;
+        border: 1.5px solid rgba(255, 255, 255, 0.85);
+        box-shadow: 0 24px 50px rgba(30, 41, 59, 0.16);
+      }
     }
 
-    .app-board::after {
-      content: '';
-      position: absolute;
-      bottom: 30px;
-      right: 10px;
-      width: 220px;
-      height: 190px;
-      background: radial-gradient(circle, rgba(244, 114, 182, 0.28), rgba(45, 212, 191, 0.25), transparent 70%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .content-layer {
-      position: relative;
-      z-index: 1;
-    }
-
-    .top-header {
+    /* STICKY HEADER (DIAM DI ATAS) */
+    .sticky-header {
+      flex-shrink: 0;
+      padding: calc(14px + env(safe-area-inset-top)) 18px 12px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.38) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.75);
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 16px;
+      align-items: center;
+      z-index: 20;
     }
 
     .brand-title {
-      font-size: 26px;
+      font-size: 22px;
       font-weight: 800;
-      letter-spacing: -0.6px;
+      letter-spacing: -0.5px;
       color: #111827;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       line-height: 1.1;
     }
 
-    .sparkle-icon {
-      display: inline-flex;
-      color: #8b5cf6;
-      filter: drop-shadow(0 2px 6px rgba(139, 92, 246, 0.45));
-    }
-
     .brand-subtitle {
-      font-size: 13px;
-      font-weight: 500;
-      color: #374151;
-      margin-top: 3px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #4b5563;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 230px;
     }
 
     .header-actions {
       display: flex;
       gap: 8px;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .circle-glass-btn {
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: var(--glass-pill);
-      border: 1.2px solid var(--glass-border);
+      border: 1.3px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      color: #4b5563;
-      font-size: 14px;
+      color: #4c1d95;
+      font-size: 15px;
       font-weight: 700;
-      transition: transform 0.18s ease;
+      transition: transform 0.15s ease;
     }
 
     .circle-glass-btn:active {
-      transform: scale(0.92);
+      transform: scale(0.9);
     }
 
-    .main-grid {
-      display: grid;
-      grid-template-columns: 0.92fr 1.08fr;
-      gap: 12px;
-      align-items: start;
+    /* AREA KONTEN YANG BISA DIGESER ATAS-BAWAH */
+    .scrollable-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 16px 24px;
+      scroll-behavior: smooth;
     }
 
-    .left-col, .right-col {
-      display: flex;
+    .scrollable-content::-webkit-scrollbar {
+      width: 0px;
+      background: transparent;
+    }
+
+    /* HALAMAN (TAB VIEWS) */
+    .page-view {
+      display: none;
       flex-direction: column;
-      gap: 11px;
+      gap: 13px;
+      animation: fadePage 0.22s ease;
+    }
+
+    .page-view.active {
+      display: flex;
+    }
+
+    @keyframes fadePage {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 2 PIL AKSI UTAMA (PROPORSIONAL & TIDAK TERPOTONG) */
+    .hero-pill-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
     .hero-pill {
       border-radius: 999px;
-      padding: 12px 15px;
+      padding: 12px 13px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: center;
+      gap: 8px;
       color: #ffffff;
       font-weight: 700;
-      font-size: 13.5px;
-      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      font-size: 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
       cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.15s ease;
       position: relative;
       overflow: hidden;
+      min-width: 0;
+    }
+
+    .hero-pill span:last-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hero-pill::after {
@@ -199,137 +316,48 @@
 
     .pill-purple {
       background: var(--purple-grad);
-      box-shadow: 0 10px 20px -4px rgba(124, 58, 237, 0.45), inset 0 2px 3px rgba(255,255,255,0.6);
+      box-shadow: 0 10px 20px -4px rgba(124, 58, 237, 0.42), inset 0 2px 3px rgba(255,255,255,0.6);
     }
 
     .pill-cyan {
       background: var(--cyan-grad);
-      box-shadow: 0 10px 20px -4px rgba(45, 212, 191, 0.45), inset 0 2px 3px rgba(255,255,255,0.65);
+      box-shadow: 0 10px 20px -4px rgba(45, 212, 191, 0.42), inset 0 2px 3px rgba(255,255,255,0.65);
     }
 
     .pill-icon-box {
-      width: 22px;
-      height: 22px;
+      width: 21px;
+      height: 21px;
       border-radius: 6px;
-      border: 1.6px solid rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 11px;
       flex-shrink: 0;
     }
 
-    .orb-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 2px 10px;
-    }
-
-    .glass-orb {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.25));
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 10px 20px rgba(31, 38, 135, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.95);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 600;
-      color: #1f2937;
-      cursor: pointer;
-      transition: transform 0.18s ease;
-    }
-
-    .glass-orb:active {
-      transform: scale(0.92);
-    }
-
-    .day-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .day-pill-card {
-      background: var(--glass-pill);
-      border: 1.3px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      border-radius: 22px;
-      padding: 9px 11px;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease;
-    }
-
-    .day-pill-card:active {
-      transform: scale(0.97);
-    }
-
-    .check-square {
-      width: 22px;
-      height: 22px;
-      border-radius: 7px;
-      border: 1.6px solid rgba(255, 255, 255, 0.9);
-      background: rgba(255, 255, 255, 0.35);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: transparent;
-      font-size: 12px;
-      font-weight: 800;
-      flex-shrink: 0;
-      transition: all 0.2s ease;
-    }
-
-    .check-square.checked {
-      background: var(--purple-grad);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.7);
-      box-shadow: 0 4px 10px rgba(124, 58, 237, 0.35);
-    }
-
-    .day-info {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .day-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #111827;
-      line-height: 1.2;
-    }
-
-    .day-sub {
-      font-size: 10.5px;
-      color: #4b5563;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 2px;
-    }
-
-    .progress-card {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(186, 230, 253, 0.38) 100%);
+    /* KARTU GLASS UMUM */
+    .glass-card {
+      background: var(--glass-card);
       border: 1.4px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
-      border-radius: 26px;
-      padding: 14px 13px;
+      border-radius: 24px;
+      padding: 15px;
+      width: 100%;
+    }
+
+    /* KARTU PROGRESS */
+    .progress-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(186, 230, 253, 0.45) 100%);
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 14px;
     }
 
     .ring-wrap {
       position: relative;
-      width: 56px;
-      height: 56px;
+      width: 62px;
+      height: 62px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -338,13 +366,13 @@
 
     .ring-wrap svg {
       transform: rotate(-90deg);
-      width: 56px;
-      height: 56px;
+      width: 62px;
+      height: 62px;
     }
 
     .ring-text {
       position: absolute;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
       color: #111827;
     }
@@ -355,23 +383,23 @@
     }
 
     .progress-label {
-      font-size: 13.5px;
+      font-size: 15px;
       font-weight: 800;
       color: #111827;
     }
 
     .progress-sub {
-      font-size: 11.5px;
+      font-size: 12px;
       color: #4b5563;
-      margin: 2px 0 8px;
+      margin: 2px 0 9px;
     }
 
     .mini-bar-track {
       width: 100%;
-      height: 9px;
+      height: 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.95);
       overflow: hidden;
     }
 
@@ -382,91 +410,98 @@
       transition: width 0.35s ease;
     }
 
+    /* PIL NAVIGASI KE HALAMAN CEKLIS LENGKAP */
     .nav-pill-bar {
       background: var(--glass-pill);
       border: 1.4px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
       border-radius: 999px;
-      padding: 7px 8px 7px 10px;
+      padding: 9px 10px 9px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .nav-pill-bar:active {
+      transform: scale(0.98);
     }
 
     .nav-pill-left {
       display: flex;
       align-items: center;
-      gap: 9px;
-      font-size: 12.5px;
+      gap: 10px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #1f2937;
     }
 
     .purple-dot-check {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: var(--purple-grad);
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
+      flex-shrink: 0;
     }
 
     .cyan-arrow-btn {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       background: var(--cyan-grad);
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 800;
       box-shadow: 0 4px 10px rgba(45, 212, 191, 0.4);
+      flex-shrink: 0;
     }
 
+    /* KARTU FOKUS HARI INI */
     .focus-card {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.56) 0%, rgba(186, 230, 253, 0.36) 100%);
-      border: 1.4px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      border-radius: 26px;
-      padding: 14px 12px;
-      position: relative;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.68) 0%, rgba(186, 230, 253, 0.42) 100%);
     }
 
     .focus-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
     }
 
     .focus-tag {
       font-size: 11.5px;
-      font-weight: 600;
-      color: #374151;
+      font-weight: 700;
+      color: #6d28d9;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
 
     .focus-day {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
       color: #111827;
-      line-height: 1.15;
+      line-height: 1.2;
     }
 
     .focus-sub {
-      font-size: 11.5px;
+      font-size: 12px;
       color: #4b5563;
     }
 
     .toggle-pill {
-      width: 44px;
-      height: 24px;
+      width: 48px;
+      height: 26px;
       border-radius: 999px;
       background: var(--purple-grad);
       padding: 3px;
@@ -476,39 +511,40 @@
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
       transition: all 0.25s ease;
-      margin-top: 12px;
+      flex-shrink: 0;
     }
 
     .toggle-pill.off {
-      background: rgba(156, 163, 175, 0.45);
+      background: rgba(156, 163, 175, 0.48);
       justify-content: flex-start;
       box-shadow: none;
     }
 
     .toggle-knob {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: #ffffff;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
     }
 
+    /* ITEM CEKLIS AMALAN */
     .habit-stack {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
     }
 
     .habit-row {
-      background: rgba(255, 255, 255, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      border-radius: 12px;
-      padding: 7px 9px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.2px solid rgba(255, 255, 255, 0.92);
+      border-radius: 15px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 10px;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, background 0.2s ease;
     }
 
     .habit-row:active {
@@ -516,15 +552,15 @@
     }
 
     .habit-check {
-      width: 18px;
-      height: 18px;
-      border-radius: 5px;
-      border: 1.5px solid rgba(139, 92, 246, 0.45);
-      background: rgba(255, 255, 255, 0.75);
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.6px solid rgba(139, 92, 246, 0.5);
+      background: rgba(255, 255, 255, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 800;
       color: transparent;
       flex-shrink: 0;
@@ -534,82 +570,50 @@
       background: var(--purple-grad);
       color: #ffffff;
       border-color: transparent;
+      box-shadow: 0 4px 10px rgba(124, 58, 237, 0.3);
     }
 
     .habit-emoji {
-      font-size: 13px;
+      font-size: 16px;
       flex-shrink: 0;
     }
 
     .habit-name {
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 600;
       color: #1f2937;
-      line-height: 1.25;
+      line-height: 1.3;
       flex: 1;
+      word-break: break-word;
     }
 
     .habit-name.done {
       text-decoration: line-through;
-      opacity: 0.65;
+      opacity: 0.6;
     }
 
-    .quick-card {
-      background: var(--glass-card);
-      border: 1.4px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      border-radius: 24px;
-      padding: 11px 12px;
-    }
-
-    .quick-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 9px;
-    }
-
-    .quick-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #111827;
-    }
-
-    .mini-plus-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.75);
-      border: 1px solid #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
-    }
-
+    /* QUICK CHIPS 3 KOLOM PROPORSIONAL */
     .quick-pills-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 8px;
     }
 
     .mini-chip {
-      background: rgba(255, 255, 255, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      border-radius: 12px;
-      padding: 6px 4px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.2px solid rgba(255, 255, 255, 0.95);
+      border-radius: 14px;
+      padding: 10px 6px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      font-size: 10.5px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #1f2937;
       cursor: pointer;
-      box-shadow: 0 3px 8px rgba(31, 38, 135, 0.06);
+      box-shadow: 0 4px 10px rgba(31, 38, 135, 0.06);
       transition: transform 0.15s ease;
     }
 
@@ -617,147 +621,112 @@
       transform: scale(0.95);
     }
 
+    /* KARTU MUHASABAH & SIMPAN PROGRES */
     .muhasabah-card {
-      background: linear-gradient(135deg, rgba(251, 207, 232, 0.52) 0%, rgba(221, 214, 254, 0.48) 52%, rgba(165, 243, 252, 0.55) 100%);
-      border: 1.4px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      border-radius: 26px;
-      padding: 13px 13px 14px;
-      position: relative;
+      background: linear-gradient(135deg, rgba(251, 207, 232, 0.58) 0%, rgba(221, 214, 254, 0.52) 52%, rgba(165, 243, 252, 0.6) 100%);
     }
 
     .muhasabah-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .home-glass-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.65);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.78);
       border: 1px solid #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
-      color: #6d28d9;
-    }
-
-    .pill-badge-empty {
-      width: 26px;
-      height: 14px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
-      background: rgba(255, 255, 255, 0.25);
+      font-size: 16px;
     }
 
     .muhasabah-title {
-      font-size: 16.5px;
+      font-size: 17px;
       font-weight: 800;
       color: #111827;
     }
 
     .muhasabah-sub {
-      font-size: 11px;
+      font-size: 12px;
       color: #374151;
-      margin: 2px 0 11px;
-      line-height: 1.3;
+      margin: 3px 0 12px;
+      line-height: 1.4;
     }
 
     .mark-progress-btn {
       width: 100%;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       border: 1.5px solid #ffffff;
       border-radius: 999px;
-      padding: 9px 12px;
-      font-size: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
       font-weight: 800;
       color: #111827;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       cursor: pointer;
       box-shadow: 0 8px 18px rgba(31, 38, 135, 0.1);
       transition: transform 0.15s ease;
     }
 
     .mark-progress-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.32);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 999;
-      padding: 12px;
-    }
-
-    .modal-backdrop.active {
+    /* DAFTAR KEGIATAN 7 HARI (HALAMAN KOMUNITAS) */
+    .day-pill-card {
+      background: var(--glass-pill);
+      border: 1.3px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 18px;
+      padding: 11px 13px;
       display: flex;
-    }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 430px;
-      max-height: 84vh;
-      overflow-y: auto;
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.88) 0%, rgba(241, 245, 249, 0.82) 100%);
-      backdrop-filter: blur(24px);
-      border-radius: 28px;
-      border: 1.5px solid #ffffff;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
-      padding: 20px 18px;
-      animation: slideUp 0.24s ease;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(30px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      gap: 11px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
     }
 
-    .modal-head h3 {
-      font-size: 17px;
+    .day-pill-card:active {
+      transform: scale(0.98);
+    }
+
+    .day-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .day-title {
+      font-size: 13.5px;
       font-weight: 800;
       color: #111827;
     }
 
-    .close-modal {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(139, 92, 246, 0.14);
-      color: #6d28d9;
-      font-weight: 800;
-      cursor: pointer;
+    .day-sub {
+      font-size: 11.5px;
+      color: #4b5563;
+      margin-top: 2px;
+      line-height: 1.35;
     }
 
+    /* FORM INPUT & BUTTONS */
     .glass-input {
       width: 100%;
       padding: 11px 13px;
       border-radius: 14px;
       border: 1.5px solid rgba(139, 92, 246, 0.28);
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       font-size: 13px;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
       outline: none;
+      color: #111827;
     }
 
     .glass-input:focus {
@@ -774,314 +743,462 @@
       font-weight: 700;
       font-size: 13.5px;
       cursor: pointer;
-      box-shadow: 0 8px 18px rgba(124, 58, 237, 0.35);
+      box-shadow: 0 8px 18px rgba(124, 58, 237, 0.32);
     }
 
+    .btn-primary-full:active {
+      transform: scale(0.98);
+    }
+
+    /* TASBIH DIGITAL */
     .tasbih-circle {
-      width: 150px;
-      height: 150px;
+      width: 156px;
+      height: 156px;
       border-radius: 50%;
-      margin: 14px auto;
+      margin: 12px auto;
       background: var(--purple-grad);
       color: #fff;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 16px 32px rgba(124, 58, 237, 0.4), inset 0 3px 6px rgba(255,255,255,0.6);
+      box-shadow: 0 16px 32px rgba(124, 58, 237, 0.38), inset 0 3px 6px rgba(255,255,255,0.65);
       cursor: pointer;
-      user-select: none;
       transition: transform 0.1s ease;
     }
 
     .tasbih-circle:active {
-      transform: scale(0.94);
+      transform: scale(0.93);
+    }
+
+    /* STICKY FOOTER / BOTTOM NAVIGATION BAR (DIAM DI BAWAH) */
+    .sticky-footer {
+      flex-shrink: 0;
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.86) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255, 255, 255, 0.85);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      border-radius: 16px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      color: #4b5563;
+      font-size: 11px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab .tab-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .nav-tab.active {
+      background: var(--purple-grad);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.32);
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.9) 100%);
+      border-radius: 26px;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      padding: 20px 18px;
+      animation: fadePage 0.2s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .close-modal {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(139, 92, 246, 0.14);
+      color: #6d28d9;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .toast {
       position: fixed;
-      top: 18px;
+      top: 72px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(17, 24, 39, 0.88);
+      background: rgba(17, 24, 39, 0.92);
       color: #fff;
       padding: 9px 16px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      z-index: 2000;
+      z-index: 3000;
       display: none;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
+  <!-- PINTU MASUK (LOADING / SPLASH SCREEN) -->
+  <div id="splashScreen" class="splash-screen">
+    <div class="splash-logo-box">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
+        <path d="M15.5 3.5C10.8 3.5 7 7.3 7 12C7 16.7 10.8 20.5 15.5 20.5C17.2 20.5 18.8 20 20.1 19.1C18.8 20.9 16.7 22 14.3 22C10.3 22 7 18.7 7 14.7C7 10.7 10.3 7.4 14.3 7.4C16.7 7.4 18.8 8.5 20.1 10.3C18.8 9.4 17.2 8.9 15.5 8.9" fill="#FFFFFF"/>
+        <path d="M18.5 4.5L19.3 6.7L21.5 7.5L19.3 8.3L18.5 10.5L17.7 8.3L15.5 7.5L17.7 6.7L18.5 4.5Z" fill="#FDE047"/>
+      </svg>
+    </div>
+    <div class="splash-title">
+      Qalbu App
+      <span style="color:#8b5cf6;">✦</span>
+    </div>
+    <p class="splash-sub">Assalamu'alaikum • Menyiapkan Ruang Ibadah Komunitas...</p>
+    <div class="splash-loader-track">
+      <div class="splash-loader-bar"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast">Tersimpan!</div>
 
-  <div class="app-board">
-    <div class="content-layer">
-      <header class="top-header">
-        <div>
-          <h1 class="brand-title">
-            Qalbu App
-            <span class="sparkle-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2Z"/>
-                <path d="M19 2L19.8 4.2L22 5L19.8 5.8L19 8L18.2 5.8L16 5L18.2 4.2L19 2Z" opacity="0.75"/>
-              </svg>
-            </span>
-          </h1>
-          <p class="brand-subtitle" id="userSubtitle">Komunitas & Mutaba'ah Ramadhan</p>
-        </div>
-        <div class="header-actions">
-          <button class="circle-glass-btn" onclick="openModal('modalMember')" title="Akun Komunitas">✓</button>
-          <button class="circle-glass-btn" onclick="openModal('modalImsak')" title="Jadwal Imsakiyah">—</button>
-        </div>
-      </header>
+  <div class="app-shell">
+    <!-- STICKY HEADER (TETAP DIAM DI ATAS) -->
+    <header class="sticky-header">
+      <div>
+        <h1 class="brand-title">
+          Qalbu App
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#8b5cf6">
+            <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2Z"/>
+          </svg>
+        </h1>
+        <p class="brand-subtitle" id="userSubtitle">Anggota Komunitas • Ramadhan</p>
+      </div>
+      <div class="header-actions">
+        <button class="circle-glass-btn" onclick="openModal('modalImsak')" title="Jadwal Imsakiyah">🕰️</button>
+        <button class="circle-glass-btn" onclick="openModal('modalMember')" title="Profil Anggota">👤</button>
+      </div>
+    </header>
 
-      <div class="main-grid">
-        <div class="left-col">
-          <button class="hero-pill pill-purple" onclick="openModal('modalFullChecklist')">
+    <!-- AREA KONTEN TENGAH (BISA DI-SCROLL) -->
+    <main class="scrollable-content" id="mainScrollArea">
+
+      <!-- HALAMAN 1: BERANDA -->
+      <section id="page-beranda" class="page-view active">
+        <div class="hero-pill-grid">
+          <button class="hero-pill pill-purple" onclick="switchPage('amalan')">
             <span class="pill-icon-box">✓</span>
             <span>Mulai Amalan</span>
           </button>
-
-          <button class="hero-pill pill-cyan" onclick="openModal('modalEvents')">
+          <button class="hero-pill pill-cyan" onclick="switchPage('komunitas')">
             <span class="pill-icon-box">≡</span>
             <span>Info Ramadhan</span>
           </button>
-
-          <div class="orb-row">
-            <button class="glass-orb" onclick="openModal('modalAddHabit')" title="Tambah Amalan Baru">+</button>
-            <button class="glass-orb" onclick="openModal('modalDoa')" title="Doa & Niat Ramadhan">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="#6b7280">
-                <path d="M12 2L14 9L21 11L14 13L12 20L10 13L3 11L10 9L12 2Z"/>
-              </svg>
-            </button>
-          </div>
-
-          <div class="day-list" id="eventsListContainer"></div>
         </div>
 
-        <div class="right-col">
-          <div class="progress-card">
-            <div class="ring-wrap">
-              <svg viewBox="0 0 60 60">
-                <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="6"></circle>
-                <circle id="progressRing" cx="30" cy="30" r="24" fill="none" stroke="#7c3aed" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle>
-              </svg>
-              <span class="ring-text" id="progressPercentText">0%</span>
-            </div>
-            <div class="progress-details">
-              <div class="progress-label">Progres</div>
-              <div class="progress-sub" id="progressCountText">0 dari 6 selesai</div>
-              <div class="mini-bar-track">
-                <div class="mini-bar-fill" id="progressBarFill" style="width: 0%"></div>
-              </div>
+        <!-- Kartu Progres Harian -->
+        <div class="glass-card progress-card">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 60 60">
+              <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="6"></circle>
+              <circle id="progressRing" cx="30" cy="30" r="24" fill="none" stroke="#7c3aed" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle>
+            </svg>
+            <span class="ring-text" id="progressPercentText">0%</span>
+          </div>
+          <div class="progress-details">
+            <div class="progress-label">Progres Amalan Hari Ini</div>
+            <div class="progress-sub" id="progressCountText">0 dari 6 amalan selesai</div>
+            <div class="mini-bar-track">
+              <div class="mini-bar-fill" id="progressBarFill" style="width: 0%"></div>
             </div>
           </div>
+        </div>
 
-          <div class="nav-pill-bar" onclick="openModal('modalFullChecklist')">
-            <div class="nav-pill-left">
-              <span class="purple-dot-check">✓</span>
-              <span>Ceklis amalan</span>
-            </div>
-            <span class="cyan-arrow-btn">›</span>
+        <!-- Pil Navigasi Cepat ke Ceklis Lengkap -->
+        <div class="nav-pill-bar" onclick="switchPage('amalan')">
+          <div class="nav-pill-left">
+            <span class="purple-dot-check">✓</span>
+            <span>Lihat Semua Ceklis Amalan</span>
           </div>
+          <span class="cyan-arrow-btn">›</span>
+        </div>
 
-          <div class="focus-card">
-            <div class="focus-top">
-              <div>
-                <div class="focus-tag">Fokus Hari Ini</div>
-                <div class="focus-day" id="todayDayTitle">Ramadhan</div>
-                <div class="focus-sub" id="todayDateLabel">Istiqamah 1 hari penuh</div>
-              </div>
-              <div class="toggle-pill" id="reminderToggle" onclick="toggleReminder(this)" title="Pengingat Adzan & Sahur">
-                <div class="toggle-knob"></div>
-              </div>
+        <!-- Kartu Fokus Hari Ini -->
+        <div class="glass-card focus-card">
+          <div class="focus-top">
+            <div>
+              <div class="focus-tag">Fokus Hari Ini</div>
+              <div class="focus-day" id="todayDayTitle">Senin</div>
+              <div class="focus-sub" id="todayDateLabel">Mutaba'ah 1 Hari Penuh</div>
             </div>
-
-            <div class="habit-stack" id="dailyHabitsContainer"></div>
-          </div>
-
-          <div class="quick-card">
-            <div class="quick-header">
-              <span class="quick-title">Fitur Komunitas</span>
-              <button class="mini-plus-btn" onclick="openModal('modalZakat')" title="Kalkulator Zakat">+</button>
-            </div>
-            <div class="quick-pills-row">
-              <button class="mini-chip" onclick="openModal('modalEvents')">🕌 Kajian</button>
-              <button class="mini-chip" onclick="openModal('modalInfaq')">🤲 Infaq</button>
-              <button class="mini-chip" onclick="openModal('modalTasbih')">📿 Tasbih</button>
+            <div class="toggle-pill" id="reminderToggle" onclick="toggleReminder(this)" title="Pengingat Adzan & Sahur">
+              <div class="toggle-knob"></div>
             </div>
           </div>
+          <div class="habit-stack" id="homeHabitsContainer"></div>
+        </div>
 
-          <div class="muhasabah-card">
-            <div class="muhasabah-top">
-              <div class="home-glass-icon">🕌</div>
-              <div class="pill-badge-empty" onclick="openModal('modalDoa')" style="cursor:pointer" title="Doa Harian"></div>
-            </div>
-            <div class="muhasabah-title">Muhasabah</div>
-            <div class="muhasabah-sub">Satu amalan istiqamah lebih dicintai.</div>
-            <button class="mark-progress-btn" onclick="saveProgressToSupabase()">
-              <span>✓</span>
-              <span id="saveBtnLabel">Simpan Progres</span>
+        <!-- Fitur Komunitas Ringkas -->
+        <div class="glass-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-size:14px; font-weight:800;">Fitur Cepat Komunitas</span>
+            <span style="font-size:11px; color:#6d28d9; font-weight:700;">Ramadhan 1447H</span>
+          </div>
+          <div class="quick-pills-row">
+            <button class="mini-chip" onclick="switchPage('komunitas')">
+              <span style="font-size:18px;">🕌</span>
+              <span>Kajian</span>
+            </button>
+            <button class="mini-chip" onclick="switchPage('komunitas')">
+              <span style="font-size:18px;">🤲</span>
+              <span>Infaq</span>
+            </button>
+            <button class="mini-chip" onclick="switchPage('ibadah')">
+              <span style="font-size:18px;">📿</span>
+              <span>Tasbih</span>
             </button>
           </div>
         </div>
-      </div>
-    </div>
+
+        <!-- Kartu Muhasabah & Sinkronisasi Supabase -->
+        <div class="glass-card muhasabah-card">
+          <div class="muhasabah-top">
+            <div class="home-glass-icon">🕌</div>
+            <span style="font-size:11px; font-weight:700; color:#6d28d9; background:rgba(255,255,255,0.7); padding:4px 10px; border-radius:999px;">Cloud Sync</span>
+          </div>
+          <div class="muhasabah-title">Muhasabah Hari Ini</div>
+          <div class="muhasabah-sub">Satu amalan yang istiqamah lebih dicintai Allah. Simpan catatan ibadahmu sekarang.</div>
+          <button class="mark-progress-btn" onclick="saveProgressToSupabase()">
+            <span>✓</span>
+            <span id="saveBtnLabel">Simpan Progres ke Cloud</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- HALAMAN 2: CEKLIS AMALAN 1 HARI PENUH -->
+      <section id="page-amalan" class="page-view">
+        <div class="glass-card" style="background:linear-gradient(135deg, rgba(139,92,246,0.16), rgba(45,212,191,0.16));">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <h2 style="font-size:17px; font-weight:800;">Mutaba'ah 1 Hari Penuh</h2>
+              <p style="font-size:12px; color:#4b5563; margin-top:2px;">Centang setiap ibadah yang sudah dikerjakan hari ini</p>
+            </div>
+            <button class="circle-glass-btn" onclick="openModal('modalAddHabit')" style="background:var(--purple-grad); color:#fff; font-size:18px;" title="Tambah Amalan">+</button>
+          </div>
+        </div>
+
+        <div class="habit-stack" id="fullHabitsContainer"></div>
+
+        <button class="mark-progress-btn" onclick="saveProgressToSupabase()" style="margin-top:4px;">
+          <span>✓</span>
+          <span>Sinkronkan Semua Amalan ke Supabase</span>
+        </button>
+      </section>
+
+      <!-- HALAMAN 3: KEGIATAN KOMUNITAS & INFAQ -->
+      <section id="page-komunitas" class="page-view">
+        <div class="glass-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <h2 style="font-size:16px; font-weight:800;">🕌 Agenda Komunitas 7 Hari</h2>
+              <p style="font-size:11.5px; color:#4b5563;">Kegiatan bersama selama bulan Ramadhan</p>
+            </div>
+            <button class="circle-glass-btn" onclick="openModal('modalAddEvent')" style="background:var(--cyan-grad); color:#fff; font-size:18px;" title="Tambah Kegiatan">+</button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:9px;" id="communityEventsContainer"></div>
+        </div>
+
+        <!-- Papan Infaq & Patungan Takjil/Bukber -->
+        <div class="glass-card">
+          <h3 style="font-size:15.5px; font-weight:800; margin-bottom:4px;">🤲 Infaq & Patungan Bukber</h3>
+          <p style="font-size:11.5px; color:#4b5563; margin-bottom:10px;">Transparansi dana sosial komunitas terhubung Supabase</p>
+          <div id="infaqTotalBox" style="background:rgba(139,92,246,0.14); padding:10px 12px; border-radius:14px; font-weight:800; font-size:13.5px; margin-bottom:10px; color:#4c1d95;">
+            Total Infaq Terkumpul: Rp 0
+          </div>
+          <input type="text" id="donorName" class="glass-input" placeholder="Nama Donatur / Hamba Allah" />
+          <input type="number" id="donorAmount" class="glass-input" placeholder="Nominal (Rp), misal: 50000" />
+          <input type="text" id="donorNote" class="glass-input" placeholder="Peruntukan (misal: Takjil Jumat / Santunan)" />
+          <button class="btn-primary-full" onclick="addDonation()">Catat Infaq Komunitas</button>
+          <div id="infaqListBody" style="margin-top:12px; display:flex; flex-direction:column; gap:7px;"></div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 4: IBADAH TOOLKIT (TASBIH, ZAKAT, DOA, IMSAKIYAH) -->
+      <section id="page-ibadah" class="page-view">
+        <!-- Tasbih Digital -->
+        <div class="glass-card" style="text-align:center;">
+          <h2 style="font-size:16px; font-weight:800;">📿 Tasbih Digital Qalbu</h2>
+          <p style="font-size:12px; color:#4b5563; margin-top:2px;">Subhanallah • Alhamdulillah • Allahu Akbar</p>
+          <div class="tasbih-circle" onclick="incrementTasbih()">
+            <span id="tasbihCount" style="font-size:40px; font-weight:800;">0</span>
+            <span style="font-size:11px; opacity:0.9;">Ketuk lingkaran</span>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:center;">
+            <button class="mini-chip" onclick="setTasbihTarget(33)" style="flex-direction:row; padding:8px 12px;">Target 33</button>
+            <button class="mini-chip" onclick="setTasbihTarget(100)" style="flex-direction:row; padding:8px 12px;">Target 100</button>
+            <button class="mini-chip" onclick="resetTasbih()" style="flex-direction:row; padding:8px 12px;">Reset</button>
+          </div>
+          <p id="tasbihTargetInfo" style="font-size:11.5px; color:#6d28d9; font-weight:700; margin-top:9px;">Target putaran: 33x</p>
+        </div>
+
+        <!-- Kalkulator Zakat Fitrah -->
+        <div class="glass-card">
+          <h3 style="font-size:15.5px; font-weight:800; margin-bottom:8px;">🧮 Kalkulator Zakat Fitrah</h3>
+          <input type="number" id="zakatPeople" class="glass-input" placeholder="Jumlah anggota keluarga (jiwa)" value="1" oninput="calcZakat()" />
+          <input type="number" id="zakatRate" class="glass-input" placeholder="Kadar zakat per jiwa (Rp)" value="45000" oninput="calcZakat()" />
+          <div id="zakatResult" style="background:rgba(45,212,191,0.18); padding:11px 12px; border-radius:14px; font-size:12.5px; font-weight:800; color:#0f766e;">
+            Total Zakat Fitrah (1 jiwa): Rp 45.000 (atau 2,5 kg beras)
+          </div>
+        </div>
+
+        <!-- Doa & Niat Ramadhan -->
+        <div class="glass-card">
+          <h3 style="font-size:15.5px; font-weight:800; margin-bottom:10px;">✨ Kumpulan Doa & Niat Ramadhan</h3>
+          <div style="display:flex; flex-direction:column; gap:9px; font-size:12.5px; line-height:1.5;">
+            <div style="background:rgba(255,255,255,0.82); padding:11px; border-radius:14px;">
+              <strong>Niat Puasa Ramadhan:</strong><br/>
+              <em>"Nawaitu shauma ghadin 'an ada'i fardhi syahri Ramadhana hadzihis sanati lillahi ta'ala."</em>
+            </div>
+            <div style="background:rgba(255,255,255,0.82); padding:11px; border-radius:14px;">
+              <strong>Doa Berbuka Puasa:</strong><br/>
+              <em>"Allahumma laka shumtu wa bika aamantu wa 'ala rizqika afthortu birohmatika ya arhamar rohimin."</em>
+            </div>
+            <div style="background:rgba(255,255,255,0.82); padding:11px; border-radius:14px;">
+              <strong>Doa Lailatul Qadar:</strong><br/>
+              <em>"Allahumma innaka 'afuwwun tuhibbul 'afwa fa'fu 'anni."</em>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- STICKY FOOTER / BOTTOM NAVIGATION BAR (TETAP DIAM DI BAWAH) -->
+    <nav class="sticky-footer">
+      <button class="nav-tab active" id="tab-beranda" onclick="switchPage('beranda')">
+        <span class="tab-icon">🏠</span>
+        <span>Beranda</span>
+      </button>
+      <button class="nav-tab" id="tab-amalan" onclick="switchPage('amalan')">
+        <span class="tab-icon">✅</span>
+        <span>Amalan</span>
+      </button>
+      <button class="nav-tab" id="tab-komunitas" onclick="switchPage('komunitas')">
+        <span class="tab-icon">🕌</span>
+        <span>Komunitas</span>
+      </button>
+      <button class="nav-tab" id="tab-ibadah" onclick="switchPage('ibadah')">
+        <span class="tab-icon">📿</span>
+        <span>Ibadah</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- MODAL 1: CEKLIS AMALAN LENGKAP 1 HARI PENUH -->
-  <div class="modal-backdrop" id="modalFullChecklist" onclick="closeOnBackdrop(event, 'modalFullChecklist')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>📋 Mutaba'ah Harian (1 Hari Penuh)</h3>
-        <button class="close-modal" onclick="closeModal('modalFullChecklist')">✕</button>
-      </div>
-      <div id="fullChecklistBody" style="display:flex; flex-direction:column; gap:8px;"></div>
-    </div>
-  </div>
-
-  <!-- MODAL 2: AGENDA & KEGIATAN KOMUNITAS RAMADHAN -->
-  <div class="modal-backdrop" id="modalEvents" onclick="closeOnBackdrop(event, 'modalEvents')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>🕌 Kegiatan Komunitas Ramadhan</h3>
-        <button class="close-modal" onclick="closeModal('modalEvents')">✕</button>
-      </div>
-      <div id="eventsDetailBody" style="display:flex; flex-direction:column; gap:9px; margin-bottom:14px;"></div>
-      <input type="text" id="newEventDay" class="glass-input" placeholder="Hari (misal: Senin / Malam 27)" />
-      <input type="text" id="newEventTitle" class="glass-input" placeholder="Nama kegiatan (misal: Bukber & Santunan)" />
-      <input type="text" id="newEventTime" class="glass-input" placeholder="Waktu & Lokasi (misal: 17:00 WIB - Masjid)" />
-      <button class="btn-primary-full" onclick="addCommunityEvent()">+ Tambah Kegiatan Komunitas</button>
-    </div>
-  </div>
-
-  <!-- MODAL 3: TAMBAH AMALAN BARU -->
+  <!-- MODAL: TAMBAH AMALAN BARU -->
   <div class="modal-backdrop" id="modalAddHabit" onclick="closeOnBackdrop(event, 'modalAddHabit')">
-    <div class="modal-sheet">
+    <div class="modal-card">
       <div class="modal-head">
         <h3>✨ Tambah Amalan Harian</h3>
         <button class="close-modal" onclick="closeModal('modalAddHabit')">✕</button>
       </div>
       <input type="text" id="newHabitEmoji" class="glass-input" placeholder="Emoji (misal: 📖, 🤲, 🌙)" value="🌙" />
-      <input type="text" id="newHabitTitle" class="glass-input" placeholder="Nama amalan (misal: Shalat Dhuha / Sedekah)" />
-      <button class="btn-primary-full" onclick="addNewHabit()">Simpan ke Ceklis Hari Ini</button>
+      <input type="text" id="newHabitTitle" class="glass-input" placeholder="Nama amalan (misal: Shalat Dhuha 4 Rakaat)" />
+      <button class="btn-primary-full" onclick="addNewHabit()">Tambahkan ke Ceklis</button>
     </div>
   </div>
 
-  <!-- MODAL 4: TASBIH DIGITAL -->
-  <div class="modal-backdrop" id="modalTasbih" onclick="closeOnBackdrop(event, 'modalTasbih')">
-    <div class="modal-sheet" style="text-align:center;">
+  <!-- MODAL: TAMBAH KEGIATAN KOMUNITAS -->
+  <div class="modal-backdrop" id="modalAddEvent" onclick="closeOnBackdrop(event, 'modalAddEvent')">
+    <div class="modal-card">
       <div class="modal-head">
-        <h3>📿 Tasbih Digital Qalbu</h3>
-        <button class="close-modal" onclick="closeModal('modalTasbih')">✕</button>
+        <h3>🕌 Tambah Kegiatan Ramadhan</h3>
+        <button class="close-modal" onclick="closeModal('modalAddEvent')">✕</button>
       </div>
-      <p style="font-size:12.5px; color:#4b5563; margin-bottom:6px;">Subhanallah • Alhamdulillah • Allahu Akbar</p>
-      <div class="tasbih-circle" onclick="incrementTasbih()">
-        <span id="tasbihCount" style="font-size:38px; font-weight:800;">0</span>
-        <span style="font-size:11px; opacity:0.85;">Ketuk untuk berdzikir</span>
-      </div>
-      <div style="display:flex; gap:8px; justify-content:center; margin-top:10px;">
-        <button class="mini-chip" onclick="setTasbihTarget(33)" style="padding:8px 14px;">Target 33</button>
-        <button class="mini-chip" onclick="setTasbihTarget(100)" style="padding:8px 14px;">Target 100</button>
-        <button class="mini-chip" onclick="resetTasbih()" style="padding:8px 14px;">Reset</button>
-      </div>
-      <p id="tasbihTargetInfo" style="font-size:11.5px; color:#6d28d9; font-weight:700; margin-top:10px;">Target putaran: 33x</p>
+      <input type="text" id="newEventDay" class="glass-input" placeholder="Hari / Tanggal (misal: Malam 27)" />
+      <input type="text" id="newEventTitle" class="glass-input" placeholder="Nama kegiatan (misal: I'tikaf & Sahur Bersama)" />
+      <input type="text" id="newEventTime" class="glass-input" placeholder="Waktu & Lokasi (misal: 01:00 WIB • Masjid Utama)" />
+      <button class="btn-primary-full" onclick="addCommunityEvent()">Simpan Kegiatan ke Supabase</button>
     </div>
   </div>
 
-  <!-- MODAL 5: INFAQ & PATUNGAN KOMUNITAS -->
-  <div class="modal-backdrop" id="modalInfaq" onclick="closeOnBackdrop(event, 'modalInfaq')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>🤲 Catatan Infaq Komunitas</h3>
-        <button class="close-modal" onclick="closeModal('modalInfaq')">✕</button>
-      </div>
-      <div id="infaqTotalBox" style="background:rgba(139,92,246,0.12); padding:10px 12px; border-radius:14px; font-weight:800; font-size:14px; margin-bottom:10px; color:#4c1d95;">
-        Total Infaq Tercatat: Rp 0
-      </div>
-      <input type="text" id="donorName" class="glass-input" placeholder="Nama Donatur / Hamba Allah" />
-      <input type="number" id="donorAmount" class="glass-input" placeholder="Nominal (Rp), contoh: 50000" />
-      <input type="text" id="donorNote" class="glass-input" placeholder="Catatan (misal: Takjil Jumat / Santunan)" />
-      <button class="btn-primary-full" onclick="addDonation()">Catat Infaq ke Supabase</button>
-      <div id="infaqListBody" style="margin-top:12px; display:flex; flex-direction:column; gap:6px;"></div>
-    </div>
-  </div>
-
-  <!-- MODAL 6: DOA & NIAT RAMADHAN -->
-  <div class="modal-backdrop" id="modalDoa" onclick="closeOnBackdrop(event, 'modalDoa')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>✨ Doa & Niat Ramadhan</h3>
-        <button class="close-modal" onclick="closeModal('modalDoa')">✕</button>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5;">
-        <div style="background:#fff; padding:11px; border-radius:14px;">
-          <strong>Niat Puasa Ramadhan:</strong><br/>
-          <em>"Nawaitu shauma ghadin 'an ada'i fardhi syahri Ramadhana hadzihis sanati lillahi ta'ala."</em>
-        </div>
-        <div style="background:#fff; padding:11px; border-radius:14px;">
-          <strong>Doa Berbuka Puasa:</strong><br/>
-          <em>"Allahumma laka shumtu wa bika aamantu wa 'ala rizqika afthortu birohmatika ya arhamar rohimin."</em>
-        </div>
-        <div style="background:#fff; padding:11px; border-radius:14px;">
-          <strong>Doa Malam Lailatul Qadar:</strong><br/>
-          <em>"Allahumma innaka 'afuwwun tuhibbul 'afwa fa'fu 'anni."</em>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 7: KALKULATOR ZAKAT FITRAH -->
-  <div class="modal-backdrop" id="modalZakat" onclick="closeOnBackdrop(event, 'modalZakat')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>🧮 Kalkulator Zakat Fitrah</h3>
-        <button class="close-modal" onclick="closeModal('modalZakat')">✕</button>
-      </div>
-      <input type="number" id="zakatPeople" class="glass-input" placeholder="Jumlah jiwa (orang)" value="1" oninput="calcZakat()" />
-      <input type="number" id="zakatRate" class="glass-input" placeholder="Nominal per jiwa (Rp)" value="45000" oninput="calcZakat()" />
-      <div id="zakatResult" style="background:rgba(45,212,191,0.18); padding:12px; border-radius:14px; font-weight:800; color:#0f766e;">
-        Total Zakat Fitrah (1 jiwa): Rp 45.000 (atau 2,5 kg beras)
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 8: PROFIL ANGGOTA KOMUNITAS -->
+  <!-- MODAL: PROFIL ANGGOTA KOMUNITAS -->
   <div class="modal-backdrop" id="modalMember" onclick="closeOnBackdrop(event, 'modalMember')">
-    <div class="modal-sheet">
+    <div class="modal-card">
       <div class="modal-head">
         <h3>👤 Profil Anggota Komunitas</h3>
         <button class="close-modal" onclick="closeModal('modalMember')">✕</button>
       </div>
-      <input type="text" id="memberUsername" class="glass-input" placeholder="Username singkat (tanpa spasi, misal: ahmad)" />
-      <input type="text" id="memberFullName" class="glass-input" placeholder="Nama Lengkap Anggota" />
-      <button class="btn-primary-full" onclick="saveMemberProfile()">Simpan & Hubungkan ke Supabase</button>
+      <input type="text" id="memberUsername" class="glass-input" placeholder="Username (tanpa spasi, misal: ahmad_fauzi)" />
+      <input type="text" id="memberFullName" class="glass-input" placeholder="Nama Lengkap" />
+      <button class="btn-primary-full" onclick="saveMemberProfile()">Simpan & Sinkronkan</button>
     </div>
   </div>
 
-  <!-- MODAL 9: JADWAL IMSAKIYAH & PENGINGAT -->
+  <!-- MODAL: JADWAL IMSAKIYAH -->
   <div class="modal-backdrop" id="modalImsak" onclick="closeOnBackdrop(event, 'modalImsak')">
-    <div class="modal-sheet">
+    <div class="modal-card">
       <div class="modal-head">
-        <h3>🕰️ Waktu Ibadah Harian</h3>
+        <h3>🕰️ Jadwal Waktu Ibadah</h3>
         <button class="close-modal" onclick="closeModal('modalImsak')">✕</button>
       </div>
-      <div style="display:flex; flex-direction:column; gap:7px; font-size:12.5px;">
+      <div style="display:flex; flex-direction:column; gap:7px; font-size:13px;">
         <div style="background:#fff; padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Imsak</span><strong>04:15 WIB</strong></div>
         <div style="background:#fff; padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Subuh</span><strong>04:25 WIB</strong></div>
         <div style="background:#fff; padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Dzuhur</span><strong>11:45 WIB</strong></div>
         <div style="background:#fff; padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Ashar</span><strong>15:05 WIB</strong></div>
-        <div style="background:#fff; padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Maghrib (Buka)</span><strong>17:52 WIB</strong></div>
+        <div style="background:#fff; padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Maghrib (Berbuka)</span><strong>17:52 WIB</strong></div>
         <div style="background:#fff; padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Isya & Tarawih</span><strong>19:02 WIB</strong></div>
       </div>
     </div>
   </div>
 
   <script>
+    // =========================================================
+    // SUPABASE CREDENTIALS (TERPASANG LANGSUNG)
+    // =========================================================
     const SUPABASE_URL = 'https://jobgimudgdtixykehxzd.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvYmdpbXVkZ2R0aXh5a2VoeHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTA4NzcsImV4cCI6MjExMjE4Njg3N30.EXsrvaXDBk0VcVh-OxkENIhHkK3FLjdKeD9QbMKRtDw';
 
@@ -1090,9 +1207,26 @@
       if (window.supabase && SUPABASE_URL.startsWith('https://')) {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
-    } catch (err) {
-      console.warn('Fallback ke penyimpanan lokal:', err);
-    }
+    } catch (_) {}
+
+    // Hilangkan Splash Screen setelah selesai memuat
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splashScreen');
+        if (splash) splash.classList.add('hidden');
+      }, 1550);
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+
+    // Blokir klik kanan / context menu agar terasa aplikasi native
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+      }
+    });
 
     const DEFAULT_HABITS = [
       { id: 'h1', emoji: '🕌', title: 'Shalat 5 Waktu Berjamaah', done: true },
@@ -1128,7 +1262,7 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2300);
     }
 
     function saveLocal() {
@@ -1138,11 +1272,22 @@
       localStorage.setItem('qalbu_donations', JSON.stringify(state.donations));
     }
 
+    // NAVIGASI ANTAR-HALAMAN (STICKY FOOTER)
+    function switchPage(pageName) {
+      document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
+
+      const targetPage = document.getElementById('page-' + pageName);
+      const targetTab = document.getElementById('tab-' + pageName);
+      if (targetPage) targetPage.classList.add('active');
+      if (targetTab) targetTab.classList.add('active');
+
+      document.getElementById('mainScrollArea').scrollTop = 0;
+      if (pageName === 'komunitas') renderInfaq();
+    }
+
     function openModal(id) {
       document.getElementById(id).classList.add('active');
-      if (id === 'modalFullChecklist') renderFullChecklist();
-      if (id === 'modalEvents') renderEventsDetail();
-      if (id === 'modalInfaq') renderInfaq();
       if (id === 'modalMember') {
         document.getElementById('memberUsername').value = state.member.username || '';
         document.getElementById('memberFullName').value = state.member.full_name || '';
@@ -1167,52 +1312,43 @@
       state.habits = state.habits.map(h => h.id === id ? { ...h, done: !h.done } : h);
       saveLocal();
       renderAll();
-      renderFullChecklist();
     }
 
-    function toggleEventDone(id, e) {
-      if (e) e.stopPropagation();
+    function toggleEventDone(id) {
       state.events = state.events.map(ev => ev.id === id ? { ...ev, is_done: !ev.is_done } : ev);
       saveLocal();
       renderAll();
-      renderEventsDetail();
     }
 
     function addNewHabit() {
       const emoji = (document.getElementById('newHabitEmoji').value || '🌙').trim();
       const title = document.getElementById('newHabitTitle').value.trim();
       if (!title) return showToast('Isi nama amalan terlebih dahulu');
-      state.habits.push({
-        id: 'h_' + Date.now(),
-        emoji,
-        title,
-        done: false
-      });
+      state.habits.push({ id: 'h_' + Date.now(), emoji, title, done: false });
       document.getElementById('newHabitTitle').value = '';
       saveLocal();
       renderAll();
       closeModal('modalAddHabit');
-      showToast('Amalan harian ditambahkan');
+      showToast('Amalan ditambahkan');
     }
 
     async function addCommunityEvent() {
       const day_label = document.getElementById('newEventDay').value.trim() || 'Ramadhan';
       const title = document.getElementById('newEventTitle').value.trim();
-      const timeLoc = document.getElementById('newEventTime').value.trim() || '17:00 WIB - Masjid';
-      if (!title) return showToast('Isi nama kegiatan komunitas');
+      const event_time = document.getElementById('newEventTime').value.trim() || '17:00 WIB • Masjid';
+      if (!title) return showToast('Isi nama kegiatan terlebih dahulu');
 
       const newEv = {
         id: 'ev_' + Date.now(),
         day_label,
         title,
-        event_time: timeLoc,
+        event_time,
         location: 'Komunitas Qalbu',
         is_done: false
       };
       state.events.unshift(newEv);
       saveLocal();
       renderAll();
-      renderEventsDetail();
 
       if (sb) {
         try {
@@ -1226,13 +1362,16 @@
         } catch (_) {}
       }
 
+      document.getElementById('newEventDay').value = '';
       document.getElementById('newEventTitle').value = '';
+      document.getElementById('newEventTime').value = '';
+      closeModal('modalAddEvent');
       showToast('Kegiatan komunitas tersimpan');
     }
 
     function incrementTasbih() {
       state.tasbih += 1;
-      if (navigator.vibrate) navigator.vibrate(20);
+      if (navigator.vibrate) navigator.vibrate(25);
       document.getElementById('tasbihCount').textContent = state.tasbih;
       if (state.tasbih === state.tasbihTarget) {
         showToast(`Alhamdulillah! Target ${state.tasbihTarget}x tercapai`);
@@ -1262,7 +1401,7 @@
       const donor_name = document.getElementById('donorName').value.trim() || state.member.full_name;
       const amount = parseInt(document.getElementById('donorAmount').value || '0', 10);
       const note = document.getElementById('donorNote').value.trim() || 'Infaq Ramadhan';
-      if (!amount || amount <= 0) return showToast('Masukkan nominal infaq yang valid');
+      if (!amount || amount <= 0) return showToast('Masukkan nominal infaq');
 
       const item = { donor_name, amount, note, created_at: new Date().toISOString() };
       state.donations.unshift(item);
@@ -1277,14 +1416,14 @@
 
       document.getElementById('donorAmount').value = '';
       document.getElementById('donorNote').value = '';
-      showToast('Catatan infaq berhasil disimpan');
+      showToast('Infaq tersimpan ke Supabase');
     }
 
     function renderInfaq() {
       const sum = state.donations.reduce((acc, d) => acc + Number(d.amount || 0), 0);
-      document.getElementById('infaqTotalBox').textContent = `Total Infaq Tercatat: Rp ${sum.toLocaleString('id-ID')}`;
+      document.getElementById('infaqTotalBox').textContent = `Total Infaq Terkumpul: Rp ${sum.toLocaleString('id-ID')}`;
       document.getElementById('infaqListBody').innerHTML = state.donations.map(d => `
-        <div style="background:#fff; padding:9px 11px; border-radius:12px; display:flex; justify-content:space-between; font-size:12px;">
+        <div style="background:rgba(255,255,255,0.85); padding:10px 12px; border-radius:14px; display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
           <div><strong>${d.donor_name}</strong><div style="color:#6b7280; font-size:11px;">${d.note || '-'}</div></div>
           <strong style="color:#6d28d9;">Rp ${Number(d.amount).toLocaleString('id-ID')}</strong>
         </div>
@@ -1313,7 +1452,7 @@
     async function saveProgressToSupabase() {
       saveLocal();
       const btnLabel = document.getElementById('saveBtnLabel');
-      btnLabel.textContent = 'Menyimpan...';
+      if (btnLabel) btnLabel.textContent = 'Menyimpan...';
 
       if (sb) {
         try {
@@ -1328,14 +1467,14 @@
           }));
           await sb.from('qalbu_habits').insert(rows);
           showToast('Progres amalan tersinkron ke Supabase');
-        } catch (err) {
-          showToast('Tersimpan lokal (cek tabel Supabase)');
+        } catch (_) {
+          showToast('Progres tersimpan di perangkat');
         }
       } else {
-        showToast('Progres amalan tersimpan');
+        showToast('Progres tersimpan di perangkat');
       }
 
-      btnLabel.textContent = 'Simpan Progres';
+      if (btnLabel) btnLabel.textContent = 'Simpan Progres ke Cloud';
     }
 
     async function hydrateFromSupabase() {
@@ -1362,19 +1501,8 @@
       document.getElementById('todayDateLabel').textContent = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
       document.getElementById('userSubtitle').textContent = `${state.member.full_name} • Ramadhan`;
 
-      const eventsContainer = document.getElementById('eventsListContainer');
-      eventsContainer.innerHTML = state.events.slice(0, 7).map(ev => `
-        <div class="day-pill-card" onclick="toggleEventDone('${ev.id}', event)">
-          <span class="check-square ${ev.is_done ? 'checked' : ''}">✓</span>
-          <div class="day-info">
-            <div class="day-title">${ev.day_label}</div>
-            <div class="day-sub">${ev.title}</div>
-          </div>
-        </div>
-      `).join('');
-
-      const habitsContainer = document.getElementById('dailyHabitsContainer');
-      habitsContainer.innerHTML = state.habits.slice(0, 3).map(h => `
+      // Beranda: 3 Fokus Utama
+      document.getElementById('homeHabitsContainer').innerHTML = state.habits.slice(0, 3).map(h => `
         <div class="habit-row" onclick="toggleHabit('${h.id}')">
           <span class="habit-check ${h.done ? 'checked' : ''}">✓</span>
           <span class="habit-emoji">${h.emoji}</span>
@@ -1382,6 +1510,27 @@
         </div>
       `).join('');
 
+      // Halaman Amalan: Seluruh Ceklis 1 Hari Penuh
+      document.getElementById('fullHabitsContainer').innerHTML = state.habits.map(h => `
+        <div class="habit-row" onclick="toggleHabit('${h.id}')">
+          <span class="habit-check ${h.done ? 'checked' : ''}">✓</span>
+          <span class="habit-emoji">${h.emoji}</span>
+          <span class="habit-name ${h.done ? 'done' : ''}">${h.title}</span>
+        </div>
+      `).join('');
+
+      // Halaman Komunitas: Agenda Kegiatan
+      document.getElementById('communityEventsContainer').innerHTML = state.events.map(ev => `
+        <div class="day-pill-card" onclick="toggleEventDone('${ev.id}')">
+          <span class="habit-check ${ev.is_done ? 'checked' : ''}">✓</span>
+          <div class="day-info">
+            <div class="day-title">${ev.day_label} — ${ev.title}</div>
+            <div class="day-sub">${ev.event_time} • ${ev.location}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // Progres Lingkaran & Bar
       const total = state.habits.length || 1;
       const doneCount = state.habits.filter(h => h.done).length;
       const pct = Math.round((doneCount / total) * 100);
@@ -1389,37 +1538,9 @@
       const offset = circumference - (pct / 100) * circumference;
 
       document.getElementById('progressPercentText').textContent = `${pct}%`;
-      document.getElementById('progressCountText').textContent = `${doneCount} dari ${total} selesai`;
+      document.getElementById('progressCountText').textContent = `${doneCount} dari ${total} amalan selesai`;
       document.getElementById('progressBarFill').style.width = `${pct}%`;
       document.getElementById('progressRing').style.strokeDashoffset = offset;
-    }
-
-    function renderFullChecklist() {
-      document.getElementById('fullChecklistBody').innerHTML = state.habits.map(h => `
-        <div class="habit-row" onclick="toggleHabit('${h.id}')" style="padding:11px 12px; border-radius:16px;">
-          <span class="habit-check ${h.done ? 'checked' : ''}">✓</span>
-          <span class="habit-emoji" style="font-size:16px;">${h.emoji}</span>
-          <span class="habit-name ${h.done ? 'done' : ''}" style="font-size:13px;">${h.title}</span>
-        </div>
-      `).join('');
-    }
-
-    function renderEventsDetail() {
-      document.getElementById('eventsDetailBody').innerHTML = state.events.map(ev => `
-        <div class="day-pill-card" onclick="toggleEventDone('${ev.id}', event)" style="padding:11px 13px;">
-          <span class="check-square ${ev.is_done ? 'checked' : ''}">✓</span>
-          <div class="day-info">
-            <div class="day-title">${ev.day_label} — ${ev.title}</div>
-            <div class="day-sub">${ev.event_time} • ${ev.location}</div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
     }
 
     renderAll();
