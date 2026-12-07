@@ -1,0 +1,19 @@
+{
+  "name": "Qalbu App - Komunitas & Mutaba'ah Ramadhan",
+  "short_name": "Qalbu App",
+  "description": "Aplikasi PWA Komunitas Ramadhan, Jadwal Kajian, Ceklis Amalan Harian, Tasbih Digital, dan Infaq.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#dce4f2",
+  "theme_color": "#8b5cf6",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#8b5cf6" />
+  <title>Qalbu App — Komunitas & Mutaba'ah Ramadhan</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-base: #d8e1f0;
+      --text-main: #18181b;
+      --text-muted: #4b5563;
+      --purple-grad: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+      --cyan-grad: linear-gradient(135deg, #34d399 0%, #2dd4bf 55%, #38bdf8 100%);
+      --glass-card: linear-gradient(145deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.22) 100%);
+      --glass-pill: linear-gradient(145deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.28) 100%);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-shadow: 0 10px 24px -6px rgba(31, 38, 135, 0.14), inset 0 1.5px 2px rgba(255, 255, 255, 0.85), inset 0 -2px 4px rgba(139, 92, 246, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, #efe6f7 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, #d2e4f8 0%, transparent 45%),
+        radial-gradient(circle at 75% 88%, #cbece9 0%, transparent 45%),
+        linear-gradient(160deg, #e5dce8 0%, #cfdcf0 50%, #c6d4ea 100%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 14px 10px 28px;
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    /* Main Glass Board Frame (Persis bingkai utama gambar referensi) */
+    .app-board {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.18) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 34px;
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 24px 50px rgba(30, 41, 59, 0.16),
+        inset 0 2px 3px rgba(255, 255, 255, 0.9),
+        inset 0 -3px 6px rgba(99, 102, 241, 0.12);
+      padding: 22px 18px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Ambient Glow Blobs di belakang kartu */
+    .app-board::before {
+      content: '';
+      position: absolute;
+      top: 120px;
+      right: -30px;
+      width: 210px;
+      height: 210px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.35), rgba(139, 92, 246, 0.2), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-board::after {
+      content: '';
+      position: absolute;
+      bottom: 30px;
+      right: 10px;
+      width: 220px;
+      height: 190px;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.28), rgba(45, 212, 191, 0.25), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .content-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* HEADER */
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .brand-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.1;
+    }
+
+    .sparkle-icon {
+      display: inline-flex;
+      color: #8b5cf6;
+      filter: drop-shadow(0 2px 6px rgba(139, 92, 246, 0.45));
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      margin-top: 3px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .circle-glass-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--glass-pill);
+      border: 1.2px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #4b5563;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.18s ease;
+    }
+
+    .circle-glass-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* GRID 2 KOLOM PERSIS REFERENSI */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    /* 2 PIL UTAMA KIRI ATAS */
+    .hero-pill {
+      border-radius: 999px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13.5px;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-pill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 8%;
+      right: 8%;
+      height: 45%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0));
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .hero-pill:active {
+      transform: scale(0.96);
+    }
+
+    .pill-purple {
+      background: var(--purple-grad);
+      box-shadow: 0 10px 20px -4px rgba(124, 58, 237, 0.45), inset 0 2px 3px rgba(255,255,255,0.6);
+    }
+
+    .pill-cyan {
+      background: var(--cyan-grad);
+      box-shadow: 0 10px 20px -4px rgba(45, 212, 191, 0.45), inset 0 2px 3px rgba(255,255,255,0.65);
+    }
+
+    .pill-icon-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1.6px solid rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* 2 ORB BULAT KACA */
+    .orb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 10px;
+    }
+
+    .glass-orb {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.25));
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 20px rgba(31, 38, 135, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 600;
+      color: #1f2937;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .glass-orb:active {
+      transform: scale(0.92);
+    }
+
+    /* DAFTAR 7 KEGIATAN RAMADHAN (KOLOM KIRI) */
+    .day-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .day-pill-card {
+      background: var(--glass-pill);
+      border: 1.3px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 22px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .day-pill-card:active {
+      transform: scale(0.97);
+    }
+
+    .check-square {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.6px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .check-square.checked {
+      background: var(--purple-grad);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.7);
+      box-shadow: 0 4px 10px rgba(124, 58, 237, 0.35);
+    }
+
+    .day-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .day-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.2;
+    }
+
+    .day-sub {
+      font-size: 10.5px;
+      color: #4b5563;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    /* KARTU PROGRESS KANAN ATAS */
+    .progress-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(186, 230, 253, 0.38) 100%);
+      border: 1.4px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 26px;
+      padding: 14px 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 56px;
+      height: 56px;
+    }
+
+    .ring-text {
+      position: absolute;
+      font-size: 13px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .progress-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .progress-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .progress-sub {
+      font-size: 11.5px;
+      color: #4b5563;
+      margin: 2px 0 8px;
+    }
+
+    .mini-bar-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--purple-grad);
+      transition: width 0.35s ease;
+    }
+
+    /* PIL NAVIGASI TENGAH KANAN */
+    .nav-pill-bar {
+      background: var(--glass-pill);
+      border: 1.4px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 999px;
+      padding: 7px 8px 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .nav-pill-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .purple-dot-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--purple-grad);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .cyan-arrow-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--cyan-grad);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(45, 212, 191, 0.4);
+    }
+
+    /* KARTU TODAY'S FOCUS / CEKLIS AMALAN HARI INI */
+    .focus-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.56) 0%, rgba(186, 230, 253, 0.36) 100%);
+      border: 1.4px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 26px;
+      padding: 14px 12px;
+      position: relative;
+    }
+
+    .focus-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .focus-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .focus-day {
+      font-size: 18px;
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.15;
+    }
+
+    .focus-sub {
+      font-size: 11.5px;
+      color: #4b5563;
+    }
+
+    /* Toggle Switch Ungu seperti gambar */
+    .toggle-pill {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--purple-grad);
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+      transition: all 0.25s ease;
+      margin-top: 12px;
+    }
+
+    .toggle-pill.off {
+      background: rgba(156, 163, 175, 0.45);
+      justify-content: flex-start;
+      box-shadow: none;
+    }
+
+    .toggle-knob {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .habit-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .habit-row {
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 12px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .habit-row:active {
+      transform: scale(0.98);
+    }
+
+    .habit-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(139, 92, 246, 0.45);
+      background: rgba(255, 255, 255, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .habit-check.checked {
+      background: var(--purple-grad);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .habit-emoji {
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .habit-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #1f2937;
+      line-height: 1.25;
+      flex: 1;
+    }
+
+    .habit-name.done {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    /* QUICK TASKS / FITUR KOMUNITAS */
+    .quick-card {
+      background: var(--glass-card);
+      border: 1.4px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 24px;
+      padding: 11px 12px;
+    }
+
+    .quick-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+
+    .quick-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .mini-plus-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .quick-pills-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .mini-chip {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      padding: 6px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #1f2937;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(31, 38, 135, 0.06);
+      transition: transform 0.15s ease;
+    }
+
+    .mini-chip:active {
+      transform: scale(0.95);
+    }
+
+    /* KARTU BAWAH KANAN (FRESH START -> MUHASABAH & SIMPAN PROGRES) */
+    .muhasabah-card {
+      background: linear-gradient(135deg, rgba(251, 207, 232, 0.52) 0%, rgba(221, 214, 254, 0.48) 52%, rgba(165, 243, 252, 0.55) 100%);
+      border: 1.4px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 26px;
+      padding: 13px 13px 14px;
+      position: relative;
+    }
+
+    .muhasabah-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .home-glass-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #6d28d9;
+    }
+
+    .pill-badge-empty {
+      width: 26px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .muhasabah-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .muhasabah-sub {
+      font-size: 11px;
+      color: #374151;
+      margin: 2px 0 11px;
+      line-height: 1.3;
+    }
+
+    .mark-progress-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #ffffff;
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(31, 38, 135, 0.1);
+      transition: transform 0.15s ease;
+    }
+
+    .mark-progress-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* MODAL / DRAWER GLASSMORPHISM UNTUK SEMUA FITUR EKSTRA */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.32);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 999;
+      padding: 12px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 430px;
+      max-height: 84vh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.88) 0%, rgba(241, 245, 249, 0.82) 100%);
+      backdrop-filter: blur(24px);
+      border-radius: 28px;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      padding: 20px 18px;
+      animation: slideUp 0.24s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .close-modal {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(139, 92, 246, 0.14);
+      color: #6d28d9;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .glass-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(139, 92, 246, 0.28);
+      background: rgba(255, 255, 255, 0.85);
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .glass-input:focus {
+      border-color: #8b5cf6;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      background: var(--purple-grad);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(124, 58, 237, 0.35);
+    }
+
+    .tasbih-circle {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      margin: 14px auto;
+      background: var(--purple-grad);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 16px 32px rgba(124, 58, 237, 0.4), inset 0 3px 6px rgba(255,255,255,0.6);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease;
+    }
+
+    .tasbih-circle:active {
+      transform: scale(0.94);
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 24, 39, 0.88);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 2000;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">Tersimpan!</div>
+
+  <div class="app-board">
+    <div class="content-layer">
+      <!-- HEADER PERSIS REFERENSI -->
+      <header class="top-header">
+        <div>
+          <h1 class="brand-title">
+            Qalbu App
+            <span class="sparkle-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2Z"/>
+                <path d="M19 2L19.8 4.2L22 5L19.8 5.8L19 8L18.2 5.8L16 5L18.2 4.2L19 2Z" opacity="0.75"/>
+              </svg>
+            </span>
+          </h1>
+          <p class="brand-subtitle" id="userSubtitle">Komunitas & Mutaba'ah Ramadhan</p>
+        </div>
+        <div class="header-actions">
+          <button class="circle-glass-btn" onclick="openModal('modalMember')" title="Akun Komunitas">✓</button>
+          <button class="circle-glass-btn" onclick="openModal('modalImsak')" title="Jadwal Imsakiyah">—</button>
+        </div>
+      </header>
+
+      <!-- MAIN 2-COLUMN GRID PERSIS GAMBAR -->
+      <div class="main-grid">
+        <!-- KOLOM KIRI -->
+        <div class="left-col">
+          <!-- Pil 1: Ungu -->
+          <button class="hero-pill pill-purple" onclick="openModal('modalFullChecklist')">
+            <span class="pill-icon-box">✓</span>
+            <span>Mulai Amalan</span>
+          </button>
+
+          <!-- Pil 2: Cyan/Toska -->
+          <button class="hero-pill pill-cyan" onclick="openModal('modalEvents')">
+            <span class="pill-icon-box">≡</span>
+            <span>Info Ramadhan</span>
+          </button>
+
+          <!-- 2 Orb Bulat Kaca (+ dan Sparkle) -->
+          <div class="orb-row">
+            <button class="glass-orb" onclick="openModal('modalAddHabit')" title="Tambah Amalan Baru">+</button>
+            <button class="glass-orb" onclick="openModal('modalDoa')" title="Doa & Niat Ramadhan">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#6b7280">
+                <path d="M12 2L14 9L21 11L14 13L12 20L10 13L3 11L10 9L12 2Z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Daftar 7 Hari Kegiatan Komunitas -->
+          <div class="day-list" id="eventsListContainer"></div>
+        </div>
+
+        <!-- KOLOM KANAN -->
+        <div class="right-col">
+          <!-- Kartu Progress -->
+          <div class="progress-card">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="6"></circle>
+                <circle id="progressRing" cx="30" cy="30" r="24" fill="none" stroke="#7c3aed" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="107"></circle>
+              </svg>
+              <span class="ring-text" id="progressPercentText">0%</span>
+            </div>
+            <div class="progress-details">
+              <div class="progress-label">Progres</div>
+              <div class="progress-sub" id="progressCountText">0 dari 6 selesai</div>
+              <div class="mini-bar-track">
+                <div class="mini-bar-fill" id="progressBarFill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pil Navigasi Ceklis Harian -->
+          <div class="nav-pill-bar" onclick="openModal('modalFullChecklist')">
+            <div class="nav-pill-left">
+              <span class="purple-dot-check">✓</span>
+              <span>Ceklis amalan</span>
+            </div>
+            <span class="cyan-arrow-btn">›</span>
+          </div>
+
+          <!-- Kartu Fokus Hari Ini -->
+          <div class="focus-card">
+            <div class="focus-top">
+              <div>
+                <div class="focus-tag">Fokus Hari Ini</div>
+                <div class="focus-day" id="todayDayTitle">Ramadhan</div>
+                <div class="focus-sub" id="todayDateLabel">Istiqamah 1 hari penuh</div>
+              </div>
+              <div class="toggle-pill" id="reminderToggle" onclick="toggleReminder(this)" title="Pengingat Adzan & Sahur">
+                <div class="toggle-knob"></div>
+              </div>
+            </div>
+
+            <div class="habit-stack" id="dailyHabitsContainer"></div>
+          </div>
+
+          <!-- Kartu Fitur Komunitas (Quick Tasks) -->
+          <div class="quick-card">
+            <div class="quick-header">
+              <span class="quick-title">Fitur Komunitas</span>
+              <button class="mini-plus-btn" onclick="openModal('modalZakat')" title="Kalkulator Zakat">+</button>
+            </div>
+            <div class="quick-pills-row">
+              <button class="mini-chip" onclick="openModal('modalEvents')">🕌 Kajian</button>
+              <button class="mini-chip" onclick="openModal('modalInfaq')">🤲 Infaq</button>
+              <button class="mini-chip" onclick="openModal('modalTasbih')">📿 Tasbih</button>
+            </div>
+          </div>
+
+          <!-- Kartu Muhasabah & Simpan Progres -->
