@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#4f7758" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Qalbu App v1.3.5 — Komunitas & Mutaba'ah Ramadhan</title>
+  <title>Qalbu App v1.3.6 — Komunitas & Mutaba'ah Ramadhan</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -542,162 +542,223 @@
     }
 
     /* =========================================================
-       HALAMAN CHAT KOMUNITAS — PERSIS REFERENSI GAMBAR 3
+       HALAMAN CHAT KOMUNITAS — PERSIS PLEK-KETIPLEK REFERENSI PINTEREST
        ========================================================= */
-    .chat-filter-pills {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 10px;
+    #page-2 {
+      height: calc(100dvh - 158px);
+      min-height: 440px;
+      overflow: hidden;
+      gap: 0;
     }
 
-    .chat-tab-pill {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #64748b;
-      cursor: pointer;
+    .pinterest-chat-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #f5f7fb 0%, #edf1f7 100%);
+      border-radius: 26px;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.1), inset 0 1px 0 #ffffff;
+      overflow: hidden;
+    }
+
+    /* BAR ATAS ALL | UNREAD | MENTIONS STICKY PERMANEN (TIDAK BISA DIGESER) */
+    .chat-sticky-top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       gap: 6px;
+      padding: 10px 12px;
+      background: linear-gradient(180deg, #f8fafd 0%, #f1f5fa 100%);
+      border-bottom: 1px solid rgba(203, 213, 225, 0.55);
+      touch-action: none;
+    }
+
+    .chat-tab-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
       transition: all 0.2s ease;
     }
 
     .chat-tab-pill.active {
       background: #ffffff;
       color: #0f172a;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
     }
 
     .red-badge {
-      background: #ef4444;
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
       color: #ffffff;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      padding: 2px 6px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
       border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(220, 38, 38, 0.32);
     }
 
     .blue-badge {
-      background: #2563eb;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
       color: #ffffff;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      padding: 2px 6px;
+      min-width: 22px;
+      height: 18px;
+      padding: 0 6px;
       border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.32);
     }
 
-    /* Daftar Anggota / Room Chat (Nama User + Foto Profil + Badge) */
-    .chat-roster-list {
+    /* SPLIT TWO-PANE PERSIS GAMBAR PINTEREST (SIDEBAR KIRI + THREAD KANAN) */
+    .pinterest-split-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 39% 61%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .pinterest-left-pane {
+      background: linear-gradient(180deg, #eef2f7 0%, #e5ebf3 100%);
+      border-right: 1px solid rgba(203, 213, 225, 0.65);
+      padding: 8px 6px;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+    }
+
+    .pinterest-left-pane::-webkit-scrollbar {
+      width: 0;
     }
 
     .chat-contact-pill {
-      background: rgba(255, 255, 255, 0.72);
-      border-radius: 18px;
-      padding: 9px 12px;
+      background: transparent;
+      border-radius: 15px;
+      padding: 7px 7px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 5px;
       cursor: pointer;
       transition: all 0.2s ease;
-      border: 1px solid rgba(255, 255, 255, 0.9);
     }
 
     .chat-contact-pill.selected {
       background: #ffffff;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
-      transform: translateX(3px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09);
     }
 
     .contact-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
       min-width: 0;
+      flex: 1;
     }
 
     .contact-avatar {
-      width: 38px;
-      height: 38px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      background: var(--sage-700);
+      background: linear-gradient(135deg, #4f7758 0%, #36563e 100%);
       color: #ffffff;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 11.5px;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       flex-shrink: 0;
-      overflow: hidden;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+      overflow: visible;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
     }
 
     .contact-avatar img {
       width: 100%;
       height: 100%;
+      border-radius: 50%;
       object-fit: cover;
     }
 
     .online-dot {
       position: absolute;
-      right: 1px;
-      bottom: 1px;
-      width: 9px;
-      height: 9px;
+      right: -1px;
+      bottom: -1px;
+      width: 8.5px;
+      height: 8.5px;
       border-radius: 50%;
       background: #22c55e;
       border: 1.5px solid #ffffff;
     }
 
     .contact-name {
-      font-size: 13.5px;
+      font-size: 11px;
       font-weight: 700;
       color: #0f172a;
-      white-space: nowrap;
+      line-height: 1.2;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    /* Area Percakapan Bubble 3D (Persis Referensi Gambar 3) */
-    .chat-thread-box {
-      background: #eef2f6;
-      border-radius: 24px;
-      padding: 13px;
-      border: 1.5px solid #ffffff;
-      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.04);
+    /* PANE KANAN: PERCAKAPAN BUBBLE 3D */
+    .pinterest-right-pane {
+      background: linear-gradient(180deg, #f7f9fc 0%, #eff3f9 100%);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      min-height: 0;
+      overflow: hidden;
     }
 
     .chat-thread-header {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      gap: 8px;
+      padding: 10px 11px;
+      border-bottom: 1px solid rgba(203, 213, 225, 0.45);
+      background: rgba(255, 255, 255, 0.55);
     }
 
     .chat-messages-scroll {
-      max-height: 250px;
+      flex: 1;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      padding-right: 2px;
+      padding: 10px 10px 6px;
+    }
+
+    .chat-messages-scroll::-webkit-scrollbar {
+      width: 0;
     }
 
     .msg-group {
       display: flex;
       flex-direction: column;
-      max-width: 82%;
+      max-width: 90%;
     }
 
     .msg-group.me {
@@ -711,64 +772,78 @@
     }
 
     .msg-meta {
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 600;
       color: #64748b;
       margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .msg-meta strong {
+      color: #0f172a;
+      font-weight: 800;
     }
 
     .msg-bubble-other {
-      background: #ffffff;
-      color: #1e293b;
-      padding: 10px 13px;
-      border-radius: 16px;
-      border-top-left-radius: 4px;
-      font-size: 12.5px;
-      line-height: 1.4;
-      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.07);
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: #0f172a;
+      padding: 9px 11px;
+      border-radius: 15px;
+      border-top-left-radius: 5px;
+      font-size: 11.5px;
+      line-height: 1.38;
+      border: 1px solid #ffffff;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
     }
 
     .msg-bubble-me {
-      background: var(--chat-blue);
+      background: linear-gradient(180deg, #2596f3 0%, #0d6efd 100%);
       color: #ffffff;
-      padding: 10px 13px;
-      border-radius: 16px;
-      border-top-right-radius: 4px;
-      font-size: 12.5px;
-      line-height: 1.4;
-      box-shadow: 0 6px 16px rgba(11, 116, 222, 0.28);
+      padding: 9px 11px;
+      border-radius: 15px;
+      border-top-right-radius: 5px;
+      font-size: 11.5px;
+      line-height: 1.38;
+      box-shadow: 0 7px 16px rgba(13, 110, 253, 0.3);
     }
 
     .chat-compose-row {
+      flex-shrink: 0;
       display: flex;
-      gap: 7px;
+      gap: 6px;
       align-items: center;
-      margin-top: 4px;
+      padding: 8px 9px;
+      background: rgba(255, 255, 255, 0.85);
+      border-top: 1px solid rgba(203, 213, 225, 0.55);
     }
 
     .chat-input {
       flex: 1;
-      padding: 10px 14px;
+      min-width: 0;
+      padding: 8px 11px;
       border-radius: 999px;
-      border: 1.5px solid #cbd5e1;
+      border: 1px solid #cbd5e1;
       background: #ffffff;
-      font-size: 12.5px;
+      font-size: 11.5px;
       outline: none;
     }
 
     .chat-send-btn {
-      width: 38px;
-      height: 38px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: none;
-      background: var(--chat-blue);
+      background: linear-gradient(180deg, #2596f3 0%, #0d6efd 100%);
       color: #ffffff;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(11, 116, 222, 0.3);
+      box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
       flex-shrink: 0;
     }
 
@@ -860,21 +935,24 @@
     }
 
 
-    /* ACTION DOCK DI BAWAH KONTEN (TIDAK MENUTUPI DAFTAR CEKLIS) */
-    .sticky-action-dock {
-      position: relative;
-      width: 100%;
-      margin-top: 10px;
-      margin-bottom: 18px;
-      z-index: 5;
-      background: transparent;
-      padding: 0;
+    /* STICKY BOTTOM BUTTON TEPAT DI ATAS NAVIGASI BAR (TIDAK BERGERAK) */
+    .amalan-sticky-bottom {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      z-index: 38;
+      background: rgba(244, 247, 244, 0.96);
+      backdrop-filter: blur(8px);
+      padding: 6px;
       border-radius: 18px;
-      box-shadow: none;
-      border: none;
+      box-shadow: 0 8px 22px rgba(24, 36, 27, 0.14);
+      border: 1px solid var(--sage-200);
+      display: none;
+    }
+
+    .amalan-sticky-bottom.visible {
       display: block;
-      transition: none !important;
-      animation: none !important;
     }
 
     /* KARTU TUMPUKAN (STACKED DECK) MENU KOMUNITAS */
@@ -1032,7 +1110,7 @@
         <path d="M18.5 4.5L19.3 6.7L21.5 7.5L19.3 8.3L18.5 10.5L17.7 8.3L15.5 7.5L17.7 6.7L18.5 4.5Z" fill="#D9F99D"/>
       </svg>
     </div>
-    <h1 style="font-size:26px; font-weight:800; letter-spacing:-0.5px;">Qalbu App <span style="font-size:13px; background:rgba(255,255,255,0.2); padding:3px 9px; border-radius:999px;">v1.3.5</span></h1>
+    <h1 style="font-size:26px; font-weight:800; letter-spacing:-0.5px;">Qalbu App <span style="font-size:13px; background:rgba(255,255,255,0.2); padding:3px 9px; border-radius:999px;">v1.3.6</span></h1>
     <p style="font-size:12.5px; opacity:0.88; margin-top:6px;">Menyiapkan Ruang Ibadah & Komunitas...</p>
     <div class="splash-bar-track">
       <div class="splash-bar-fill"></div>
@@ -1044,7 +1122,7 @@
   <!-- GERBANG LOGIN & REGISTRASI (WAJIB SEBELUM MASUK APP) -->
   <div id="authScreen" class="auth-screen">
     <div class="auth-hero-green">
-      <div class="auth-badge">🌙 QALBU APP v1.3.5 • KOMUNITAS RAMADHAN</div>
+      <div class="auth-badge">🌙 QALBU APP v1.3.6 • KOMUNITAS RAMADHAN</div>
       <h2 style="font-size:25px; font-weight:800; line-height:1.2;">Assalamu'alaikum,<br/>Ahlan Wa Sahlan</h2>
       <p style="font-size:12.5px; opacity:0.9; margin-top:6px;">Masuk atau daftar singkat menggunakan Nomor WhatsApp & PIN 4 angka untuk mengakses mutaba'ah dan ruang chat komunitas.</p>
     </div>
@@ -1095,7 +1173,7 @@
         <div>
           <div class="brand-row">
             <span class="brand-title">Qalbu</span>
-            <span class="ver-pill">v1.3.5</span>
+            <span class="ver-pill">v1.3.6</span>
           </div>
           <p class="brand-sub" id="userSubtitle">Anggota Komunitas</p>
         </div>
@@ -1165,49 +1243,44 @@
           <button onclick="openModal('modalAddHabit')" style="width:36px; height:36px; border-radius:50%; border:none; background:var(--sage-700); color:#fff; font-size:20px; font-weight:700; cursor:pointer;">+</button>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:8px;" id="fullHabitsContainer"></div>
-
-        <div class="sticky-action-dock" id="dock-amalan">
-          <button class="btn-sage-full" onclick="saveProgressToadmin()">✓ Simpan &amp; Sinkronkan Amalan</button>
-        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; padding-bottom:68px;" id="fullHabitsContainer"></div>
       </section>
 
-      <!-- TAB 2 (PAS DI TENGAH): CHAT KOMUNITAS — PERSIS REFERENSI GAMBAR 3 -->
+      <!-- TAB 2 (PAS DI TENGAH): CHAT KOMUNITAS — PERSIS PLEK-KETIPLEK REFERENSI PINTEREST -->
       <section id="page-2" class="page-view">
-        <!-- Filter Pills Atas: All | Unread | Mentions -->
-        <div class="chat-filter-pills">
-          <button class="chat-tab-pill active" id="chatFilterAll" onclick="setChatFilter('all', this)">All</button>
-          <button class="chat-tab-pill" id="chatFilterUnread" onclick="setChatFilter('unread', this)">Unread</button>
-          <button class="chat-tab-pill" id="chatFilterMentions" onclick="setChatFilter('mentions', this)">
-            Mentions <span class="red-badge" id="mentionCountBadge">2</span>
-          </button>
-        </div>
-
-        <!-- Daftar Nama User + Foto Profil + Badge -->
-        <div class="chat-roster-list" id="chatRosterContainer"></div>
-
-        <!-- Ruang Percakapan (Persis Gaya Bubble Kanan-Kiri Gambar 3) -->
-        <div class="chat-thread-box" style="margin-bottom:24px;">
-          <div class="chat-thread-header">
-            <div style="display:flex; align-items:center; gap:9px;">
-              <div class="contact-avatar" style="width:32px; height:32px; font-size:12px;" id="activeRoomAvatar">
-                <span>🕌</span>
-                <span class="online-dot"></span>
-              </div>
-              <div>
-                <div style="font-size:13.5px; font-weight:800; color:#0f172a;" id="activeRoomTitle">Grup Komunitas Qalbu</div>
-                <div style="font-size:10.5px; color:#22c55e; font-weight:700;">● Aktif • Realtime admin</div>
-              </div>
-            </div>
-            <button onclick="openModal('modalProfile')" style="border:none; background:#fff; padding:5px 10px; border-radius:999px; font-size:11px; font-weight:700; color:#0f172a; box-shadow:0 2px 6px rgba(0,0,0,0.06); cursor:pointer;">Foto Profil</button>
+        <div class="pinterest-chat-shell">
+          <!-- Bar Atas Sticky Permanen: All | Unread | Mentions -->
+          <div class="chat-sticky-top-bar">
+            <button class="chat-tab-pill active" id="chatFilterAll" onclick="setChatFilter('all', this)">All</button>
+            <button class="chat-tab-pill" id="chatFilterUnread" onclick="setChatFilter('unread', this)">Unread</button>
+            <button class="chat-tab-pill" id="chatFilterMentions" onclick="setChatFilter('mentions', this)">
+              Mentions <span class="red-badge" id="mentionCountBadge" style="display:none;">0</span>
+            </button>
           </div>
 
-          <div class="chat-messages-scroll" id="chatMessagesContainer"></div>
+          <!-- Split Layout Kiri (Daftar User Asli) & Kanan (Percakapan Bubble) -->
+          <div class="pinterest-split-body">
+            <div class="pinterest-left-pane" id="chatRosterContainer"></div>
 
-          <form class="chat-compose-row" style="margin-top:6px;" onsubmit="sendChatMessage(event)">
-            <input type="text" id="chatInputText" class="chat-input" placeholder="Tulis pesan ke komunitas..." required />
-            <button type="submit" class="chat-send-btn" title="Kirim">➤</button>
-          </form>
+            <div class="pinterest-right-pane">
+              <div class="chat-thread-header">
+                <div class="contact-avatar" style="width:28px; height:28px; font-size:11px;" id="activeRoomAvatar">
+                  <span id="activeRoomAvatarText">G</span>
+                  <span class="online-dot"></span>
+                </div>
+                <div style="min-width:0; flex:1;">
+                  <div style="font-size:12.5px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="activeRoomTitle">Grup Komunitas Qalbu</div>
+                </div>
+              </div>
+
+              <div class="chat-messages-scroll" id="chatMessagesContainer"></div>
+
+              <form class="chat-compose-row" onsubmit="sendChatMessage(event)">
+                <input type="text" id="chatInputText" class="chat-input" placeholder="Tulis pesan..." required />
+                <button type="submit" class="chat-send-btn" title="Kirim">➤</button>
+              </form>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1283,6 +1356,11 @@
       </section>
 
     </main>
+
+    <!-- STICKY BOTTOM BUTTON KHUSUS MENU AMALAN (TEPAT DI ATAS NAVIGASI BAR) -->
+    <div class="amalan-sticky-bottom" id="amalanStickyBottom">
+      <button class="btn-sage-full" onclick="saveProgressToadmin()">✓ Simpan &amp; Sinkronkan Amalan</button>
+    </div>
 
     <!-- FLOATING BOTTOM NAV DENGAN SMOOTH NOTCH (GAMBAR 1) — CHAT PAS DI TENGAH (INDEX 2) -->
     <div class="floating-nav-wrapper">
@@ -1404,7 +1482,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="width:26px; height:26px; border-radius:50%; background:var(--sage-100); color:var(--sage-800); display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:13px;">!</span>
-          <h3 style="font-size:15px; font-weight:800;">Qalbu App Ver.1.3.5</h3>
+          <h3 style="font-size:15px; font-weight:800;">Qalbu App Ver.1.3.6</h3>
         </div>
         <button onclick="closeModal('modalUpdateInfo')" style="border:none; background:var(--sage-100); width:28px; height:28px; border-radius:50%; font-weight:800; cursor:pointer;">✕</button>
       </div>
@@ -1489,6 +1567,11 @@
         targetPage.classList.add('active');
       }
 
+      const amalanDock = document.getElementById('amalanStickyBottom');
+      if (amalanDock) {
+        amalanDock.classList.toggle('visible', index === 1);
+      }
+
       // Geser lekukan notch smooth (0%, 100%, 200%, 300%, 400%)
       const indicator = document.getElementById('navIndicator');
       if (indicator) {
@@ -1525,10 +1608,7 @@
       { id: 'e7', day_label: 'Ahad', title: 'Muhasabah & Qiyamullail', event_time: '03:00 WIB • Masjid', location: 'Masjid', is_done: false }
     ];
 
-    const DEFAULT_MESSAGES = [
-      { id: 'm1', sender_wa: '0811111111', sender_name: 'Ustadz Farhan', sender_avatar: '', room: 'komunitas', message_text: 'Assalamu\'alaikum jamaah, sore ini kajian dimulai pukul 16:30 WIB ya.', created_at: '10:45 AM' },
-      { id: 'm2', sender_wa: '0822222222', sender_name: 'Siti Aisyah', sender_avatar: '', room: 'komunitas', message_text: 'Wa\'alaikumussalam, insyaAllah siap hadir dan membawa 30 paket takjil.', created_at: '11:12 AM' }
-    ];
+    const DEFAULT_MESSAGES = [];
 
     let state = {
       currentUser: JSON.parse(localStorage.getItem('qalbu_v13_user') || 'null'),
@@ -1536,7 +1616,7 @@
       habits: JSON.parse(localStorage.getItem('qalbu_v13_habits') || 'null') || DEFAULT_HABITS,
       events: JSON.parse(localStorage.getItem('qalbu_v13_events') || 'null') || DEFAULT_EVENTS,
       donations: JSON.parse(localStorage.getItem('qalbu_v13_donations') || '[]'),
-      messages: JSON.parse(localStorage.getItem('qalbu_v13_messages') || 'null') || DEFAULT_MESSAGES,
+      messages: (JSON.parse(localStorage.getItem('qalbu_v13_messages') || '[]') || []).filter(m => m.sender_wa !== '0811111111' && m.sender_wa !== '0822222222'),
       activeRoom: 'komunitas',
       activeRoomTitle: 'Grup Komunitas Qalbu',
       chatFilter: 'all',
@@ -1729,25 +1809,90 @@
       renderChatRoster();
     }
 
-    function selectChatRoom(roomId, roomTitle) {
+    function selectChatRoom(roomId, roomTitle, avatarUrl = '') {
       state.activeRoom = roomId;
       state.activeRoomTitle = roomTitle;
       document.getElementById('activeRoomTitle').textContent = roomTitle;
+      const avBox = document.getElementById('activeRoomAvatar');
+      if (avBox) {
+        const init = (roomTitle || 'G').charAt(0).toUpperCase();
+        avBox.innerHTML = (avatarUrl ? `<img src="${avatarUrl}" />` : `<span>${init}</span>`) + `<span class="online-dot"></span>`;
+      }
       renderChatRoster();
       renderChatMessages();
     }
 
     function renderChatRoster() {
+      const meWa = state.currentUser ? state.currentUser.wa : '';
       const meName = state.currentUser ? state.currentUser.full_name : 'Saya';
       const meAvatar = state.currentUser ? state.currentUser.avatar_url : '';
 
+      // Kumpulkan hanya pengguna manusia asli dari database/lokal + pesan masuk (0 bot!)
+      const realUsersMap = new Map();
+      (state.localUsers || []).forEach(u => {
+        if (u && u.wa && u.wa !== meWa) {
+          realUsersMap.set(u.wa, { wa: u.wa, name: u.full_name, avatar: u.avatar_url || '' });
+        }
+      });
+      (state.messages || []).forEach(m => {
+        if (m && m.sender_wa && m.sender_wa !== meWa && m.sender_wa !== '0811111111' && m.sender_wa !== '0822222222') {
+          if (!realUsersMap.has(m.sender_wa)) {
+            realUsersMap.set(m.sender_wa, { wa: m.sender_wa, name: m.sender_name, avatar: m.sender_avatar || '' });
+          }
+        }
+      });
+
+      const komunitasMsgs = state.messages.filter(m => (m.room || 'komunitas') === 'komunitas');
+      const mentionCount = state.messages.filter(m =>
+        state.currentUser && (m.message_text || '').toLowerCase().includes('@' + (state.currentUser.full_name || '').toLowerCase())
+      ).length;
+
+      const mentionBadge = document.getElementById('mentionCountBadge');
+      if (mentionBadge) {
+        mentionBadge.textContent = mentionCount;
+        mentionBadge.style.display = mentionCount > 0 ? 'inline-flex' : 'none';
+      }
+
       const roster = [
-        { id: 'komunitas', name: 'Grup Komunitas Qalbu', avatar: '', badge: '5', badgeType: 'red', unread: true, mention: true },
-        { id: 'kajian', name: 'Info Kajian & Takjil', avatar: '', badge: '@ 2', badgeType: 'blue', unread: true, mention: true },
-        { id: 'ustadz_farhan', name: 'Ustadz Farhan', avatar: '', badge: '', badgeType: '', unread: false, mention: false },
-        { id: 'siti_aisyah', name: 'Siti Aisyah', avatar: '', badge: '2', badgeType: 'red', unread: true, mention: false },
-        { id: 'me_note', name: `${meName} (Catatan)`, avatar: meAvatar, badge: '', badgeType: '', unread: false, mention: false }
+        {
+          id: 'komunitas',
+          name: 'Grup Komunitas',
+          avatar: '',
+          badge: komunitasMsgs.length > 0 ? String(komunitasMsgs.length) : '',
+          badgeType: 'red',
+          unread: komunitasMsgs.length > 0,
+          mention: mentionCount > 0
+        }
       ];
+
+      realUsersMap.forEach(u => {
+        const roomKey = [meWa, u.wa].sort().join('_');
+        const dmMsgs = state.messages.filter(m => m.room === roomKey);
+        const hasMention = dmMsgs.some(m =>
+          state.currentUser && (m.message_text || '').toLowerCase().includes('@' + (state.currentUser.full_name || '').toLowerCase())
+        );
+        roster.push({
+          id: roomKey,
+          name: u.name,
+          avatar: u.avatar,
+          badge: hasMention ? `@ ${dmMsgs.length}` : (dmMsgs.length > 0 ? String(dmMsgs.length) : ''),
+          badgeType: hasMention ? 'blue' : 'red',
+          unread: dmMsgs.length > 0,
+          mention: hasMention
+        });
+      });
+
+      if (state.currentUser) {
+        roster.push({
+          id: 'me_note_' + meWa,
+          name: meName,
+          avatar: meAvatar,
+          badge: '',
+          badgeType: '',
+          unread: false,
+          mention: false
+        });
+      }
 
       const filtered = roster.filter(item => {
         if (state.chatFilter === 'unread') return item.unread;
@@ -1756,24 +1901,23 @@
       });
 
       document.getElementById('chatRosterContainer').innerHTML = filtered.map(item => {
-        const init = item.name.charAt(0).toUpperCase();
+        const init = (item.name || 'U').charAt(0).toUpperCase();
         const avContent = item.avatar ? `<img src="${item.avatar}" />` : init;
         const badgeHtml = item.badge
           ? `<span class="${item.badgeType === 'blue' ? 'blue-badge' : 'red-badge'}">${item.badge}</span>`
           : '';
         return `
-          <div class="chat-contact-pill ${state.activeRoom === item.id ? 'selected' : ''}" onclick="selectChatRoom('${item.id}', '${item.name.replace(/'/g, '')}')">
+          <div class="chat-contact-pill ${state.activeRoom === item.id ? 'selected' : ''}" onclick="selectChatRoom('${item.id}', '${item.name.replace(/'/g, '')}', '${item.avatar || ''}')">
             <div class="contact-left">
               <div class="contact-avatar">
                 ${avContent}
-                <span class="online-dot"></span>
               </div>
               <span class="contact-name">${item.name}</span>
             </div>
             ${badgeHtml}
           </div>
         `;
-      }).join('');
+      }).join('') || '<div style="font-size:11px; color:#64748b; text-align:center; padding:12px 4px;">Kosong</div>';
     }
 
     function renderChatMessages() {
@@ -1786,18 +1930,18 @@
         if (isMe) {
           return `
             <div class="msg-group me">
-              <div class="msg-meta">${m.created_at || 'Baru saja'} • ${m.sender_name}</div>
+              <div class="msg-meta"><span>${m.created_at || 'Baru'}</span> <strong>${m.sender_name}</strong></div>
               <div class="msg-bubble-me">${m.message_text}</div>
             </div>
           `;
         }
         return `
           <div class="msg-group other">
-            <div class="msg-meta">${m.sender_name} • ${m.created_at || ''}</div>
+            <div class="msg-meta"><strong>${m.sender_name}.</strong> <span>${m.created_at || ''}</span></div>
             <div class="msg-bubble-other">${m.message_text}</div>
           </div>
         `;
-      }).join('') || '<p style="font-size:12px; color:#64748b; text-align:center; padding:16px 0;">Belum ada pesan di ruang ini. Mulai sapa jamaah!</p>';
+      }).join('') || '<p style="font-size:11.5px; color:#64748b; text-align:center; margin:auto 0; padding:12px;">Belum ada pesan. Kirim pesan pertama Anda!</p>';
 
       container.scrollTop = container.scrollHeight;
     }
@@ -1991,7 +2135,13 @@
           persistState();
           renderAll();
         }
-        const { data: msgData } = await sb.from('qalbu_messages').select('*').order('created_at', { ascending: true }).limit(40);
+        const { data: usersData } = await sb.from('qalbu_users').select('wa, full_name, avatar_url');
+        if (usersData && usersData.length > 0) {
+          state.localUsers = usersData;
+          persistState();
+          renderChatRoster();
+        }
+        const { data: msgData } = await sb.from('qalbu_messages').select('*').order('created_at', { ascending: true }).limit(60);
         if (msgData && msgData.length > 0) {
           state.messages = msgData.map(m => ({
             ...m,
