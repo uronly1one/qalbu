@@ -5,2477 +5,382 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#4f7758" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Qalbu App v1.3.8 — Komunitas & Mutaba'ah Ramadhan</title>
+  <meta name="description" content="Qalbu App — Mutaba'ah harian sesuai kalender Hijriah, Al-Qur'an mode mushaf, chat & agenda komunitas." />
+  <title>Qalbu App v1.4 — Mutaba'ah, Al-Qur'an & Komunitas</title>
+  <!-- Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi. -->
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@admin/admin-js@2"></script>
-  <style>
-    :root {
-      --sage-900: #243b2a;
-      --sage-800: #36563e;
-      --sage-700: #4f7758;
-      --sage-600: #5f8c69;
-      --sage-500: #75a37f;
-      --sage-200: #dce8de;
-      --sage-100: #eef4ef;
-      --bg-surface: #f4f7f4;
-      --card-white: #ffffff;
-      --text-dark: #18241b;
-      --text-muted: #5a6d5e;
-      --chat-blue: linear-gradient(135deg, #1d9bf0 0%, #0b74de 100%);
-      --nav-dark: #141d16;
-      --shadow-soft: 0 10px 26px -6px rgba(36, 59, 42, 0.12);
-      --shadow-pill: 0 6px 18px rgba(24, 36, 27, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      -webkit-touch-callout: none;
-      -webkit-user-select: none;
-      user-select: none;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    input, textarea {
-      -webkit-user-select: text !important;
-      user-select: text !important;
-      -webkit-touch-callout: default !important;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      overscroll-behavior: none;
-      background: linear-gradient(160deg, #dde7df 0%, #c8d8cc 100%);
-      color: var(--text-dark);
-      display: flex;
-      justify-content: center;
-    }
-
-    /* SPLASH SCREEN */
-    .splash-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: linear-gradient(165deg, #3c6145 0%, #4f7758 55%, #2c4933 100%);
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
-
-    .splash-screen.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .splash-emblem {
-      width: 86px;
-      height: 86px;
-      border-radius: 28px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
-      backdrop-filter: blur(12px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 18px;
-      box-shadow: 0 18px 36px rgba(17, 31, 21, 0.28);
-      animation: floatLogo 2.2s ease-in-out infinite;
-    }
-
-    @keyframes floatLogo {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
-
-    .splash-bar-track {
-      width: 170px;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
-      overflow: hidden;
-      margin-top: 20px;
-    }
-
-    .splash-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: #d9f99d;
-      border-radius: 999px;
-      animation: fillBar 2.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes fillBar {
-      to { width: 100%; }
-    }
-
-    /* HALAMAN AUTH (LOGIN & REGISTRASI EKSKLUSIF) */
-    .auth-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 5000;
-      background: var(--bg-surface);
-      display: none;
-      flex-direction: column;
-      overflow-y: auto;
-    }
-
-    .auth-screen.active {
-      display: flex;
-    }
-
-    .auth-hero-green {
-      background: linear-gradient(165deg, #4f7758 0%, #3a5c42 100%);
-      color: #ffffff;
-      padding: calc(36px + env(safe-area-inset-top)) 24px 36px;
-      border-bottom-left-radius: 34px;
-      border-bottom-right-radius: 34px;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 14px 30px rgba(58, 92, 66, 0.24);
-    }
-
-    .auth-hero-green::after {
-      content: '🌿';
-      position: absolute;
-      right: -10px;
-      bottom: -14px;
-      font-size: 92px;
-      opacity: 0.16;
-      transform: rotate(-15deg);
-    }
-
-    .auth-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    .auth-card-wrap {
-      padding: 20px 18px 30px;
-      max-width: 440px;
-      width: 100%;
-      margin: -22px auto 0;
-      position: relative;
-      z-index: 2;
-    }
-
-    .auth-box {
-      background: #ffffff;
-      border-radius: 26px;
-      padding: 22px 18px;
-      box-shadow: var(--shadow-soft);
-      border: 1px solid var(--sage-200);
-    }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--sage-100);
-      padding: 4px;
-      border-radius: 14px;
-      margin-bottom: 18px;
-    }
-
-    .auth-tab-btn {
-      border: none;
-      background: transparent;
-      padding: 10px;
-      border-radius: 11px;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .auth-tab-btn.active {
-      background: var(--sage-700);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(79, 119, 88, 0.28);
-    }
-
-    .field-label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--sage-800);
-      margin-bottom: 5px;
-    }
-
-    .sage-input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1.5px solid var(--sage-200);
-      background: #fbfdfb;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-dark);
-      margin-bottom: 13px;
-      outline: none;
-      transition: border-color 0.2s ease;
-    }
-
-    .sage-input:focus {
-      border-color: var(--sage-700);
-      background: #ffffff;
-    }
-
-    .pin-input {
-      letter-spacing: 10px;
-      font-size: 18px;
-      font-weight: 800;
-      text-align: center;
-    }
-
-    .btn-sage-full {
-      width: 100%;
-      padding: 13px;
-      border-radius: 14px;
-      border: none;
-      background: linear-gradient(135deg, #4f7758 0%, #3a5c42 100%);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(79, 119, 88, 0.3);
-      transition: transform 0.15s ease;
-    }
-
-    .btn-sage-full:active {
-      transform: scale(0.98);
-    }
-
-    /* MAIN APP SHELL */
-    .app-shell {
-      width: 100%;
-      max-width: 460px;
-      height: 100%;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-surface);
-      position: relative;
-      overflow: hidden;
-    }
-
-    @media (min-width: 480px) {
-      .app-shell {
-        height: calc(100dvh - 20px);
-        margin-top: 10px;
-        border-radius: 34px;
-        box-shadow: 0 24px 50px rgba(24, 36, 27, 0.18);
-        border: 1.5px solid rgba(255, 255, 255, 0.8);
-      }
-    }
-
-    /* STICKY HEADER HIJAU SAGE BOTANICAL (REFERENSI GAMBAR 2) */
-    .sticky-header {
-      flex-shrink: 0;
-      background: linear-gradient(165deg, #4f7758 0%, #3e6246 100%);
-      color: #ffffff;
-      padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
-      border-bottom-left-radius: 26px;
-      border-bottom-right-radius: 26px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 10px 24px rgba(54, 86, 62, 0.22);
-      z-index: 30;
-    }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    .header-avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.22);
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      object-fit: cover;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: #ffffff;
-      flex-shrink: 0;
-      cursor: pointer;
-      overflow: hidden;
-    }
-
-    .header-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .brand-title {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.4px;
-    }
-
-    .ver-pill {
-      font-size: 10px;
-      font-weight: 800;
-      background: rgba(255, 255, 255, 0.22);
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .brand-sub {
-      font-size: 11.5px;
-      opacity: 0.88;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 205px;
-    }
-
-    .header-btns {
-      display: flex;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn-sage {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    /* AREA KONTEN TENGAH (SCROLLABLE) */
-    .scrollable-content {
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      padding: 14px 16px 96px;
-    }
-
-    .scrollable-content::-webkit-scrollbar {
-      width: 0;
-    }
-
-    /* TRANSISI SMOOTH ANTAR HALAMAN */
-    .page-view {
-      display: none;
-      flex-direction: column;
-      gap: 13px;
-    }
-
-
-
-    .page-view.active {
-      display: flex;
-      animation: pageSmoothFade 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
-      will-change: transform, opacity;
-    }
-
-    @keyframes pageSmoothFade {
-      0% { opacity: 0; transform: translate3d(0, 7px, 0); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
-
-    @keyframes pageSlideIn {
-      0% { opacity: 0; transform: translate3d(0, 7px, 0); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
-
-    /* KARTU PUTIH BERSIH ALA REFERENSI FLOREST */
-    .botanical-card {
-      background: #ffffff;
-      border-radius: 22px;
-      padding: 15px;
-      border: 1px solid var(--sage-200);
-      box-shadow: var(--shadow-soft);
-    }
-
-    .hero-green-banner {
-      background: linear-gradient(135deg, #4f7758 0%, #38583f 100%);
-      color: #ffffff;
-      border-radius: 24px;
-      padding: 16px;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 12px 24px rgba(56, 88, 63, 0.22);
-    }
-
-    .hero-green-banner::after {
-      content: '🌱';
-      position: absolute;
-      right: 12px;
-      bottom: 8px;
-      font-size: 42px;
-      opacity: 0.25;
-    }
-
-    .priority-pill {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.22);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-
-    /* NUMBERED BADGE & STEP ITEM ALA GAMBAR 2 */
-    .step-item {
-      background: #ffffff;
-      border: 1.2px solid var(--sage-200);
-      border-radius: 18px;
-      padding: 11px 13px;
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease;
-    }
-
-    .step-item:active {
-      transform: scale(0.98);
-    }
-
-    .step-num-badge {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--sage-100);
-      color: var(--sage-800);
-      font-size: 12px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: all 0.2s ease;
-    }
-
-    .step-num-badge.done {
-      background: var(--sage-700);
-      color: #ffffff;
-    }
-
-    /* PROGRESS RING */
-    .ring-wrap {
-      position: relative;
-      width: 60px;
-      height: 60px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ring-wrap svg {
-      transform: rotate(-90deg);
-      width: 60px;
-      height: 60px;
-    }
-
-    .ring-text {
-      position: absolute;
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--sage-900);
-    }
-
-    .bar-track {
-      width: 100%;
-      height: 8px;
-      background: var(--sage-100);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 7px;
-    }
-
-    .bar-fill {
-      height: 100%;
-      background: var(--sage-700);
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    /* =========================================================
-       HALAMAN CHAT KOMUNITAS — MENYATU DENGAN APP + STICKY BOTTOM FILTER
-       ========================================================= */
-    #page-2 {
-      min-height: 100%;
-      gap: 10px;
-      padding-bottom: 112px;
-    }
-
-    .chat-unified-grid {
-      display: grid;
-      grid-template-columns: 37% 63%;
-      gap: 8px;
-      align-items: start;
-    }
-
-    .chat-roster-column {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .chat-thread-column {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .chat-tab-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #475569;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-      transition: all 0.2s ease;
-    }
-
-    .chat-tab-pill.active {
-      background: #ffffff;
-      color: #0f172a;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
-    }
-
-    .red-badge {
-      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
-      color: #ffffff;
-      font-size: 9.5px;
-      font-weight: 800;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 3px 8px rgba(220, 38, 38, 0.32);
-    }
-
-    .blue-badge {
-      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-      color: #ffffff;
-      font-size: 9.5px;
-      font-weight: 800;
-      min-width: 22px;
-      height: 18px;
-      padding: 0 6px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.32);
-    }
-
-    .chat-contact-pill {
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid var(--sage-200);
-      border-radius: 16px;
-      padding: 7px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 5px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .chat-contact-pill.selected {
-      background: #ffffff;
-      border-color: var(--sage-700);
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
-    }
-
-    .contact-left {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .contact-avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #4f7758 0%, #36563e 100%);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 11.5px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      flex-shrink: 0;
-      overflow: visible;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
-    }
-
-    .contact-avatar img {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-
-    .online-dot {
-      position: absolute;
-      right: -1px;
-      bottom: -1px;
-      width: 8.5px;
-      height: 8.5px;
-      border-radius: 50%;
-      background: #22c55e;
-      border: 1.5px solid #ffffff;
-    }
-
-    .contact-name {
-      font-size: 11px;
-      font-weight: 700;
-      color: #0f172a;
-      line-height: 1.2;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .chat-thread-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 16px;
-      background: #ffffff;
-      border: 1px solid var(--sage-200);
-    }
-
-    .chat-messages-scroll {
-      max-height: 290px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 8px 4px;
-    }
-
-    .chat-messages-scroll::-webkit-scrollbar {
-      width: 0;
-    }
-
-    .msg-group {
-      display: flex;
-      flex-direction: column;
-      max-width: 90%;
-    }
-
-    .msg-group.me {
-      align-self: flex-end;
-      align-items: flex-end;
-    }
-
-    .msg-group.other {
-      align-self: flex-start;
-      align-items: flex-start;
-    }
-
-    .msg-meta {
-      font-size: 9.5px;
-      font-weight: 600;
-      color: #64748b;
-      margin-bottom: 3px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .msg-meta strong {
-      color: #0f172a;
-      font-weight: 800;
-    }
-
-    .msg-bubble-other {
-      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-      color: #0f172a;
-      padding: 9px 11px;
-      border-radius: 15px;
-      border-top-left-radius: 5px;
-      font-size: 11.5px;
-      line-height: 1.38;
-      border: 1px solid #ffffff;
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
-    }
-
-    .msg-bubble-me {
-      background: linear-gradient(180deg, #2596f3 0%, #0d6efd 100%);
-      color: #ffffff;
-      padding: 9px 11px;
-      border-radius: 15px;
-      border-top-right-radius: 5px;
-      font-size: 11.5px;
-      line-height: 1.38;
-      box-shadow: 0 7px 16px rgba(13, 110, 253, 0.3);
-    }
-
-    .chat-compose-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      padding-top: 2px;
-    }
-
-    .chat-input {
-      flex: 1;
-      min-width: 0;
-      padding: 9px 12px;
-      border-radius: 999px;
-      border: 1.2px solid var(--sage-200);
-      background: #ffffff;
-      font-size: 11.5px;
-      outline: none;
-    }
-
-    .chat-send-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(180deg, #2596f3 0%, #0d6efd 100%);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
-      flex-shrink: 0;
-    }
-
-    /* BUBBLE KOLOM TULIS PESAN (TEPAT DI ATAS ROUNDED ALL-UNREAD-MENTIONS) */
-    .chat-sticky-compose-bubble {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 28px);
-      max-width: 420px;
-      bottom: calc(126px + env(safe-area-inset-bottom));
-      z-index: 39;
-      display: none;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 6px 5px 12px;
-      border-radius: 999px;
-      background: rgba(238, 243, 249, 0.96);
-      backdrop-filter: blur(8px);
-      border: 1.2px solid #ffffff;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
-      touch-action: none;
-    }
-
-    .chat-sticky-compose-bubble.visible {
-      display: flex;
-    }
-
-    .chat-sticky-compose-bubble .chat-input {
-      padding: 7px 10px;
-      border: none;
-      background: #ffffff;
-      box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.05);
-    }
-
-    /* KONTAINER TERSENDIRI STICKY BOTTOM UNTUK 'ALL, UNREAD, MENTIONS' */
-    .chat-sticky-bottom-filter {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: calc(82px + env(safe-area-inset-bottom));
-      z-index: 38;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(238, 243, 249, 0.96);
-      backdrop-filter: blur(8px);
-      border: 1.2px solid #ffffff;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
-      touch-action: none;
-    }
-
-    .chat-sticky-bottom-filter.visible {
-      display: inline-flex;
-      width: fit-content;
-    }
-
-    /* =========================================================
-       STICKY BOTTOM NAV DENGAN ANIMASI LEKUKAN (NOTCH) — GAMBAR 1
-       ========================================================= */
-    .floating-nav-wrapper {
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: calc(10px + env(safe-area-inset-bottom));
-      height: 64px;
-      z-index: 40;
-      pointer-events: auto;
-    }
-
-    .nav-bar-bg {
-      width: 100%;
-      height: 58px;
-      margin-top: 6px;
-      background: var(--nav-dark);
-      border-radius: 24px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      position: relative;
-      box-shadow: 0 14px 30px rgba(14, 22, 16, 0.32);
-    }
-
-    /* Lingkaran Indikator Aktif yang Meluncur Smooth (Meniru Gambar 1) */
-    .nav-indicator {
-      position: absolute;
-      top: -12px;
-      left: 0;
-      width: 20%;
-      height: 54px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      transition: transform 0.38s cubic-bezier(0.34, 1.45, 0.64, 1);
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .nav-indicator-circle {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: var(--nav-dark);
-      border: 4px solid var(--bg-surface);
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
-    }
-
-    .nav-btn {
-      position: relative;
-      z-index: 3;
-      border: none;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.62);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      cursor: pointer;
-      height: 100%;
-      transition: transform 0.32s cubic-bezier(0.34, 1.45, 0.64, 1), color 0.2s ease;
-    }
-
-    .nav-btn svg {
-      width: 20px;
-      height: 20px;
-      fill: currentColor;
-    }
-
-    .nav-btn span {
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-    }
-
-    .nav-btn.active {
-      color: #d9f99d;
-      transform: translateY(-11px);
-    }
-
-    .nav-btn.active span {
-      opacity: 0;
-    }
-
-
-    /* STICKY BOTTOM BUTTON TEPAT DI ATAS NAVIGASI BAR (TIDAK BERGERAK) */
-    .amalan-sticky-bottom {
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: calc(82px + env(safe-area-inset-bottom));
-      z-index: 38;
-      background: rgba(244, 247, 244, 0.96);
-      backdrop-filter: blur(8px);
-      padding: 6px;
-      border-radius: 18px;
-      box-shadow: 0 8px 22px rgba(24, 36, 27, 0.14);
-      border: 1px solid var(--sage-200);
-      display: none;
-    }
-
-    .amalan-sticky-bottom.visible {
-      display: block;
-    }
-
-    /* KARTU TUMPUKAN (STACKED DECK) MENU KOMUNITAS */
-    .stack-deck-stage {
-      position: relative;
-      height: 192px;
-      margin-top: 6px;
-      perspective: 900px;
-    }
-
-    .stacked-card {
-      position: absolute;
-      inset: 0;
-      border-radius: 22px;
-      padding: 16px;
-      background: #ffffff;
-      border: 1.5px solid var(--sage-200);
-      box-shadow: 0 12px 26px rgba(24, 36, 27, 0.12);
-      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      will-change: transform, opacity;
-    }
-
-    .stacked-card.top-card {
-      background: linear-gradient(155deg, #4f7758 0%, #37573e 100%);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.3);
-      z-index: 4;
-      transform: translate3d(0px, 0px, 0) scale(1);
-      opacity: 1;
-    }
-
-    .stacked-card.mid-card {
-      z-index: 3;
-      transform: translate3d(0px, 9px, 0) scale(0.955);
-      opacity: 0.88;
-    }
-
-    .stacked-card.back-card {
-      z-index: 2;
-      transform: translate3d(0px, 18px, 0) scale(0.91);
-      opacity: 0.65;
-    }
-
-    .stacked-card.hidden-card {
-      z-index: 1;
-      transform: translate3d(0px, 24px, 0) scale(0.87);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .stacked-card.swiping-over-back {
-      z-index: 5 !important;
-      animation: cardGlideOverToBack 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      pointer-events: none;
-    }
-
-    @keyframes cardGlideOverToBack {
-      0% {
-        transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1);
-        opacity: 1;
-      }
-      45% {
-        transform: translate3d(34px, -22px, 0) rotate(4.5deg) scale(1.02);
-        opacity: 0.94;
-      }
-      100% {
-        transform: translate3d(0px, 20px, 0) rotate(0deg) scale(0.89);
-        opacity: 0;
-      }
-    }
-
-    .stack-infaq-card {
-      background: #ffffff;
-      border-radius: 22px;
-      padding: 15px;
-      border: 1.5px solid var(--sage-200);
-      box-shadow: 0 12px 24px rgba(36, 59, 42, 0.1);
-      position: relative;
-    }
-
-    /* TASBIH & MODAL */
-    .tasbih-orb {
-      width: 148px;
-      height: 148px;
-      border-radius: 50%;
-      margin: 12px auto;
-      background: linear-gradient(135deg, #4f7758 0%, #34523b 100%);
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 14px 28px rgba(52, 82, 59, 0.35);
-      cursor: pointer;
-    }
-
-    .tasbih-orb:active {
-      transform: scale(0.94);
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.42);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 6000;
-      padding: 16px;
-    }
-
-    .modal-backdrop.active {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 390px;
-      background: #ffffff;
-      border-radius: 26px;
-      padding: 20px 18px;
-      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.24);
-      animation: pageSlideIn 0.22s ease;
-    }
-
-    .toast {
-      position: fixed;
-      top: 74px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #141d16;
-      color: #d9f99d;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      z-index: 8000;
-      display: none;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
-      white-space: nowrap;
-    }
-  </style>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="./style.css?v=1.4.0" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" media="print" onload="this.media='all'" />
 </head>
 <body>
-  <!-- PINTU MASUK (LOADING SCREEN) -->
+  <!-- SPLASH -->
   <div id="splashScreen" class="splash-screen">
     <div class="splash-emblem">
-      <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M15.5 3.5C10.8 3.5 7 7.3 7 12C7 16.7 10.8 20.5 15.5 20.5C17.2 20.5 18.8 20 20.1 19.1C18.8 20.9 16.7 22 14.3 22C10.3 22 7 18.7 7 14.7C7 10.7 10.3 7.4 14.3 7.4C16.7 7.4 18.8 8.5 20.1 10.3C18.8 9.4 17.2 8.9 15.5 8.9" fill="#FFFFFF"/>
         <path d="M18.5 4.5L19.3 6.7L21.5 7.5L19.3 8.3L18.5 10.5L17.7 8.3L15.5 7.5L17.7 6.7L18.5 4.5Z" fill="#D9F99D"/>
       </svg>
     </div>
-    <h1 style="font-size:26px; font-weight:800; letter-spacing:-0.5px;">Qalbu App <span style="font-size:13px; background:rgba(255,255,255,0.2); padding:3px 9px; border-radius:999px;">v1.3.8</span></h1>
-    <p style="font-size:12.5px; opacity:0.88; margin-top:6px;">Menyiapkan Ruang Ibadah & Komunitas...</p>
-    <div class="splash-bar-track">
-      <div class="splash-bar-fill"></div>
-    </div>
+    <h1 class="splash-title">Qalbu App <span class="splash-ver">v1.4</span></h1>
+    <p class="splash-sub" id="splashHijri">Menyiapkan ruang ibadah…</p>
+    <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
   </div>
 
-  <div id="toast" class="toast">Berhasil!</div>
+  <!-- LOADING LOGIN / LOGOUT -->
+  <div id="loadOverlay" class="load-overlay" aria-hidden="true">
+    <div class="lo-orb">
+      <span class="lo-ring"></span>
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15.5 3.5C10.8 3.5 7 7.3 7 12C7 16.7 10.8 20.5 15.5 20.5C17.2 20.5 18.8 20 20.1 19.1C18.8 20.9 16.7 22 14.3 22C10.3 22 7 18.7 7 14.7C7 10.7 10.3 7.4 14.3 7.4C16.7 7.4 18.8 8.5 20.1 10.3C18.8 9.4 17.2 8.9 15.5 8.9" fill="#FFFFFF"/>
+        <path class="lo-star" d="M18.5 4.5L19.3 6.7L21.5 7.5L19.3 8.3L18.5 10.5L17.7 8.3L15.5 7.5L17.7 6.7L18.5 4.5Z" fill="#D9F99D"/>
+      </svg>
+    </div>
+    <p class="lo-text" id="loText">Memuat…</p>
+    <div class="lo-dots"><i></i><i></i><i></i></div>
+  </div>
 
-  <!-- GERBANG LOGIN & REGISTRASI (WAJIB SEBELUM MASUK APP) -->
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- LOGIN & DAFTAR -->
   <div id="authScreen" class="auth-screen">
     <div class="auth-hero-green">
-      <div class="auth-badge">🌙 QALBU APP v1.3.8 • KOMUNITAS RAMADHAN</div>
-      <h2 style="font-size:25px; font-weight:800; line-height:1.2;">Assalamu'alaikum,<br/>Ahlan Wa Sahlan</h2>
-      <p style="font-size:12.5px; opacity:0.9; margin-top:6px;">Masuk atau daftar singkat menggunakan Nomor WhatsApp & PIN 4 angka untuk mengakses mutaba'ah dan ruang chat komunitas.</p>
+      <div class="auth-badge" id="authBadge">🌙 QALBU APP v1.4</div>
+      <h2 class="auth-title">Assalamu'alaikum,<br/>Ahlan Wa Sahlan</h2>
+      <p class="auth-desc">Masuk atau daftar singkat dengan Nomor WhatsApp &amp; PIN 4 angka untuk mengakses mutaba'ah, Al-Qur'an, dan ruang chat komunitas.</p>
     </div>
-
     <div class="auth-card-wrap">
+      <button class="nawa-login-btn" id="nawaLoginBtn" type="button" style="display:none;">
+        <span class="nawa-av" id="nawaLoginAv">N</span>
+        <span class="nawa-txt"><small>Akun Nawa terdeteksi</small><strong id="nawaLoginName">Masuk dengan akun Nawa</strong></span>
+        <span class="nawa-arrow">›</span>
+      </button>
       <div class="auth-box">
         <div class="auth-tabs">
-          <button class="auth-tab-btn active" id="btnShowLogin" onclick="toggleAuthMode('login')">Masuk (Login)</button>
-          <button class="auth-tab-btn" id="btnShowRegis" onclick="toggleAuthMode('regis')">Daftar Baru</button>
+          <button class="auth-tab-btn active" id="btnShowLogin" type="button" data-auth="login">Masuk (Login)</button>
+          <button class="auth-tab-btn" id="btnShowRegis" type="button" data-auth="regis">Daftar Baru</button>
         </div>
-
-        <!-- FORM LOGIN (WA & PIN) -->
-        <form id="formLogin" onsubmit="handleLogin(event)">
-          <label class="field-label">Nomor WhatsApp</label>
+        <form id="formLogin" autocomplete="on">
+          <label class="field-label" for="loginWa">Nomor WhatsApp</label>
           <input type="tel" id="loginWa" class="sage-input" placeholder="Contoh: 081234567890" required />
-
-          <label class="field-label">PIN Keamanan (4 Angka)</label>
+          <label class="field-label" for="loginPin">PIN Keamanan (4 Angka)</label>
           <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" id="loginPin" class="sage-input pin-input" placeholder="••••" required />
-
-          <button type="submit" class="btn-sage-full" id="loginSubmitBtn">Masuk ke Qalbu App</button>
+          <button type="submit" class="btn-sage-full">Masuk ke Qalbu App</button>
         </form>
-
-        <!-- FORM REGISTRASI (NAMA, WA, PIN 4 ANGKA) -->
-        <form id="formRegis" style="display:none;" onsubmit="handleRegister(event)">
-          <label class="field-label">Nama Lengkap / Panggilan</label>
-          <input type="text" id="regisName" class="sage-input" placeholder="Contoh: Ahmad Fauzi" required />
-
-          <label class="field-label">Nomor WhatsApp</label>
+        <form id="formRegis" style="display:none;">
+          <label class="field-label" for="regisName">Nama Lengkap / Panggilan</label>
+          <input type="text" id="regisName" class="sage-input" placeholder="Contoh: Ahmad Fauzi" maxlength="60" required />
+          <label class="field-label" for="regisWa">Nomor WhatsApp</label>
           <input type="tel" id="regisWa" class="sage-input" placeholder="Contoh: 081234567890" required />
-
-          <label class="field-label">Buat PIN (4 Angka)</label>
+          <label class="field-label" for="regisPin">Buat PIN (4 Angka)</label>
           <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" id="regisPin" class="sage-input pin-input" placeholder="••••" required />
-
-          <button type="submit" class="btn-sage-full" id="regisSubmitBtn">Daftar & Mulai Ibadah</button>
+          <button type="submit" class="btn-sage-full">Daftar &amp; Mulai Ibadah</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- APLIKASI UTAMA (STICKY HEADER + SCROLLABLE CONTENT + FLOATING NOTCH FOOTER) -->
+  <!-- APLIKASI UTAMA -->
   <div class="app-shell" id="mainAppShell">
-    <!-- STICKY HEADER -->
     <header class="sticky-header">
       <div class="header-left">
-        <div class="header-avatar" id="headerAvatarBox" onclick="openModal('modalProfile')" title="Foto Profil & Akun">
-          <span id="headerAvatarInitial">Q</span>
-        </div>
-        <div>
+        <div class="header-avatar" id="headerAvatarBox" data-open="modalProfile" title="Profil"><span>Q</span></div>
+        <div style="min-width:0;">
           <div class="brand-row">
             <span class="brand-title">Qalbu</span>
-            <span class="ver-pill">v1.3.8</span>
+            <span class="ver-pill">v1.4</span>
           </div>
           <p class="brand-sub" id="userSubtitle">Anggota Komunitas</p>
         </div>
       </div>
       <div class="header-btns">
-        <button class="icon-btn-sage" onclick="openModal('modalImsak')" title="Jadwal Waktu Ibadah">🕰️</button>
-        <button class="icon-btn-sage" onclick="openModal('modalUpdateInfo')" title="Info Update Aplikasi" style="font-weight:800; font-size:16px;">!</button>
+        <button class="icon-btn-sage" data-open="modalImsak" title="Jadwal Waktu Ibadah" aria-label="Jadwal sholat">🕰️</button>
+        <button class="icon-btn-sage" data-open="modalUpdateInfo" title="Info Versi" aria-label="Info versi" style="font-weight:800; font-size:16px;">!</button>
       </div>
     </header>
 
-    <!-- KONTEN TENGAH YANG BISA DIGESER -->
     <main class="scrollable-content" id="mainScrollArea">
 
-      <!-- TAB 0: BERANDA -->
+      <!-- 0: BERANDA -->
       <section id="page-0" class="page-view active">
-        <div class="hero-green-banner">
-          <span class="priority-pill">PRIORITY • RAMADHAN 1447H</span>
-          <h2 style="font-size:19px; font-weight:800; line-height:1.25;">Istiqamah Satu Hari Penuh</h2>
-          <p style="font-size:12px; opacity:0.9; margin-top:4px;">Amalan utama didahulukan, keberkahan menyertai langkah komunitas.</p>
+        <div class="hero-time">
+          <div class="ht-row">
+            <span class="priority-pill" id="momentPill">RAJAB 1448 H</span>
+            <span class="ht-day" id="htDay">Kamis</span>
+          </div>
+          <div class="ht-clock"><span id="htClock">00:00</span><span class="ht-sec" id="htSec">:00</span><span class="ht-tz" id="htTz">WIB</span></div>
+          <div class="ht-hijri" id="htHijri">— H</div>
+          <div class="ht-greg" id="htGreg">—</div>
+          <div class="ht-next" id="htNext">Memuat jadwal sholat…</div>
         </div>
 
-        <!-- Progres Hari Ini -->
-        <div class="botanical-card" style="display:flex; align-items:center; gap:14px;">
+        <div class="moment-card" id="momentCard">
+          <div class="mc-icon" id="mcIcon">🌙</div>
+          <div class="mc-body">
+            <div class="mc-title" id="mcTitle">Momen hari ini</div>
+            <div class="mc-desc" id="mcDesc">—</div>
+          </div>
+        </div>
+
+        <div class="botanical-card progress-card">
           <div class="ring-wrap">
-            <svg viewBox="0 0 60 60">
+            <svg viewBox="0 0 60 60" aria-hidden="true">
               <circle cx="30" cy="30" r="24" fill="none" stroke="#eef4ef" stroke-width="6"></circle>
               <circle id="progressRing" cx="30" cy="30" r="24" fill="none" stroke="#4f7758" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle>
             </svg>
             <span class="ring-text" id="progressPercentText">0%</span>
           </div>
           <div style="flex:1; min-width:0;">
-            <div style="font-size:15px; font-weight:800;">Progres Amalan</div>
-            <div style="font-size:12px; color:var(--text-muted);" id="progressCountText">0 dari 6 selesai</div>
-            <div class="bar-track">
-              <div class="bar-fill" id="progressBarFill" style="width:0%"></div>
-            </div>
+            <div class="pc-title">Progres Amalan Hari Ini</div>
+            <div class="pc-sub" id="progressCountText">0 dari 0 selesai</div>
+            <div class="bar-track"><div class="bar-fill" id="progressBarFill" style="width:0%"></div></div>
           </div>
         </div>
 
-        <!-- Fokus Amalan Utama -->
         <div class="botanical-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div class="card-head">
             <div>
-              <span style="font-size:11px; font-weight:800; color:var(--sage-700);">FOKUS HARI INI</span>
-              <h3 style="font-size:16px; font-weight:800;" id="todayDayTitle">Mutaba'ah Harian</h3>
+              <span class="eyebrow">FOKUS HARI INI</span>
+              <h3 class="card-h3" id="todayDayTitle">Mutaba'ah Harian</h3>
             </div>
-            <button onclick="navigateTo(1, true)" style="border:none; background:var(--sage-100); color:var(--sage-800); font-size:11.5px; font-weight:800; padding:6px 11px; border-radius:999px; cursor:pointer;">Semua ›</button>
+            <button class="chip-btn" data-nav="1">Semua ›</button>
           </div>
-          <div style="display:flex; flex-direction:column; gap:8px;" id="homeHabitsContainer"></div>
+          <div class="habit-list" id="homeHabitsContainer"></div>
         </div>
 
-        <!-- Simpan Progres ke Cloud -->
-        <div class="botanical-card" style="background:var(--sage-100);">
-          <div style="font-size:15px; font-weight:800;">Muhasabah & Sinkronisasi</div>
-          <p style="font-size:12px; color:var(--text-muted); margin:3px 0 11px;">Simpan seluruh catatan ibadah hari ini ke database admin.</p>
-          <button class="btn-sage-full" onclick="saveProgressToadmin()" id="saveBtnLabel">✓ Simpan Progres Hari Ini</button>
+        <button class="quran-cta" data-quran="resume" type="button">
+          <span class="qc-icon">📖</span>
+          <span class="qc-body">
+            <strong>Al-Qur'an Mushaf</strong>
+            <small id="quranResumeHome">Mulai membaca dari Al-Fatihah</small>
+          </span>
+          <span class="qc-go">Buka ›</span>
+        </button>
+
+        <div class="botanical-card">
+          <div class="card-head" style="margin-bottom:8px;">
+            <div>
+              <span class="eyebrow">KALENDER HIJRIAH</span>
+              <h3 class="card-h3">Momen Mendatang</h3>
+            </div>
+          </div>
+          <div class="upcoming-list" id="upcomingList"></div>
+        </div>
+
+        <div class="botanical-card sync-card">
+          <div class="pc-title">Muhasabah &amp; Sinkronisasi</div>
+          <p class="pc-sub" style="margin:3px 0 11px;">Simpan catatan amalan hari ini ke server Qalbu.</p>
+          <button class="btn-sage-full" data-action="saveProgress">✓ Simpan Progres Hari Ini</button>
         </div>
       </section>
 
-      <!-- TAB 1: AMALAN (CEKLIS 1 HARI PENUH) -->
+      <!-- 1: AMALAN -->
       <section id="page-1" class="page-view">
-        <div class="botanical-card" style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <h2 style="font-size:16.5px; font-weight:800;">Ceklis Amalan 1 Hari Penuh</h2>
-            <p style="font-size:12px; color:var(--text-muted);">Ketuk nomor untuk menandai amalan selesai</p>
+        <div class="botanical-card amalan-head">
+          <div style="min-width:0;">
+            <h2 class="card-h2" id="amalanTitle">Ceklis Amalan Hari Ini</h2>
+            <p class="pc-sub" id="amalanSub">Ketuk untuk menandai amalan selesai</p>
           </div>
-          <button onclick="openModal('modalAddHabit')" style="width:36px; height:36px; border-radius:50%; border:none; background:var(--sage-700); color:#fff; font-size:20px; font-weight:700; cursor:pointer;">+</button>
+          <button class="round-add" data-open="modalAddHabit" aria-label="Tambah amalan">+</button>
         </div>
-
-        <div style="display:flex; flex-direction:column; gap:8px; padding-bottom:68px;" id="fullHabitsContainer"></div>
+        <div class="habit-list" id="fullHabitsContainer" style="padding-bottom:68px;"></div>
       </section>
 
-      <!-- TAB 2 (PAS DI TENGAH): CHAT KOMUNITAS MENYATU DENGAN APP -->
+      <!-- 2: CHAT -->
       <section id="page-2" class="page-view">
         <div class="chat-unified-grid">
           <div class="chat-roster-column" id="chatRosterContainer"></div>
-
           <div class="chat-thread-column">
             <div class="chat-thread-header">
-              <div class="contact-avatar" style="width:28px; height:28px; font-size:11px;" id="activeRoomAvatar">
-                <span id="activeRoomAvatarText">G</span>
-                <span class="online-dot"></span>
-              </div>
+              <div class="contact-avatar" style="width:28px; height:28px; font-size:11px;" id="activeRoomAvatar"><span>G</span><span class="online-dot"></span></div>
               <div style="min-width:0; flex:1;">
-                <div style="font-size:12.5px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="activeRoomTitle">Grup Komunitas Qalbu</div>
+                <div class="thread-title" id="activeRoomTitle">Grup Komunitas Qalbu</div>
+                <div class="thread-sub" id="chatConnState">Memuat…</div>
               </div>
             </div>
-
             <div class="chat-messages-scroll" id="chatMessagesContainer"></div>
-
-
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: KOMUNITAS (MODE KARTU TUMPUKAN / STACKED DECK) -->
+      <!-- 3: KOMUNITAS -->
       <section id="page-3" class="page-view">
         <div class="botanical-card" style="padding-bottom:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <h2 style="font-size:16px; font-weight:800;">🌿 Agenda Komunitas</h2>
-            <button onclick="openModal('modalAddEvent')" style="width:32px; height:32px; border-radius:50%; border:none; background:var(--sage-800); color:#fff; font-size:17px; font-weight:700; cursor:pointer;">+</button>
+          <div class="card-head">
+            <h2 class="card-h2">🌿 Agenda &amp; Momen</h2>
+            <button class="round-add dark" data-open="modalAddEvent" aria-label="Tambah kegiatan">+</button>
           </div>
-
           <div class="stack-deck-stage" id="communityStackDeck"></div>
+          <p class="deck-hint">Ketuk kartu untuk melihat berikutnya</p>
         </div>
 
-        <!-- Kartu Tumpukan Interaktif Infaq & Bukber -->
         <div class="stack-infaq-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <h3 style="font-size:15px; font-weight:800;">🤲 Infaq &amp; Patungan Bukber</h3>
-            <span style="font-size:10.5px; font-weight:800; background:var(--sage-100); color:var(--sage-800); padding:3px 9px; border-radius:999px;">Kas Komunitas</span>
+          <div class="card-head" style="margin-bottom:6px;">
+            <h3 class="card-h3" id="infaqTitle">🤲 Infaq Komunitas</h3>
+            <span class="soft-pill">Kas Komunitas</span>
           </div>
-          <div id="infaqTotalBox" style="background:var(--sage-100); padding:9px 12px; border-radius:14px; font-weight:800; font-size:13px; margin-bottom:10px; color:var(--sage-900);">
-            Total Infaq Terkumpul: Rp 0
-          </div>
-          <input type="text" id="donorName" class="sage-input" style="margin-bottom:8px; padding:10px 12px;" placeholder="Nama Donatur / Hamba Allah" />
+          <div id="infaqTotalBox" class="infaq-total">Total Infaq Terkumpul: Rp 0</div>
+          <input type="text" id="donorName" class="sage-input sm" placeholder="Nama Donatur / Hamba Allah" maxlength="60" />
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input type="number" id="donorAmount" class="sage-input" style="margin-bottom:8px; padding:10px 12px;" placeholder="Nominal (Rp)" />
-            <input type="text" id="donorNote" class="sage-input" style="margin-bottom:8px; padding:10px 12px;" placeholder="Peruntukan" />
+            <input type="number" id="donorAmount" class="sage-input sm" placeholder="Nominal (Rp)" inputmode="numeric" />
+            <input type="text" id="donorNote" class="sage-input sm" placeholder="Peruntukan" maxlength="60" />
           </div>
-          <button class="btn-sage-full" onclick="addDonation()" style="padding:11px;">Catat Infaq ke admin</button>
-          <div id="infaqListBody" style="margin-top:10px; display:flex; flex-direction:column; gap:6px;"></div>
+          <button class="btn-sage-full" data-action="addDonation" style="padding:11px;">Catat Infaq</button>
+          <div id="infaqListBody" class="infaq-list"></div>
         </div>
       </section>
 
-      <!-- TAB 4: IBADAH (TASBIH, ZAKAT, DOA) -->
+      <!-- 4: IBADAH -->
       <section id="page-4" class="page-view">
+        <button class="quran-hero" data-quran="resume" type="button">
+          <span class="qh-arabic">القرآن الكريم</span>
+          <span class="qh-title">Al-Qur'an Mushaf Madinah</span>
+          <span class="qh-sub" id="quranResumeIbadah">604 halaman • Mulai dari Al-Fatihah</span>
+          <span class="qh-actions">
+            <span class="qh-btn">Lanjutkan Membaca</span>
+            <span class="qh-btn ghost" data-quran="list">Daftar Surah</span>
+          </span>
+        </button>
+
         <div class="botanical-card" style="text-align:center;">
-          <h2 style="font-size:16px; font-weight:800;">📿 Tasbih Digital Qalbu</h2>
-          <p style="font-size:12px; color:var(--text-muted);">Subhanallah • Alhamdulillah • Allahu Akbar</p>
-          <div class="tasbih-orb" onclick="incrementTasbih()">
+          <h2 class="card-h2">📿 Tasbih Digital</h2>
+          <p class="pc-sub" id="tasbihDzikir">Subhanallah • Alhamdulillah • Allahu Akbar</p>
+          <button class="tasbih-orb" data-action="tasbih" type="button">
             <span id="tasbihCount" style="font-size:38px; font-weight:800;">0</span>
             <span style="font-size:11px; opacity:0.9;">Ketuk berdzikir</span>
+          </button>
+          <div class="tasbih-row">
+            <button class="mini-btn" data-tasbih="33">Target 33</button>
+            <button class="mini-btn" data-tasbih="100">Target 100</button>
+            <button class="mini-btn white" data-action="tasbihReset">Reset</button>
           </div>
-          <div style="display:flex; gap:8px; justify-content:center;">
-            <button onclick="setTasbihTarget(33)" style="padding:7px 12px; border-radius:12px; border:1px solid var(--sage-200); background:var(--sage-100); font-weight:700; font-size:11.5px;">Target 33</button>
-            <button onclick="setTasbihTarget(100)" style="padding:7px 12px; border-radius:12px; border:1px solid var(--sage-200); background:var(--sage-100); font-weight:700; font-size:11.5px;">Target 100</button>
-            <button onclick="resetTasbih()" style="padding:7px 12px; border-radius:12px; border:1px solid var(--sage-200); background:#fff; font-weight:700; font-size:11.5px;">Reset</button>
-          </div>
-          <p id="tasbihTargetInfo" style="font-size:11.5px; color:var(--sage-800); font-weight:700; margin-top:8px;">Target putaran: 33x</p>
+          <p id="tasbihTargetInfo" class="tasbih-info">Target putaran: 33x</p>
         </div>
 
         <div class="botanical-card">
-          <h3 style="font-size:15.5px; font-weight:800; margin-bottom:8px;">🧮 Kalkulator Zakat Fitrah</h3>
-          <input type="number" id="zakatPeople" class="sage-input" placeholder="Jumlah jiwa" value="1" oninput="calcZakat()" />
-          <input type="number" id="zakatRate" class="sage-input" placeholder="Nominal per jiwa (Rp)" value="45000" oninput="calcZakat()" />
-          <div id="zakatResult" style="background:var(--sage-100); padding:11px; border-radius:14px; font-size:12.5px; font-weight:800; color:var(--sage-900);">
-            Total Zakat Fitrah (1 jiwa): Rp 45.000 (atau 2,5 kg beras)
-          </div>
+          <h3 class="card-h3" style="margin-bottom:9px;" id="doaTitle">✨ Doa &amp; Niat</h3>
+          <div class="doa-list" id="doaList"></div>
         </div>
 
-        <div class="botanical-card">
-          <h3 style="font-size:15.5px; font-weight:800; margin-bottom:9px;">✨ Doa & Niat Ramadhan</h3>
-          <div style="display:flex; flex-direction:column; gap:8px; font-size:12.5px; line-height:1.5;">
-            <div style="background:var(--sage-100); padding:11px; border-radius:14px;">
-              <strong>Niat Puasa Ramadhan:</strong><br/>
-              <em>"Nawaitu shauma ghadin 'an ada'i fardhi syahri Ramadhana hadzihis sanati lillahi ta'ala."</em>
-            </div>
-            <div style="background:var(--sage-100); padding:11px; border-radius:14px;">
-              <strong>Doa Berbuka Puasa:</strong><br/>
-              <em>"Allahumma laka shumtu wa bika aamantu wa 'ala rizqika afthortu birohmatika ya arhamar rohimin."</em>
-            </div>
-          </div>
+        <div class="botanical-card" id="zakatCard">
+          <h3 class="card-h3" style="margin-bottom:8px;">🧮 Kalkulator Zakat Fitrah</h3>
+          <input type="number" id="zakatPeople" class="sage-input" placeholder="Jumlah jiwa" value="1" inputmode="numeric" />
+          <input type="number" id="zakatRate" class="sage-input" placeholder="Nominal per jiwa (Rp)" value="45000" inputmode="numeric" />
+          <div id="zakatResult" class="infaq-total" style="margin:0;">Total Zakat Fitrah (1 jiwa): Rp 45.000 (atau 2,5 kg beras)</div>
         </div>
       </section>
-
     </main>
 
-    <!-- BUBBLE KOLOM TULIS PESAN (TEPAT DI ATAS ROUNDED ALL-UNREAD-MENTIONS) -->
-    <form class="chat-sticky-compose-bubble" id="chatStickyComposeBubble" onsubmit="sendChatMessage(event)">
-      <input type="text" id="chatInputText" class="chat-input" placeholder="Tulis pesan..." required />
-      <button type="submit" class="chat-send-btn" title="Kirim">➤</button>
+    <form class="chat-sticky-compose-bubble" id="chatStickyComposeBubble" autocomplete="off">
+      <input type="text" id="chatInputText" class="chat-input" placeholder="Tulis pesan..." maxlength="500" required />
+      <button type="submit" class="chat-send-btn" title="Kirim" aria-label="Kirim">➤</button>
     </form>
 
-    <!-- KONTAINER TERSENDIRI STICKY BOTTOM KHUSUS ALL | UNREAD | MENTIONS -->
     <div class="chat-sticky-bottom-filter" id="chatStickyBottomFilter">
-      <button class="chat-tab-pill active" id="chatFilterAll" onclick="setChatFilter('all', this)">All</button>
-      <button class="chat-tab-pill" id="chatFilterUnread" onclick="setChatFilter('unread', this)">Unread</button>
-      <button class="chat-tab-pill" id="chatFilterMentions" onclick="setChatFilter('mentions', this)">
-        Mentions <span class="red-badge" id="mentionCountBadge" style="display:none;">0</span>
-      </button>
+      <button class="chat-tab-pill active" data-chatfilter="all">All</button>
+      <button class="chat-tab-pill" data-chatfilter="unread">Unread <span class="red-badge" id="unreadCountBadge" style="display:none;">0</span></button>
+      <button class="chat-tab-pill" data-chatfilter="mentions">Mentions <span class="red-badge" id="mentionCountBadge" style="display:none;">0</span></button>
     </div>
 
-    <!-- STICKY BOTTOM BUTTON KHUSUS MENU AMALAN (TEPAT DI ATAS NAVIGASI BAR) -->
     <div class="amalan-sticky-bottom" id="amalanStickyBottom">
-      <button class="btn-sage-full" onclick="saveProgressToadmin()">✓ Simpan &amp; Sinkronkan Amalan</button>
+      <button class="btn-sage-full" data-action="saveProgress">✓ Simpan &amp; Sinkronkan Amalan</button>
     </div>
 
-    <!-- FLOATING BOTTOM NAV DENGAN SMOOTH NOTCH (GAMBAR 1) — CHAT PAS DI TENGAH (INDEX 2) -->
-    <div class="floating-nav-wrapper">
+    <nav class="floating-nav-wrapper">
       <div class="nav-bar-bg">
-        <div class="nav-indicator" id="navIndicator" style="transform: translateX(0%);">
-          <div class="nav-indicator-circle"></div>
-        </div>
-
-        <!-- 0: Beranda -->
-        <button class="nav-btn active" id="navBtn-0" onclick="navigateTo(0, true)">
-          <svg viewBox="0 0 24 24"><path d="M12 3L3 10.5H5.5V20H10.5V14.5H13.5V20H18.5V10.5H21L12 3Z"/></svg>
-          <span>Beranda</span>
-        </button>
-
-        <!-- 1: Amalan -->
-        <button class="nav-btn" id="navBtn-1" onclick="navigateTo(1, true)">
-          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z"/></svg>
-          <span>Amalan</span>
-        </button>
-
-        <!-- 2: CHAT (PAS DI TENGAH-TENGAH ANTARA BERANDA HINGGA IBADAH) -->
-        <button class="nav-btn" id="navBtn-2" onclick="navigateTo(2, true)">
-          <svg viewBox="0 0 24 24"><path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z"/></svg>
-          <span>Chat</span>
-        </button>
-
-        <!-- 3: Komunitas -->
-        <button class="nav-btn" id="navBtn-3" onclick="navigateTo(3, true)">
-          <svg viewBox="0 0 24 24"><path d="M16 11C17.66 11 18.99 9.66 18.99 8C18.99 6.34 17.66 5 16 5C14.34 5 13 6.34 13 8C13 9.66 14.34 11 16 11ZM8 11C9.66 11 10.99 9.66 10.99 8C10.99 6.34 9.66 5 8 5C6.34 5 5 6.34 5 8C5 9.66 6.34 11 8 11ZM8 13C5.67 13 1 14.17 1 16.5V19H15V16.5C15 14.17 10.33 13 8 13ZM16 13C15.71 13 15.38 13.02 15.03 13.05C16.19 13.89 17 15.02 17 16.5V19H23V16.5C23 14.17 18.33 13 16 13Z"/></svg>
-          <span>Komunitas</span>
-        </button>
-
-        <!-- 4: Ibadah -->
-        <button class="nav-btn" id="navBtn-4" onclick="navigateTo(4, true)">
-          <svg viewBox="0 0 24 24"><path d="M12 2C9.5 6.5 7 9.5 7 13.5C7 16.5 9.2 19 12 19C14.8 19 17 16.5 17 13.5C17 9.5 14.5 6.5 12 2ZM12 17C10.3 17 9 15.6 9 13.8C9 12.1 10.4 10.2 12 7.6C13.6 10.2 15 12.1 15 13.8C15 15.6 13.7 17 12 17Z"/></svg>
-          <span>Ibadah</span>
-        </button>
+        <div class="nav-indicator" id="navIndicator"><div class="nav-indicator-circle"></div></div>
+        <button class="nav-btn active" id="navBtn-0" data-nav="0"><svg viewBox="0 0 24 24"><path d="M12 3L3 10.5H5.5V20H10.5V14.5H13.5V20H18.5V10.5H21L12 3Z"/></svg><span>Beranda</span></button>
+        <button class="nav-btn" id="navBtn-1" data-nav="1"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z"/></svg><span>Amalan</span></button>
+        <button class="nav-btn" id="navBtn-2" data-nav="2"><svg viewBox="0 0 24 24"><path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z"/></svg><span>Chat</span></button>
+        <button class="nav-btn" id="navBtn-3" data-nav="3"><svg viewBox="0 0 24 24"><path d="M16 11C17.66 11 18.99 9.66 18.99 8C18.99 6.34 17.66 5 16 5C14.34 5 13 6.34 13 8C13 9.66 14.34 11 16 11ZM8 11C9.66 11 10.99 9.66 10.99 8C10.99 6.34 9.66 5 8 5C6.34 5 5 6.34 5 8C5 9.66 6.34 11 8 11ZM8 13C5.67 13 1 14.17 1 16.5V19H15V16.5C15 14.17 10.33 13 8 13ZM16 13C15.71 13 15.38 13.02 15.03 13.05C16.19 13.89 17 15.02 17 16.5V19H23V16.5C23 14.17 18.33 13 16 13Z"/></svg><span>Komunitas</span></button>
+        <button class="nav-btn" id="navBtn-4" data-nav="4"><svg viewBox="0 0 24 24"><path d="M12 2C9.5 6.5 7 9.5 7 13.5C7 16.5 9.2 19 12 19C14.8 19 17 16.5 17 13.5C17 9.5 14.5 6.5 12 2ZM12 17C10.3 17 9 15.6 9 13.8C9 12.1 10.4 10.2 12 7.6C13.6 10.2 15 12.1 15 13.8C15 15.6 13.7 17 12 17Z"/></svg><span>Ibadah</span></button>
       </div>
-    </div>
+    </nav>
   </div>
 
-  <!-- MODAL PROFIL & UNGGAH FOTO PROFIL -->
-  <div class="modal-backdrop" id="modalProfile" onclick="closeOnBackdrop(event, 'modalProfile')">
+  <!-- MODAL PROFIL -->
+  <div class="modal-backdrop" id="modalProfile">
     <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 style="font-size:16px; font-weight:800;">👤 Profil & Foto Pengguna</h3>
-        <button onclick="closeModal('modalProfile')" style="border:none; background:var(--sage-100); width:30px; height:30px; border-radius:50%; font-weight:800; cursor:pointer;">✕</button>
-      </div>
-
+      <div class="modal-head"><h3>👤 Profil &amp; Pengaturan</h3><button class="modal-x" data-close="modalProfile" aria-label="Tutup">✕</button></div>
       <div style="text-align:center; margin-bottom:14px;">
-        <div id="profilePreviewCircle" style="width:76px; height:76px; border-radius:50%; margin:0 auto 8px; background:var(--sage-700); color:#fff; font-size:26px; font-weight:800; display:flex; align-items:center; justify-content:center; overflow:hidden; border:3px solid var(--sage-200);">
-          Q
-        </div>
-        <label style="display:inline-block; background:var(--sage-100); color:var(--sage-800); padding:7px 14px; border-radius:999px; font-size:12px; font-weight:800; cursor:pointer;">
+        <div id="profilePreviewCircle" class="profile-circle">Q</div>
+        <label class="soft-pill" style="cursor:pointer; padding:7px 14px; font-size:12px;">
           📷 Pilih / Ganti Foto Profil
-          <input type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)" />
+          <input type="file" accept="image/*" id="avatarInput" style="display:none;" />
         </label>
       </div>
-
-      <label class="field-label">Nama Terdaftar (Terkunci)</label>
-      <input type="text" id="editProfileName" class="sage-input" readonly style="opacity:0.75; background:#eef3ef;" />
-
+      <label class="field-label">Nama Terdaftar</label>
+      <input type="text" id="editProfileName" class="sage-input locked" readonly />
       <label class="field-label">Nomor WhatsApp</label>
-      <input type="text" id="editProfileWa" class="sage-input" readonly style="opacity:0.75; background:#eef3ef;" />
-
-      <button class="btn-sage-full" onclick="updateUserProfile()" style="margin-bottom:8px;">Simpan Foto Profil</button>
-      <button onclick="handleLogout()" style="width:100%; padding:10px; border-radius:12px; border:1.5px solid #fecaca; background:#fef2f2; color:#dc2626; font-weight:800; font-size:12.5px; cursor:pointer;">Keluar Akun (Logout)</button>
+      <input type="text" id="editProfileWa" class="sage-input locked" readonly />
+      <p class="nawa-note" id="profileNawaNote" style="display:none;">🔗 Tersambung dengan akun Nawa</p>
+      <label class="field-label">Koreksi Tanggal Hijriah</label>
+      <div class="offset-row" id="hijriOffsetRow">
+        <button data-hoff="-1">−1 hari</button>
+        <span id="hijriOffsetVal">Sesuai kalender (0)</span>
+        <button data-hoff="1">+1 hari</button>
+      </div>
+      <button class="btn-sage-full" data-action="saveProfile" style="margin:12px 0 8px;">Simpan Profil</button>
+      <button class="danger-btn" data-action="logout">Keluar Akun (Logout)</button>
     </div>
   </div>
 
   <!-- MODAL TAMBAH AMALAN -->
-  <div class="modal-backdrop" id="modalAddHabit" onclick="closeOnBackdrop(event, 'modalAddHabit')">
+  <div class="modal-backdrop" id="modalAddHabit">
     <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:16px; font-weight:800;">✨ Tambah Amalan Harian</h3>
-        <button onclick="closeModal('modalAddHabit')" style="border:none; background:var(--sage-100); width:30px; height:30px; border-radius:50%; font-weight:800;">✕</button>
-      </div>
-      <input type="text" id="newHabitTitle" class="sage-input" placeholder="Nama amalan (misal: Shalat Dhuha 4 Rakaat)" />
-      <button class="btn-sage-full" onclick="addNewHabit()">Tambahkan ke Daftar</button>
+      <div class="modal-head"><h3>✨ Tambah Amalan Pribadi</h3><button class="modal-x" data-close="modalAddHabit" aria-label="Tutup">✕</button></div>
+      <p class="pc-sub" style="margin-bottom:10px;">Amalan pribadi akan muncul setiap hari di ceklis Anda.</p>
+      <input type="text" id="newHabitTitle" class="sage-input" placeholder="Misal: Sholat Dhuha 4 Rakaat" maxlength="80" />
+      <button class="btn-sage-full" data-action="addHabit">Tambahkan ke Daftar</button>
     </div>
   </div>
 
-  <!-- MODAL TAMBAH KEGIATAN KOMUNITAS -->
-  <div class="modal-backdrop" id="modalAddEvent" onclick="closeOnBackdrop(event, 'modalAddEvent')">
+  <!-- MODAL TAMBAH KEGIATAN -->
+  <div class="modal-backdrop" id="modalAddEvent">
     <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:16px; font-weight:800;">🌿 Tambah Kegiatan Ramadhan</h3>
-        <button onclick="closeModal('modalAddEvent')" style="border:none; background:var(--sage-100); width:30px; height:30px; border-radius:50%; font-weight:800;">✕</button>
-      </div>
-      <input type="text" id="newEventDay" class="sage-input" placeholder="Hari / Malam (misal: Malam 27)" />
-      <input type="text" id="newEventTitle" class="sage-input" placeholder="Judul kegiatan" />
-      <input type="text" id="newEventTime" class="sage-input" placeholder="Waktu & Tempat" />
-      <button class="btn-sage-full" onclick="addCommunityEvent()">Simpan Kegiatan</button>
+      <div class="modal-head"><h3>🌿 Tambah Agenda Komunitas</h3><button class="modal-x" data-close="modalAddEvent" aria-label="Tutup">✕</button></div>
+      <input type="text" id="newEventDay" class="sage-input" placeholder="Hari / Malam (misal: Malam 27 Rajab)" maxlength="40" />
+      <input type="text" id="newEventTitle" class="sage-input" placeholder="Judul kegiatan" maxlength="80" />
+      <input type="text" id="newEventTime" class="sage-input" placeholder="Waktu & Tempat" maxlength="80" />
+      <button class="btn-sage-full" data-action="addEvent">Simpan Kegiatan</button>
     </div>
   </div>
 
-  <!-- MODAL JADWAL WAKTU IBADAH (PULAU BAWEAN - KAB. GRESIK) -->
-  <div class="modal-backdrop" id="modalImsak" onclick="closeOnBackdrop(event, 'modalImsak')">
+  <!-- MODAL JADWAL SHOLAT -->
+  <div class="modal-backdrop" id="modalImsak">
     <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-        <h3 style="font-size:16px; font-weight:800;">🕰️ Jadwal Waktu Ibadah</h3>
-        <button onclick="closeModal('modalImsak')" style="border:none; background:var(--sage-100); width:30px; height:30px; border-radius:50%; font-weight:800; cursor:pointer;">✕</button>
-      </div>
-      <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;" id="baweanScheduleMeta">Pulau Bawean • Kab. Gresik (Kemenag RI)</p>
-      <div id="baweanScheduleList" style="display:flex; flex-direction:column; gap:7px; font-size:13px;">
-        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Imsak</span><strong id="jw-imsak">03:31 WIB</strong></div>
-        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Subuh</span><strong id="jw-subuh">03:41 WIB</strong></div>
-        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Dzuhur</span><strong id="jw-dzuhur">11:22 WIB</strong></div>
-        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Ashar</span><strong id="jw-ashar">14:46 WIB</strong></div>
-        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Maghrib</span><strong id="jw-maghrib">17:32 WIB</strong></div>
-        <div style="background:var(--sage-100); padding:9px 12px; border-radius:12px; display:flex; justify-content:space-between;"><span>Isya</span><strong id="jw-isya">18:46 WIB</strong></div>
-      </div>
+      <div class="modal-head"><h3>🕰️ Jadwal Waktu Ibadah</h3><button class="modal-x" data-close="modalImsak" aria-label="Tutup">✕</button></div>
+      <p class="pc-sub" style="margin-bottom:10px;" id="baweanScheduleMeta">Pulau Bawean • Kab. Gresik</p>
+      <div id="baweanScheduleList" class="jadwal-list"></div>
     </div>
   </div>
 
-  <!-- POPUP MINI INFO UPDATE APLIKASI (TOMBOL TANDA SERU !) -->
-  <div class="modal-backdrop" id="modalUpdateInfo" onclick="closeOnBackdrop(event, 'modalUpdateInfo')">
-    <div class="modal-card" style="max-width:340px; border:1.5px solid var(--sage-200);">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="width:26px; height:26px; border-radius:50%; background:var(--sage-100); color:var(--sage-800); display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:13px;">!</span>
-          <h3 style="font-size:15px; font-weight:800;">Qalbu App Ver.1.3.8</h3>
-        </div>
-        <button onclick="closeModal('modalUpdateInfo')" style="border:none; background:var(--sage-100); width:28px; height:28px; border-radius:50%; font-weight:800; cursor:pointer;">✕</button>
+  <!-- MODAL INFO VERSI -->
+  <div class="modal-backdrop" id="modalUpdateInfo">
+    <div class="modal-card" style="max-width:340px;">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:8px;"><span class="info-dot">!</span><h3>Qalbu App Ver.1.4</h3></div>
+        <button class="modal-x" data-close="modalUpdateInfo" aria-label="Tutup">✕</button>
       </div>
-      <div style="background:var(--sage-100); padding:12px 14px; border-radius:16px; font-size:12.5px; line-height:1.6; color:var(--text-dark);">
-        <div style="font-weight:800; color:var(--sage-800); margin-bottom:4px;">Pembaruan Sistem & Antarmuka</div>
-        <ul style="padding-left:16px; margin:0;">
-          <li>Mengoptimalkan stabilitas mesin &amp; responsivitas aplikasi</li>
-          <li>Menyempurnakan arsitektur tata letak &amp; sinkronisasi modul</li>
+      <div class="info-box">
+        <div class="info-box-title">Pembaruan v1.4</div>
+        <ul>
+          <li>Peningkatan fitur</li>
+          <li>Perbaikan bug dan peningkatan performa</li>
         </ul>
       </div>
-      <button class="btn-sage-full" id="btnCekUpdate" onclick="checkAndApplyAppUpdate()" style="margin-top:12px; padding:10px; font-size:12.5px;">Cek Update</button>
+      <button class="btn-sage-full" id="btnCekUpdate" data-action="checkUpdate" style="margin-top:12px; padding:10px; font-size:12.5px;">Cek Update</button>
     </div>
   </div>
 
-  <script>
-    // =========================================================
-    // KONFIGURASI admin
-    // =========================================================
-    const admin_URL = 'https://jobgimudgdtixykehxzd.admin.co';
-    const admin_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvYmdpbXVkZ2R0aXh5a2VoeHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTA4NzcsImV4cCI6MjExMjE4Njg3N30.EXsrvaXDBk0VcVh-OxkENIhHkK3FLjdKeD9QbMKRtDw';
+  <!-- AL-QUR'AN READER (dibangun oleh quran.js) -->
+  <div id="quranReader" class="qr" aria-hidden="true"></div>
 
-    let sb = null;
-    try {
-      if (window.admin && typeof window.admin.createClient === 'function' && admin_URL.startsWith('https://')) {
-        sb = window.admin.createClient(admin_URL, admin_ANON_KEY);
-      }
-    } catch (err) {
-      console.warn('admin init skipped:', err);
-    }
-
-    // =========================================================
-    // KONTROL TOMBOL KEMBALI SMARTPHONE (ANDROID & iOS PWA)
-    // Mencegah keluar aplikasi; kembali ke modal atau menu sebelumnya
-    // =========================================================
-    let navHistoryStack = [0];
-    let currentTabIndex = 0;
-
-    function initHardwareBackLock() {
-      history.replaceState({ qalbuLock: true, tab: 0 }, '', location.href);
-      history.pushState({ qalbuLock: true, tab: 0 }, '', location.href);
-
-      window.addEventListener('popstate', () => {
-        // Selalu dorong kembali state agar tidak keluar aplikasi
-        history.pushState({ qalbuLock: true, tab: currentTabIndex }, '', location.href);
-
-        // 1. Jika ada modal terbuka, tutup modal terlebih dahulu
-        const openModals = document.querySelectorAll('.modal-backdrop.active');
-        if (openModals.length > 0) {
-          openModals.forEach(m => m.classList.remove('active'));
-          return;
-        }
-
-        // 2. Jika ada riwayat tab sebelumnya di dalam app, kembali ke menu sebelumnya
-        if (navHistoryStack.length > 1) {
-          navHistoryStack.pop();
-          const prevTab = navHistoryStack[navHistoryStack.length - 1];
-          navigateTo(prevTab, false);
-        } else if (currentTabIndex !== 0) {
-          navigateTo(0, false);
-        } else {
-          showToast('Tekan Logout di Profil jika ingin keluar akun');
-        }
-      });
-    }
-
-    function navigateTo(index, pushHistory = true) {
-      if (index === currentTabIndex) return;
-      currentTabIndex = index;
-
-      if (pushHistory) {
-        navHistoryStack.push(index);
-        if (navHistoryStack.length > 20) navHistoryStack.shift();
-      }
-
-      document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-
-      const targetPage = document.getElementById('page-' + index);
-      const targetBtn = document.getElementById('navBtn-' + index);
-      if (targetBtn) targetBtn.classList.add('active');
-      if (targetPage) {
-        targetPage.classList.add('active');
-      }
-
-      const amalanDock = document.getElementById('amalanStickyBottom');
-      if (amalanDock) {
-        amalanDock.classList.toggle('visible', index === 1);
-      }
-
-      const chatFilterDock = document.getElementById('chatStickyBottomFilter');
-      if (chatFilterDock) {
-        chatFilterDock.classList.toggle('visible', index === 2);
-      }
-
-      const chatComposeDock = document.getElementById('chatStickyComposeBubble');
-      if (chatComposeDock) {
-        chatComposeDock.classList.toggle('visible', index === 2);
-      }
-
-      // Geser lekukan notch smooth (0%, 100%, 200%, 300%, 400%)
-      const indicator = document.getElementById('navIndicator');
-      if (indicator) {
-        indicator.style.transform = `translateX(${index * 100}%)`;
-      }
-
-      document.getElementById('mainScrollArea').scrollTop = 0;
-      if (index === 2) {
-        renderChatRoster();
-        renderChatMessages();
-      }
-      if (index === 3) renderInfaq();
-    }
-
-    // =========================================================
-    // STATE & DATA UTAMA
-    // =========================================================
-    const DEFAULT_HABITS = [
-      { id: 'h1', title: 'Shalat 5 Waktu Berjamaah', done: true },
-      { id: 'h2', title: 'Tadarus Al-Qur\'an Minimal 1 Juz', done: true },
-      { id: 'h3', title: 'Shalat Tarawih & Witir', done: false },
-      { id: 'h4', title: 'Dzikir Pagi & Petang', done: false },
-      { id: 'h5', title: 'Sedekah Subuh / Berbagi Takjil', done: false },
-      { id: 'h6', title: 'Muhasabah & Doa Sebelum Tidur', done: false }
-    ];
-
-    const DEFAULT_EVENTS = [
-      { id: 'e1', day_label: 'Senin', title: 'Kajian Tafsir Juz Amma', event_time: '16:30 WIB • Masjid', location: 'Masjid', is_done: true },
-      { id: 'e2', day_label: 'Selasa', title: 'Berbagi Takjil On The Road', event_time: '17:00 WIB • Simpang Kota', location: 'Kota', is_done: false },
-      { id: 'e3', day_label: 'Rabu', title: 'Tadarus & Setoran Hafalan', event_time: '20:30 WIB • Aula', location: 'Aula', is_done: true },
-      { id: 'e4', day_label: 'Kamis', title: 'Khataman & Doa Bersama', event_time: '16:45 WIB • Masjid', location: 'Masjid', is_done: false },
-      { id: 'e5', day_label: 'Jumat', title: 'Sedekah Subuh & Jumat Berkah', event_time: '05:00 WIB • Posko', location: 'Posko', is_done: false },
-      { id: 'e6', day_label: 'Sabtu', title: 'Bukber Akbar & Santunan', event_time: '17:15 WIB • Pendopo', location: 'Pendopo', is_done: false },
-      { id: 'e7', day_label: 'Ahad', title: 'Muhasabah & Qiyamullail', event_time: '03:00 WIB • Masjid', location: 'Masjid', is_done: false }
-    ];
-
-    const DEFAULT_MESSAGES = [];
-
-    let state = {
-      currentUser: JSON.parse(localStorage.getItem('qalbu_v13_user') || 'null'),
-      localUsers: JSON.parse(localStorage.getItem('qalbu_v13_users_db') || '[]'),
-      habits: JSON.parse(localStorage.getItem('qalbu_v13_habits') || 'null') || DEFAULT_HABITS,
-      events: JSON.parse(localStorage.getItem('qalbu_v13_events') || 'null') || DEFAULT_EVENTS,
-      donations: JSON.parse(localStorage.getItem('qalbu_v13_donations') || '[]'),
-      messages: (JSON.parse(localStorage.getItem('qalbu_v13_messages') || '[]') || []).filter(m => m.sender_wa !== '0811111111' && m.sender_wa !== '0822222222'),
-      activeRoom: 'komunitas',
-      activeRoomTitle: 'Grup Komunitas Qalbu',
-      chatFilter: 'all',
-      tasbih: 0,
-      tasbihTarget: 33
-    };
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
-    }
-
-    function persistState() {
-      localStorage.setItem('qalbu_v13_user', JSON.stringify(state.currentUser));
-      localStorage.setItem('qalbu_v13_users_db', JSON.stringify(state.localUsers));
-      localStorage.setItem('qalbu_v13_habits', JSON.stringify(state.habits));
-      localStorage.setItem('qalbu_v13_events', JSON.stringify(state.events));
-      localStorage.setItem('qalbu_v13_donations', JSON.stringify(state.donations));
-      localStorage.setItem('qalbu_v13_messages', JSON.stringify(state.messages));
-    }
-
-    // =========================================================
-    // AUTHENTIKASI: REGISTRASI (NAMA, WA, PIN) & LOGIN (WA, PIN)
-    // =========================================================
-    function toggleAuthMode(mode) {
-      const isLogin = mode === 'login';
-      document.getElementById('formLogin').style.display = isLogin ? 'block' : 'none';
-      document.getElementById('formRegis').style.display = isLogin ? 'none' : 'block';
-      document.getElementById('btnShowLogin').classList.toggle('active', isLogin);
-      document.getElementById('btnShowRegis').classList.toggle('active', !isLogin);
-    }
-
-    function normalizeWa(raw) {
-      return raw.replace(/[^0-9]/g, '');
-    }
-
-    async function handleRegister(e) {
-      e.preventDefault();
-      const full_name = document.getElementById('regisName').value.trim();
-      const wa = normalizeWa(document.getElementById('regisWa').value);
-      const pin = document.getElementById('regisPin').value.trim();
-
-      if (wa.length < 9) return showToast('Nomor WhatsApp tidak valid');
-      if (!/^[0-9]{4}$/.test(pin)) return showToast('PIN harus tepat 4 angka');
-
-      const btn = document.getElementById('regisSubmitBtn');
-      btn.textContent = 'Mendaftarkan...';
-
-      const userObj = { full_name, wa, pin, avatar_url: '' };
-
-      if (sb) {
-        try {
-          await sb.from('qalbu_users').upsert([userObj], { onConflict: 'wa' });
-        } catch (_) {}
-      }
-
-      const idx = state.localUsers.findIndex(u => u.wa === wa);
-      if (idx >= 0) state.localUsers[idx] = userObj;
-      else state.localUsers.push(userObj);
-
-      state.currentUser = userObj;
-      persistState();
-      btn.textContent = 'Daftar & Mulai Ibadah';
-      enterApplication();
-      showToast(`Selamat bergabung, ${full_name}!`);
-    }
-
-    async function handleLogin(e) {
-      e.preventDefault();
-      const wa = normalizeWa(document.getElementById('loginWa').value);
-      const pin = document.getElementById('loginPin').value.trim();
-
-      if (!wa || pin.length !== 4) return showToast('Masukkan WA & PIN 4 angka');
-
-      const btn = document.getElementById('loginSubmitBtn');
-      btn.textContent = 'Memeriksa akun...';
-
-      let foundUser = null;
-
-      if (sb) {
-        try {
-          const { data } = await sb.from('qalbu_users').select('*').eq('wa', wa).eq('pin', pin).maybeSingle();
-          if (data) foundUser = data;
-        } catch (_) {}
-      }
-
-      if (!foundUser) {
-        foundUser = state.localUsers.find(u => u.wa === wa && u.pin === pin) || null;
-      }
-
-      btn.textContent = 'Masuk ke Qalbu App';
-
-      if (!foundUser) {
-        return showToast('Nomor WA atau PIN salah / belum terdaftar');
-      }
-
-      state.currentUser = foundUser;
-      persistState();
-      enterApplication();
-      showToast(`Assalamu'alaikum, ${foundUser.full_name}`);
-    }
-
-    function handleLogout() {
-      state.currentUser = null;
-      localStorage.removeItem('qalbu_v13_user');
-      closeModal('modalProfile');
-      document.getElementById('authScreen').classList.add('active');
-      showToast('Berhasil keluar dari akun');
-    }
-
-    function enterApplication() {
-      document.getElementById('authScreen').classList.remove('active');
-      renderAll();
-      hydrateadminData();
-    }
-
-    // =========================================================
-    // PROFIL & FOTO PROFIL PENGGUNA
-    // =========================================================
-    function handleAvatarUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        // Kompres ringan lewat canvas agar aman disimpan di admin & localStorage
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const size = 160;
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d');
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-          state.currentUser.avatar_url = dataUrl;
-          persistState();
-          renderProfileAvatars();
-          showToast('Foto profil diperbarui');
-        };
-        img.src = evt.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function updateUserProfile() {
-      const newName = document.getElementById('editProfileName').value.trim();
-      if (!newName) return showToast('Nama tidak boleh kosong');
-      state.currentUser.full_name = newName;
-      persistState();
-
-      if (sb) {
-        try {
-          await sb.from('qalbu_users').update({
-            full_name: state.currentUser.full_name,
-            avatar_url: state.currentUser.avatar_url || ''
-          }).eq('wa', state.currentUser.wa);
-        } catch (_) {}
-      }
-
-      renderAll();
-      closeModal('modalProfile');
-      showToast('Profil tersimpan');
-    }
-
-    function renderProfileAvatars() {
-      if (!state.currentUser) return;
-      const initial = (state.currentUser.full_name || 'Q').charAt(0).toUpperCase();
-      const avatarHtml = state.currentUser.avatar_url
-        ? `<img src="${state.currentUser.avatar_url}" alt="Foto" />`
-        : `<span>${initial}</span>`;
-
-      document.getElementById('headerAvatarBox').innerHTML = avatarHtml;
-      const preview = document.getElementById('profilePreviewCircle');
-      if (preview) preview.innerHTML = avatarHtml;
-    }
-
-    // =========================================================
-    // MENU CHAT KOMUNITAS (PERSIS REFERENSI GAMBAR 3)
-    // =========================================================
-    function setChatFilter(filter, btn) {
-      state.chatFilter = filter;
-      document.querySelectorAll('.chat-tab-pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderChatRoster();
-    }
-
-    function selectChatRoom(roomId, roomTitle, avatarUrl = '') {
-      state.activeRoom = roomId;
-      state.activeRoomTitle = roomTitle;
-      document.getElementById('activeRoomTitle').textContent = roomTitle;
-      const avBox = document.getElementById('activeRoomAvatar');
-      if (avBox) {
-        const init = (roomTitle || 'G').charAt(0).toUpperCase();
-        avBox.innerHTML = (avatarUrl ? `<img src="${avatarUrl}" />` : `<span>${init}</span>`) + `<span class="online-dot"></span>`;
-      }
-      renderChatRoster();
-      renderChatMessages();
-    }
-
-    function renderChatRoster() {
-      const meWa = state.currentUser ? state.currentUser.wa : '';
-      const meName = state.currentUser ? state.currentUser.full_name : 'Saya';
-      const meAvatar = state.currentUser ? state.currentUser.avatar_url : '';
-
-      // Kumpulkan hanya pengguna manusia asli dari database/lokal + pesan masuk (0 bot!)
-      const realUsersMap = new Map();
-      (state.localUsers || []).forEach(u => {
-        if (u && u.wa && u.wa !== meWa) {
-          realUsersMap.set(u.wa, { wa: u.wa, name: u.full_name, avatar: u.avatar_url || '' });
-        }
-      });
-      (state.messages || []).forEach(m => {
-        if (m && m.sender_wa && m.sender_wa !== meWa && m.sender_wa !== '0811111111' && m.sender_wa !== '0822222222') {
-          if (!realUsersMap.has(m.sender_wa)) {
-            realUsersMap.set(m.sender_wa, { wa: m.sender_wa, name: m.sender_name, avatar: m.sender_avatar || '' });
-          }
-        }
-      });
-
-      const komunitasMsgs = state.messages.filter(m => (m.room || 'komunitas') === 'komunitas');
-      const mentionCount = state.messages.filter(m =>
-        state.currentUser && (m.message_text || '').toLowerCase().includes('@' + (state.currentUser.full_name || '').toLowerCase())
-      ).length;
-
-      const mentionBadge = document.getElementById('mentionCountBadge');
-      if (mentionBadge) {
-        mentionBadge.textContent = mentionCount;
-        mentionBadge.style.display = mentionCount > 0 ? 'inline-flex' : 'none';
-      }
-
-      const roster = [
-        {
-          id: 'komunitas',
-          name: 'Grup Komunitas',
-          avatar: '',
-          badge: komunitasMsgs.length > 0 ? String(komunitasMsgs.length) : '',
-          badgeType: 'red',
-          unread: komunitasMsgs.length > 0,
-          mention: mentionCount > 0
-        }
-      ];
-
-      realUsersMap.forEach(u => {
-        const roomKey = [meWa, u.wa].sort().join('_');
-        const dmMsgs = state.messages.filter(m => m.room === roomKey);
-        const hasMention = dmMsgs.some(m =>
-          state.currentUser && (m.message_text || '').toLowerCase().includes('@' + (state.currentUser.full_name || '').toLowerCase())
-        );
-        roster.push({
-          id: roomKey,
-          name: u.name,
-          avatar: u.avatar,
-          badge: hasMention ? `@ ${dmMsgs.length}` : (dmMsgs.length > 0 ? String(dmMsgs.length) : ''),
-          badgeType: hasMention ? 'blue' : 'red',
-          unread: dmMsgs.length > 0,
-          mention: hasMention
-        });
-      });
-
-      if (state.currentUser) {
-        roster.push({
-          id: 'me_note_' + meWa,
-          name: meName,
-          avatar: meAvatar,
-          badge: '',
-          badgeType: '',
-          unread: false,
-          mention: false
-        });
-      }
-
-      const filtered = roster.filter(item => {
-        if (state.chatFilter === 'unread') return item.unread;
-        if (state.chatFilter === 'mentions') return item.mention;
-        return true;
-      });
-
-      document.getElementById('chatRosterContainer').innerHTML = filtered.map(item => {
-        const init = (item.name || 'U').charAt(0).toUpperCase();
-        const avContent = item.avatar ? `<img src="${item.avatar}" />` : init;
-        const badgeHtml = item.badge
-          ? `<span class="${item.badgeType === 'blue' ? 'blue-badge' : 'red-badge'}">${item.badge}</span>`
-          : '';
-        return `
-          <div class="chat-contact-pill ${state.activeRoom === item.id ? 'selected' : ''}" onclick="selectChatRoom('${item.id}', '${item.name.replace(/'/g, '')}', '${item.avatar || ''}')">
-            <div class="contact-left">
-              <div class="contact-avatar">
-                ${avContent}
-              </div>
-              <span class="contact-name">${item.name}</span>
-            </div>
-            ${badgeHtml}
-          </div>
-        `;
-      }).join('') || '<div style="font-size:11px; color:#64748b; text-align:center; padding:12px 4px;">Kosong</div>';
-    }
-
-    function renderChatMessages() {
-      const meWa = state.currentUser ? state.currentUser.wa : '';
-      const roomMsgs = state.messages.filter(m => (m.room || 'komunitas') === state.activeRoom);
-      const container = document.getElementById('chatMessagesContainer');
-
-      container.innerHTML = roomMsgs.map(m => {
-        const isMe = m.sender_wa === meWa;
-        if (isMe) {
-          return `
-            <div class="msg-group me">
-              <div class="msg-meta"><span>${m.created_at || 'Baru'}</span> <strong>${m.sender_name}</strong></div>
-              <div class="msg-bubble-me">${m.message_text}</div>
-            </div>
-          `;
-        }
-        return `
-          <div class="msg-group other">
-            <div class="msg-meta"><strong>${m.sender_name}.</strong> <span>${m.created_at || ''}</span></div>
-            <div class="msg-bubble-other">${m.message_text}</div>
-          </div>
-        `;
-      }).join('') || '<p style="font-size:11.5px; color:#64748b; text-align:center; margin:auto 0; padding:12px;">Belum ada pesan. Kirim pesan pertama Anda!</p>';
-
-      container.scrollTop = container.scrollHeight;
-    }
-
-    async function sendChatMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById('chatInputText');
-      const text = input.value.trim();
-      if (!text || !state.currentUser) return;
-
-      const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      const newMsg = {
-        id: 'msg_' + Date.now(),
-        sender_wa: state.currentUser.wa,
-        sender_name: state.currentUser.full_name,
-        sender_avatar: state.currentUser.avatar_url || '',
-        room: state.activeRoom,
-        message_text: text,
-        created_at: timeStr
-      };
-
-      state.messages.push(newMsg);
-      persistState();
-      input.value = '';
-      renderChatMessages();
-
-      if (sb) {
-        try {
-          await sb.from('qalbu_messages').insert([{
-            sender_wa: newMsg.sender_wa,
-            sender_name: newMsg.sender_name,
-            sender_avatar: newMsg.sender_avatar,
-            room: newMsg.room,
-            message_text: newMsg.message_text
-          }]);
-        } catch (_) {}
-      }
-    }
-
-    // =========================================================
-    // FITUR AMALAN, KOMUNITAS, INFAQ, TASBIH, ZAKAT
-    // =========================================================
-    function openModal(id) {
-      document.getElementById(id).classList.add('active');
-      if (id === 'modalProfile' && state.currentUser) {
-        document.getElementById('editProfileName').value = state.currentUser.full_name;
-        document.getElementById('editProfileWa').value = state.currentUser.wa;
-        renderProfileAvatars();
-      }
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('active');
-    }
-
-    function closeOnBackdrop(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
-
-    function toggleHabit(id) {
-      state.habits = state.habits.map(h => h.id === id ? { ...h, done: !h.done } : h);
-      persistState();
-      renderAll();
-    }
-
-    function toggleEventDone(id) {
-      state.events = state.events.map(ev => ev.id === id ? { ...ev, is_done: !ev.is_done } : ev);
-      persistState();
-      renderAll();
-    }
-
-    function addNewHabit() {
-      const title = document.getElementById('newHabitTitle').value.trim();
-      if (!title) return showToast('Tulis nama amalan');
-      state.habits.push({ id: 'h_' + Date.now(), title, done: false });
-      document.getElementById('newHabitTitle').value = '';
-      persistState();
-      renderAll();
-      closeModal('modalAddHabit');
-      showToast('Amalan ditambahkan');
-    }
-
-    async function addCommunityEvent() {
-      const day_label = document.getElementById('newEventDay').value.trim() || 'Ramadhan';
-      const title = document.getElementById('newEventTitle').value.trim();
-      const event_time = document.getElementById('newEventTime').value.trim() || '17:00 WIB';
-      if (!title) return showToast('Tulis judul kegiatan');
-
-      const newEv = { id: 'ev_' + Date.now(), day_label, title, event_time, location: 'Komunitas', is_done: false };
-      state.events.unshift(newEv);
-      persistState();
-      renderAll();
-
-      if (sb) {
-        try {
-          await sb.from('qalbu_events').insert([{ day_label, title, event_time, location: 'Komunitas', is_done: false }]);
-        } catch (_) {}
-      }
-
-      document.getElementById('newEventDay').value = '';
-      document.getElementById('newEventTitle').value = '';
-      document.getElementById('newEventTime').value = '';
-      closeModal('modalAddEvent');
-      showToast('Kegiatan tersimpan');
-    }
-
-    async function addDonation() {
-      const donor_name = document.getElementById('donorName').value.trim() || (state.currentUser ? state.currentUser.full_name : 'Hamba Allah');
-      const amount = parseInt(document.getElementById('donorAmount').value || '0', 10);
-      const note = document.getElementById('donorNote').value.trim() || 'Infaq Ramadhan';
-      if (!amount || amount <= 0) return showToast('Masukkan nominal infaq');
-
-      state.donations.unshift({ donor_name, amount, note });
-      persistState();
-      renderInfaq();
-
-      if (sb) {
-        try {
-          await sb.from('qalbu_donations').insert([{ donor_name, amount, note }]);
-        } catch (_) {}
-      }
-
-      document.getElementById('donorAmount').value = '';
-      document.getElementById('donorNote').value = '';
-      showToast('Infaq tercatat ke admin');
-    }
-
-    function renderInfaq() {
-      const sum = state.donations.reduce((acc, d) => acc + Number(d.amount || 0), 0);
-      document.getElementById('infaqTotalBox').textContent = `Total Infaq Terkumpul: Rp ${sum.toLocaleString('id-ID')}`;
-      document.getElementById('infaqListBody').innerHTML = state.donations.map(d => `
-        <div style="background:var(--sage-100); padding:10px 12px; border-radius:14px; display:flex; justify-content:space-between; font-size:12.5px;">
-          <div><strong>${d.donor_name}</strong><div style="color:var(--text-muted); font-size:11px;">${d.note || '-'}</div></div>
-          <strong style="color:var(--sage-800);">Rp ${Number(d.amount).toLocaleString('id-ID')}</strong>
-        </div>
-      `).join('') || '<p style="font-size:12px; color:var(--text-muted);">Belum ada catatan infaq.</p>';
-    }
-
-    function incrementTasbih() {
-      state.tasbih += 1;
-      if (navigator.vibrate) navigator.vibrate(25);
-      document.getElementById('tasbihCount').textContent = state.tasbih;
-      if (state.tasbih === state.tasbihTarget) showToast(`Target ${state.tasbihTarget}x tercapai!`);
-    }
-
-    function setTasbihTarget(num) {
-      state.tasbihTarget = num;
-      document.getElementById('tasbihTargetInfo').textContent = `Target putaran: ${num}x`;
-    }
-
-    function resetTasbih() {
-      state.tasbih = 0;
-      document.getElementById('tasbihCount').textContent = 0;
-    }
-
-    function calcZakat() {
-      const people = Math.max(1, parseInt(document.getElementById('zakatPeople').value || '1', 10));
-      const rate = Math.max(0, parseInt(document.getElementById('zakatRate').value || '0', 10));
-      const total = people * rate;
-      const beras = (people * 2.5).toFixed(1).replace('.', ',');
-      document.getElementById('zakatResult').textContent =
-        `Total Zakat Fitrah (${people} jiwa): Rp ${total.toLocaleString('id-ID')} (atau ${beras} kg beras)`;
-    }
-
-    async function saveProgressToadmin() {
-      persistState();
-      if (sb && state.currentUser) {
-        try {
-          const today = new Date().toISOString().slice(0, 10);
-          await sb.from('qalbu_habits').delete().eq('user_wa', state.currentUser.wa).eq('habit_date', today);
-          const rows = state.habits.map(h => ({
-            user_wa: state.currentUser.wa,
-            habit_date: today,
-            title: h.title,
-            is_completed: h.done
-          }));
-          await sb.from('qalbu_habits').insert(rows);
-          showToast('Progres tersinkron ke admin');
-          return;
-        } catch (_) {}
-      }
-      showToast('Progres amalan tersimpan');
-    }
-
-    async function hydrateadminData() {
-      if (!sb) return;
-      try {
-        const { data: evData } = await sb.from('qalbu_events').select('*').order('created_at', { ascending: true });
-        if (evData && evData.length > 0) {
-          state.events = evData;
-          persistState();
-          renderAll();
-        }
-        const { data: usersData } = await sb.from('qalbu_users').select('wa, full_name, avatar_url');
-        if (usersData && usersData.length > 0) {
-          state.localUsers = usersData;
-          persistState();
-          renderChatRoster();
-        }
-        const { data: msgData } = await sb.from('qalbu_messages').select('*').order('created_at', { ascending: true }).limit(60);
-        if (msgData && msgData.length > 0) {
-          state.messages = msgData.map(m => ({
-            ...m,
-            created_at: new Date(m.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-          }));
-          persistState();
-          renderChatMessages();
-        }
-      } catch (_) {}
-    }
-
-
-    // =========================================================
-    // JADWAL WAKTU IBADAH — PULAU BAWEAN, KAB. GRESIK (KEMENAG)
-    // =========================================================
-    const BAWEAN_KEMENAG_DEFAULT = {
-      imsak: '03:31',
-      subuh: '03:41',
-      dzuhur: '11:22',
-      ashar: '14:46',
-      maghrib: '17:32',
-      isya: '18:46'
-    };
-
-    function applyBaweanSchedule(times, sourceLabel) {
-      document.getElementById('jw-imsak').textContent = `${times.imsak} WIB`;
-      document.getElementById('jw-subuh').textContent = `${times.subuh} WIB`;
-      document.getElementById('jw-dzuhur').textContent = `${times.dzuhur} WIB`;
-      document.getElementById('jw-ashar').textContent = `${times.ashar} WIB`;
-      document.getElementById('jw-maghrib').textContent = `${times.maghrib} WIB`;
-      document.getElementById('jw-isya').textContent = `${times.isya} WIB`;
-      document.getElementById('baweanScheduleMeta').textContent =
-        `Pulau Bawean • Kab. Gresik (${sourceLabel})`;
-    }
-
-    async function fetchBaweanKemenagSchedule() {
-      applyBaweanSchedule(BAWEAN_KEMENAG_DEFAULT, 'Data Kemenag Kab. Gresik');
-      try {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        // API jadwal sholat Kemenag RI via myQuran (ID 1612 = Kab. Gresik; penyesuaian bujur Pulau Bawean ~ +1 menit dari pesisir Gresik)
-        const res = await fetch(`https://api.myquran.com/v2/sholat/jadwal/1612/${y}/${m}/${d}`);
-        if (!res.ok) return;
-        const json = await res.json();
-        const j = json && json.data && json.data.jadwal;
-        if (!j) return;
-
-        const addMin = (hhmm, mins) => {
-          const [h, min] = hhmm.split(':').map(Number);
-          const total = (h * 60 + min + mins + 1440) % 1440;
-          return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-        };
-
-        applyBaweanSchedule({
-          imsak: addMin(j.imsak, -1),
-          subuh: addMin(j.subuh, -1),
-          dzuhur: addMin(j.dzuhur, -1),
-          ashar: addMin(j.ashar, -1),
-          maghrib: addMin(j.maghrib, -1),
-          isya: addMin(j.isya, -1)
-        }, `API Kemenag • ${j.tanggal || 'Hari Ini'}`);
-      } catch (_) {}
-    }
-
-    // =========================================================
-    // MODE KARTU TUMPUKAN (STACKED DECK) MENU KOMUNITAS
-    // =========================================================
-    let stackTopIndex = 0;
-
-    function getCommunityStackItems() {
-      const eventCards = state.events.map((ev, i) => ({
-        id: ev.id,
-        badge: `AGENDA • ${ev.day_label.toUpperCase()}`,
-        title: ev.title,
-        meta: `🕰️ ${ev.event_time}`,
-        status: ev.is_done ? '✓ Terlaksana' : 'Menunggu Jadwal',
-        onTap: () => toggleEventDone(ev.id)
-      }));
-      return eventCards;
-    }
-
-    let isStackAnimating = false;
-
-    function renderCommunityStackDeck() {
-      const deckEl = document.getElementById('communityStackDeck');
-      if (!deckEl) return;
-      const cards = getCommunityStackItems();
-      const total = cards.length;
-      if (total === 0) return;
-
-      stackTopIndex = ((stackTopIndex % total) + total) % total;
-
-      deckEl.innerHTML = cards.map((c, idx) => {
-        const rel = (idx - stackTopIndex + total) % total;
-        let cls = 'hidden-card';
-        if (rel === 0) cls = 'top-card';
-        else if (rel === 1) cls = 'mid-card';
-        else if (rel === 2) cls = 'back-card';
-
-        return `
-          <div class="stacked-card ${cls}" id="stack-card-${idx}" onclick="handleStackCardClick(${idx})">
-            <div>
-              <span style="display:inline-block; font-size:10px; font-weight:800; padding:3px 9px; border-radius:999px; background:${rel === 0 ? 'rgba(255,255,255,0.2)' : 'var(--sage-100)'}; color:${rel === 0 ? '#fff' : 'var(--sage-800)'};">${c.badge}</span>
-              <div style="font-size:16px; font-weight:800; margin-top:10px; line-height:1.3;">${c.title}</div>
-              <div style="font-size:12px; margin-top:5px; opacity:${rel === 0 ? '0.9' : '0.72'};">${c.meta}</div>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:800;">
-              <span>${c.status}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function handleStackCardClick(idx) {
-      if (isStackAnimating) return;
-      const cards = getCommunityStackItems();
-      const total = cards.length;
-      if (total <= 1) return;
-
-      if (idx === stackTopIndex) {
-        isStackAnimating = true;
-        const activeEl = document.getElementById('stack-card-' + idx);
-        if (activeEl) activeEl.classList.add('swiping-over-back');
-        setTimeout(() => {
-          stackTopIndex = (stackTopIndex + 1) % total;
-          renderCommunityStackDeck();
-          isStackAnimating = false;
-        }, 420);
-      } else {
-        nextCommunityCard();
-      }
-    }
-
-    function nextCommunityCard() {
-      const total = getCommunityStackItems().length;
-      if (total > 0) {
-        stackTopIndex = (stackTopIndex + 1) % total;
-        renderCommunityStackDeck();
-      }
-    }
-
-    function prevCommunityCard() {
-      const total = getCommunityStackItems().length;
-      if (total > 0) {
-        stackTopIndex = (stackTopIndex - 1 + total) % total;
-        renderCommunityStackDeck();
-      }
-    }
-
-    function renderAll() {
-      if (state.currentUser) {
-        document.getElementById('userSubtitle').textContent = `${state.currentUser.full_name} • ${state.currentUser.wa}`;
-        renderProfileAvatars();
-      }
-
-      const daysId = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-      document.getElementById('todayDayTitle').textContent = `Hari ${daysId[new Date().getDay()]}`;
-
-      document.getElementById('homeHabitsContainer').innerHTML = state.habits.slice(0, 3).map((h, i) => `
-        <div class="step-item" onclick="toggleHabit('${h.id}')">
-          <span class="step-num-badge ${h.done ? 'done' : ''}">${h.done ? '✓' : i + 1}</span>
-          <span style="font-size:13px; font-weight:700; flex:1; ${h.done ? 'text-decoration:line-through; opacity:0.6;' : ''}">${h.title}</span>
-        </div>
-      `).join('');
-
-      document.getElementById('fullHabitsContainer').innerHTML = state.habits.map((h, i) => `
-        <div class="step-item" onclick="toggleHabit('${h.id}')">
-          <span class="step-num-badge ${h.done ? 'done' : ''}">${h.done ? '✓' : i + 1}</span>
-          <span style="font-size:13px; font-weight:700; flex:1; ${h.done ? 'text-decoration:line-through; opacity:0.6;' : ''}">${h.title}</span>
-        </div>
-      `).join('');
-
-      renderCommunityStackDeck();
-      if (false) document.getElementById('communityEventsContainer').innerHTML = state.events.map((ev, i) => `
-        <div class="step-item" onclick="toggleEventDone('${ev.id}')">
-          <span class="step-num-badge ${ev.is_done ? 'done' : ''}">${ev.is_done ? '✓' : i + 1}</span>
-          <div style="flex:1; min-width:0;">
-            <div style="font-size:13px; font-weight:800;">${ev.day_label} — ${ev.title}</div>
-            <div style="font-size:11.5px; color:var(--text-muted);">${ev.event_time}</div>
-          </div>
-        </div>
-      `).join('');
-
-      const total = state.habits.length || 1;
-      const doneCount = state.habits.filter(h => h.done).length;
-      const pct = Math.round((doneCount / total) * 100);
-      const offset = 150.8 - (pct / 100) * 150.8;
-
-      document.getElementById('progressPercentText').textContent = `${pct}%`;
-      document.getElementById('progressCountText').textContent = `${doneCount} dari ${total} selesai`;
-      document.getElementById('progressBarFill').style.width = `${pct}%`;
-      document.getElementById('progressRing').style.strokeDashoffset = offset;
-    }
-
-    // =========================================================
-    // CEK UPDATE OTOMATIS APLIKASI QALBU (TOMBOL 'CEK UPDATE')
-    // =========================================================
-    const CURRENT_APP_VERSION = '1.3.8';
-
-    function compareVersions(v1, v2) {
-      const a = String(v1 || '0').split('.').map(n => parseInt(n, 10) || 0);
-      const b = String(v2 || '0').split('.').map(n => parseInt(n, 10) || 0);
-      const len = Math.max(a.length, b.length);
-      for (let i = 0; i < len; i++) {
-        const x = a[i] || 0;
-        const y = b[i] || 0;
-        if (x > y) return 1;
-        if (x < y) return -1;
-      }
-      return 0;
-    }
-
-    async function checkAndApplyAppUpdate() {
-      const btn = document.getElementById('btnCekUpdate');
-      const prevText = btn ? btn.textContent : 'Cek Update';
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Memeriksa pembaruan...';
-      }
-
-      let hasNewerVersion = false;
-      try {
-        const res = await fetch(`./manifest.json?ts=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          const remoteManifest = await res.json();
-          if (remoteManifest && remoteManifest.version && compareVersions(remoteManifest.version, CURRENT_APP_VERSION) > 0) {
-            hasNewerVersion = true;
-          }
-        }
-      } catch (_) {}
-
-      if (!hasNewerVersion && 'serviceWorker' in navigator) {
-        try {
-          const reg = await navigator.serviceWorker.getRegistration();
-          if (reg) {
-            await reg.update();
-            if (reg.waiting || reg.installing) {
-              hasNewerVersion = true;
-            }
-          }
-        } catch (_) {}
-      }
-
-      if (hasNewerVersion) {
-        showToast('Pembaruan ditemukan, memperbarui Qalbu App...');
-        try {
-          if ('caches' in window) {
-            const keys = await caches.keys();
-            await Promise.all(keys.map(k => caches.delete(k)));
-          }
-          if ('serviceWorker' in navigator) {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            await Promise.all(regs.map(r => r.unregister()));
-          }
-        } catch (_) {}
-        setTimeout(() => {
-          window.location.reload(true);
-        }, 650);
-        return;
-      }
-
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = prevText;
-      }
-      showToast('qalbu app new version is updated');
-    }
-
-    let __appBooted = false;
-    function openAuthOrApp() {
-      if (__appBooted) return;
-      __appBooted = true;
-      const splash = document.getElementById('splashScreen');
-      if (splash) splash.classList.add('hidden');
-      if (!state.currentUser) {
-        document.getElementById('authScreen').classList.add('active');
-      } else {
-        enterApplication();
-      }
-    }
-
-    function bootApp() {
-      try { initHardwareBackLock(); } catch (_) {}
-      fetchBaweanKemenagSchedule();
-      setTimeout(openAuthOrApp, 2400);
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
-    }
-
-    // Jalankan segera tanpa menunggu resource lambat
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-      bootApp();
-    } else {
-      document.addEventListener('DOMContentLoaded', bootApp);
-      window.addEventListener('load', bootApp);
-    }
-
-    // Safety fallback agar tidak pernah nyangkut di splash screen
-    setTimeout(openAuthOrApp, 3400);
-
-    document.addEventListener('contextmenu', (e) => {
-      if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') e.preventDefault();
-    });
-  </script>
+  <script src="./app.js?v=1.4.0" defer></script>
 </body>
 </html>

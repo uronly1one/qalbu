@@ -1,10 +1,20 @@
 # Changelog — Qalbu App
 
+## [1.4.0] - 2026-12-11
+### Ditambahkan
+- **Al-Qur'an Mushaf Madinah** (mode halaman, 604 halaman, 15 baris persis mushaf cetak) dengan animasi balik halaman kanan-ke-kiri ala flipbook; daftar Surah & Juz, pencarian, slider halaman, dan "lanjutkan bacaan" otomatis.
+- **Beranda waktu nyata**: jam, tanggal Hijriah & Masehi hari ini, serta hitung mundur ke waktu sholat berikutnya (Pulau Bawean).
+- **Kalender Hijriah otomatis** (1448 H, Umm al-Qura, sesuai kalender Indonesia) + koreksi ±1/±2 hari di Profil.
+- **Ceklis amalan menyesuaikan momen**: bulan Hijriah (Rajab, Sya'ban, Ramadhan, Syawal, Dzulhijjah, Muharram, Maulid), Senin–Kamis, Ayyamul Bidh, malam Jumat & Jumat; larangan puasa di hari raya & tasyriq; progres tersimpan per tanggal.
+- Kartu **Momen Mendatang** (Isra' Mi'raj, Nisfu Sya'ban, Ramadhan, dll.), doa & niat, dzikir tasbih, dan judul infaq yang ikut berubah sesuai momen.
+- **Login otomatis dari Nawa** (akun Nawa langsung masuk Qalbu) + tombol "Masuk sebagai …" di layar login.
+- **Animasi loading** saat daftar, login, dan logout.
+
+### Diperbaiki
+- Koneksi Supabase yang selama ini mati (kata "supabase" sempat terganti "admin"), sehingga akun, chat, agenda, dan infaq kini tersinkron antar pengguna; chat realtime.
+- Lag/berat: hapus efek blur berat, splash 2,4 detik dipercepat, library dimuat belakangan, Al-Qur'an hanya dimuat saat dibuka, tombol kembali tidak lagi terdaftar ganda.
+- Keamanan: teks chat/nama tidak lagi bisa menyisipkan kode (XSS); PIN baru disimpan dalam bentuk hash.
+- Ceklis tidak lagi "nyangkut" dari hari sebelumnya; foto profil tidak lagi ikut tersimpan di setiap pesan.
+
 ## [1.3.0] - 2026-12-07
-### Pembaruan Utama
-- **Sistem Versi Terstruktur**: Rilis resmi versi `v1.3` dibungkus dalam paket `qalbu v1.3.zip`.
-- **Palet Warna Sage & Botanical Green**: Mengadopsi warna hijau botanical/sage (`#4F7758`, `#3B5E43`, `#F6F8F6`) yang menenangkan sesuai referensi UI/UX.
-- **Gerbang Registrasi & Login Eksklusif**: Pendaftaran singkat (Nama, Nomor WA, PIN 4 Angka) serta Login (Nomor WA & PIN) yang terhubung ke admin sebelum mengakses fitur aplikasi.
-- **Navigasi Bawah Floating Notch Animasi Smooth**: 5 menu dengan posisi **Chat** tepat di tengah (Beranda • Amalan • **Chat** • Komunitas • Ibadah) disertai lekukan (*curved notch*) meluncur mulus saat berpindah halaman.
-- **Menu Chat Komunitas & Foto Profil**: Antarmuka chat bergaya 3D soft-pill lengkap dengan filter (All, Unread, Mentions), daftar nama anggota + foto profil, badge notifikasi, dan unggah/ganti foto profil pengguna.
-- **Proteksi Tombol Back Hardware (Android & iOS PWA)**: Mencegah aplikasi keluar otomatis saat tombol kembali ditekan; navigasi kembali mundur ke halaman/modal sebelumnya di dalam aplikasi.
+- Rilis v1.3 (tema sage, login WA + PIN, navigasi notch, chat komunitas, tombol kembali).
