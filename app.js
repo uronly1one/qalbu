@@ -1,10 +1,10 @@
 /*!
- * Qalbu App v1.4.1
+ * Qalbu App v1.5
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  */
 'use strict';
 
-const APP_VERSION = '1.4.1';
+const APP_VERSION = '1.5';
 const SUPABASE_URL = 'https://jobgimudgdtixykehxzd.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvYmdpbXVkZ2R0aXh5a2VoeHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTA4NzcsImV4cCI6MjExMjE4Njg3N30.EXsrvaXDBk0VcVh-OxkENIhHkK3FLjdKeD9QbMKRtDw';
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
@@ -411,7 +411,7 @@ function nawaUserObj(me) {
   if (me.profile && me.profile.wa) return { wa: normalizeWa(me.profile.wa), full_name: nawaDisplayName(me), avatar_url: me.profile.foto_url || '', via: 'nawa', nawa_id: me.id || '' };
   let h = 7;
   for (const c of String(me.id)) h = (h * 31 + c.charCodeAt(0)) % 1000000000;
-  return { wa: '08' + String(h).padStart(9, '0'), full_name: nawaDisplayName(me), avatar_url: '', via: 'nawa', nawa_id: me.id || '' };
+  return { wa: '08' + String(h).padStart(9, '0'), full_name: nawaDisplayName(me), avatar_url: '', via: 'nawa', nawa_id: me.id || '', master: true };
 }
 function syncWithNawa() {
   const me = readNawaMe();
@@ -503,8 +503,8 @@ async function handleLogin(e) {
   const client = await Promise.race([loadSupabase(), sleep(5000).then(() => null)]);
   if (client) {
     try {
-      const { data } = await client.from('qalbu_users').select('wa, full_name, avatar_url, pin').eq('wa', wa).maybeSingle();
-      if (data && (data.pin === pinHash || data.pin === pin)) found = { wa: data.wa, full_name: data.full_name, avatar_url: data.avatar_url || '' };
+      const { data } = await client.from('qalbu_users').select('wa, full_name, avatar_url, pin, is_master').eq('wa', wa).maybeSingle();
+      if (data && (data.pin === pinHash || data.pin === pin)) found = { wa: data.wa, full_name: data.full_name, avatar_url: data.avatar_url || '', master: !!data.is_master };
       if (data && data.pin === pin) remoteUpsertUser(found, pinHash); // migrasi PIN lama ke hash
     } catch (_) {}
   }
@@ -566,7 +566,7 @@ function avatarHtml(u) {
 }
 function renderProfile() {
   if (!state.user) return;
-  $('userSubtitle').textContent = `${state.user.full_name} • ${state.user.wa}`;
+  $('userSubtitle').textContent = state.user.master ? `👑 Master • ${state.user.full_name}` : `${state.user.full_name} • ${state.user.wa}`;
   $('headerAvatarBox').innerHTML = avatarHtml(state.user);
   $('profilePreviewCircle').innerHTML = avatarHtml(state.user);
   $('editProfileName').value = state.user.full_name;
@@ -1130,7 +1130,7 @@ async function openQuran(opts) {
   if (!window.QalbuQuran) {
     showLoading("Membuka Al-Qur'an…");
     try {
-      quranLoading = quranLoading || Promise.all([loadScript('./page-flip.js?v=2.0.7'), loadScript('./mushaf-data.js?v=1.4.1')]).then(() => loadScript('./quran.js?v=1.4.1'));
+      quranLoading = quranLoading || Promise.all([loadScript('./page-flip.js?v=2.0.7'), loadScript('./mushaf-data.js?v=1.5')]).then(() => loadScript('./quran.js?v=1.5'));
       await quranLoading;
     } catch (_) {
       quranLoading = null;
@@ -1151,32 +1151,42 @@ function cmpVer(a, b) {
   for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) ? 1 : -1; }
   return 0;
 }
+function setUpdateMsg(text, cls) {
+  const m = $('authUpdMsg'), n = $('infoUpdMsg');
+  if (m) { m.textContent = text; m.className = cls || ''; }
+  if (n) n.textContent = text;
+}
+let updating = false;
 async function checkUpdate() {
-  const btn = $('btnCekUpdate');
-  btn.disabled = true;
-  btn.textContent = 'Memeriksa pembaruan…';
-  let newer = false;
+  if (updating) return;
+  updating = true;
+  const btns = [$('btnCekUpdate'), $('btnCekUpdateAuth')].filter(Boolean);
+  btns.forEach((b) => { b.disabled = true; b.textContent = 'Memeriksa…'; });
+  setUpdateMsg('Memeriksa versi terbaru di server…');
+  let remote = null;
   try {
     const r = await fetch(`./manifest.json?ts=${Date.now()}`, { cache: 'no-store' });
-    if (r.ok) { const m = await r.json(); newer = cmpVer(m.version, APP_VERSION) > 0; }
+    if (r.ok) remote = (await r.json()).version || null;
   } catch (_) {}
-  if (!newer && 'serviceWorker' in navigator) {
-    try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) { await reg.update(); newer = !!(reg.waiting || reg.installing); } } catch (_) {}
-  }
-  if (newer) {
-    showToast('Pembaruan ditemukan, memperbarui…');
-    try {
-      const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => !k.startsWith('qalbu-quran')).map((k) => caches.delete(k)));
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map((r) => r.unregister()));
-    } catch (_) {}
-    setTimeout(() => location.reload(), 600);
-    return;
-  }
-  btn.disabled = false;
-  btn.textContent = 'Cek Update';
-  showToast('Qalbu App sudah versi terbaru');
+  const finish = (msg, cls) => {
+    btns.forEach((b) => { b.disabled = false; b.textContent = 'Cek Update'; });
+    setUpdateMsg(msg, cls);
+    showToast(msg);
+    updating = false;
+  };
+  if (!remote) return finish('Tidak bisa memeriksa. Periksa koneksi internet.', 'err');
+  if (cmpVer(remote, APP_VERSION) <= 0) return finish(`Sudah versi terbaru (${APP_VERSION})`, 'ok');
+  setUpdateMsg(`Versi ${remote} ditemukan (terpasang ${APP_VERSION}). Memperbarui…`, 'new');
+  showToast(`Memperbarui ke versi ${remote}…`);
+  try {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => !k.startsWith('qalbu-quran')).map((k) => caches.delete(k)));
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map((r) => r.unregister()));
+  } catch (_) {}
+  // paksa cache HTTP browser memuat ulang halaman utama sebelum reload
+  try { await Promise.all([fetch('./index.html', { cache: 'reload' }), fetch('./manifest.json', { cache: 'reload' })]); } catch (_) {}
+  setTimeout(() => location.reload(), 500);
 }
 
 /* =========================================================
@@ -1268,7 +1278,9 @@ function boot() {
   bindEvents();
   const now = new Date();
   $('splashHijri').textContent = hijriLabel(hijriOf(now));
-  $('authBadge').textContent = `🌙 QALBU APP v1.4 • ${HIJRI_MONTHS[hijriOf(now).m - 1].toUpperCase()} ${hijriOf(now).y} H`;
+  $('authVerText').textContent = 'Versi terpasang: ' + APP_VERSION;
+  $('infoUpdMsg').textContent = 'Versi terpasang: ' + APP_VERSION;
+  $('authBadge').textContent = `🌙 QALBU APP v1.5 • ${HIJRI_MONTHS[hijriOf(now).m - 1].toUpperCase()} ${hijriOf(now).y} H`;
   syncWithNawa();
   startClock();
   fetchJadwal();

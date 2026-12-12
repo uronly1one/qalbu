@@ -1307,3 +1307,12 @@ html, body {
 .qs-main small { display: block; font-size: 11px; color: #8b7a55; font-weight: 600; }
 .qs-ar { font-family: 'Amiri', 'Traditional Arabic', serif; font-size: 18px; color: #5b4313; }
 .qs-item.current { background: #f7eed6; border-radius: 12px; }
+
+/* v1.5 — Cek Update di halaman login */
+.auth-update { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 11px 14px; background: #fff; border: 1px solid var(--sage-200); border-radius: 18px; box-shadow: var(--shadow-soft); }
+.au-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.au-info strong { font-size: 12.5px; font-weight: 800; color: var(--sage-900); }
+.au-info small { font-size: 11px; color: var(--text-muted); font-weight: 600; line-height: 1.35; }
+.au-info small.ok { color: var(--sage-700); } .au-info small.new { color: #b45309; } .au-info small.err { color: #b91c1c; }
+.au-btn { border: none; background: var(--sage-700); color: #fff; font: inherit; font-size: 12px; font-weight: 800; padding: 9px 14px; border-radius: 999px; cursor: pointer; flex-shrink: 0; }
+.au-btn:disabled { opacity: .6; }

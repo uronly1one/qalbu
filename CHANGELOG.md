@@ -1,9 +1,16 @@
 # Changelog — Qalbu App
 
-## [1.4.1] - 2026-12-12
-- Perbaikan: tombol "Masuk sebagai ..." kini juga muncul untuk akun admin Nawa.
+## [1.5] - 2026-12-12
+### Ditambahkan
+- **Cek Update di halaman login**: versi terpasang tampil di layar login, dan tombol "Cek Update" memeriksa versi terbaru langsung dari server (tanpa cache), lalu memuat ulang otomatis bila ada pembaruan. Pesan hasil: sudah terbaru / ditemukan versi baru / gagal memeriksa.
+- **Akun Master** (👑): ditandai di Profil; dibuat lewat database.sql dan tidak bisa dibuat/diambil dari aplikasi. Admin Nawa otomatis berstatus Master.
+- **database.sql baru** (satu berkas, aman dijalankan berulang): tabel + indeks, PIN lama otomatis di-hash, aturan akses lebih ketat (chat, agenda, infaq dan akun tidak bisa dihapus dari aplikasi), batas isi pesan, chat realtime, dan akun master.
 
-## [1.4.0] - 2026-12-11
+### Diperbaiki
+- Penomoran versi dikembalikan ke 2 angka (1.5). Rilis "1.4.1" dilebur ke sini.
+- Tombol "Masuk sebagai ..." untuk akun admin Nawa (dari 1.4.1) tetap disertakan.
+
+## [1.4] - 2026-12-11
 ### Ditambahkan
 - **Al-Qur'an Mushaf Madinah** (mode halaman, 604 halaman, 15 baris persis mushaf cetak) dengan animasi balik halaman kanan-ke-kiri ala flipbook; daftar Surah & Juz, pencarian, slider halaman, dan "lanjutkan bacaan" otomatis.
 - **Beranda waktu nyata**: jam, tanggal Hijriah & Masehi hari ini, serta hitung mundur ke waktu sholat berikutnya (Pulau Bawean).
@@ -19,5 +26,5 @@
 - Keamanan: teks chat/nama tidak lagi bisa menyisipkan kode (XSS); PIN baru disimpan dalam bentuk hash.
 - Ceklis tidak lagi "nyangkut" dari hari sebelumnya; foto profil tidak lagi ikut tersimpan di setiap pesan.
 
-## [1.3.0] - 2026-12-07
+## [1.3] - 2026-12-07
 - Rilis v1.3 (tema sage, login WA + PIN, navigasi notch, chat komunitas, tombol kembali).
