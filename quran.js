@@ -1,5 +1,5 @@
 /*!
- * Qalbu App v1.4.0 — Al-Qur'an Mushaf (mode halaman + animasi balik halaman)
+ * Qalbu App v1.4.1 — Al-Qur'an Mushaf (mode halaman + animasi balik halaman)
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  * Animasi halaman: StPageFlip (MIT). Data halaman: quran-qcf4 (MIT). Font: QCF4 Mushaf Madinah via CDN.
  */

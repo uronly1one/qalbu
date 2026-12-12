@@ -1,10 +1,10 @@
 /*!
- * Qalbu App v1.4.0
+ * Qalbu App v1.4.1
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  */
 'use strict';
 
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.4.1';
 const SUPABASE_URL = 'https://jobgimudgdtixykehxzd.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvYmdpbXVkZ2R0aXh5a2VoeHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTA4NzcsImV4cCI6MjExMjE4Njg3N30.EXsrvaXDBk0VcVh-OxkENIhHkK3FLjdKeD9QbMKRtDw';
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
@@ -397,12 +397,21 @@ function hideLoading() { $('loadOverlay').classList.remove('show'); }
 function readNawaMe() {
   try {
     const me = JSON.parse(localStorage.getItem('nawa_me'));
-    if (me && me.profile && me.profile.wa && me.profile.nama) return me;
+    if (!me || !me.id) return null;
+    if (me.profile && me.profile.wa && me.profile.nama) return me;
+    if (me.admin) return me; // admin Nawa (tanpa data profil)
   } catch (_) {}
   return null;
 }
+function nawaDisplayName(me) {
+  if (me.profile && me.profile.nama) return String(me.profile.nama).trim();
+  return 'Admin ' + String(me.email || 'Nawa').split('@')[0];
+}
 function nawaUserObj(me) {
-  return { wa: normalizeWa(me.profile.wa), full_name: String(me.profile.nama).trim(), avatar_url: me.profile.foto_url || '', via: 'nawa', nawa_id: me.id || '' };
+  if (me.profile && me.profile.wa) return { wa: normalizeWa(me.profile.wa), full_name: nawaDisplayName(me), avatar_url: me.profile.foto_url || '', via: 'nawa', nawa_id: me.id || '' };
+  let h = 7;
+  for (const c of String(me.id)) h = (h * 31 + c.charCodeAt(0)) % 1000000000;
+  return { wa: '08' + String(h).padStart(9, '0'), full_name: nawaDisplayName(me), avatar_url: '', via: 'nawa', nawa_id: me.id || '' };
 }
 function syncWithNawa() {
   const me = readNawaMe();
@@ -410,7 +419,7 @@ function syncWithNawa() {
     if (state.user && state.user.via === 'nawa') { state.user = null; persist('user'); }
     return false;
   }
-  if (store.get('skipNawa', null) === (me.id || me.profile.wa)) return false;
+  if (store.get('skipNawa', null) === me.id) return false;
   const u = nawaUserObj(me);
   if (state.user && state.user.wa === u.wa) {
     state.user = { ...state.user, full_name: u.full_name, via: 'nawa', nawa_id: u.nawa_id, avatar_url: u.avatar_url || state.user.avatar_url || '' };
@@ -425,8 +434,10 @@ function renderNawaButton() {
   const btn = $('nawaLoginBtn');
   if (!me) { btn.style.display = 'none'; return; }
   btn.style.display = 'flex';
-  $('nawaLoginName').textContent = 'Masuk sebagai ' + me.profile.nama;
-  $('nawaLoginAv').innerHTML = me.profile.foto_url ? `<img src="${esc(me.profile.foto_url)}" alt="" />` : esc(me.profile.nama.charAt(0).toUpperCase());
+  const nm = nawaDisplayName(me);
+  const foto = me.profile && me.profile.foto_url;
+  $('nawaLoginName').textContent = 'Masuk sebagai ' + nm;
+  $('nawaLoginAv').innerHTML = foto ? `<img src="${esc(foto)}" alt="" />` : esc(nm.charAt(0).toUpperCase());
 }
 
 /* =========================================================
@@ -523,7 +534,7 @@ async function handleLogout() {
   closeModal('modalProfile');
   showLoading('Keluar dengan aman…');
   const me = readNawaMe();
-  if (state.user && state.user.via === 'nawa' && me) store.set('skipNawa', me.id || me.profile.wa);
+  if (state.user && state.user.via === 'nawa' && me) store.set('skipNawa', me.id);
   stopRealtime();
   state.user = null;
   persist('user');
@@ -1119,7 +1130,7 @@ async function openQuran(opts) {
   if (!window.QalbuQuran) {
     showLoading("Membuka Al-Qur'an…");
     try {
-      quranLoading = quranLoading || Promise.all([loadScript('./page-flip.js?v=2.0.7'), loadScript('./mushaf-data.js?v=1.4.0')]).then(() => loadScript('./quran.js?v=1.4.0'));
+      quranLoading = quranLoading || Promise.all([loadScript('./page-flip.js?v=2.0.7'), loadScript('./mushaf-data.js?v=1.4.1')]).then(() => loadScript('./quran.js?v=1.4.1'));
       await quranLoading;
     } catch (_) {
       quranLoading = null;

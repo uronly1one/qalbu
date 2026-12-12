@@ -1,5 +1,8 @@
 # Changelog — Qalbu App
 
+## [1.4.1] - 2026-12-12
+- Perbaikan: tombol "Masuk sebagai ..." kini juga muncul untuk akun admin Nawa.
+
 ## [1.4.0] - 2026-12-11
 ### Ditambahkan
 - **Al-Qur'an Mushaf Madinah** (mode halaman, 604 halaman, 15 baris persis mushaf cetak) dengan animasi balik halaman kanan-ke-kiri ala flipbook; daftar Surah & Juz, pencarian, slider halaman, dan "lanjutkan bacaan" otomatis.
