@@ -1,8 +1,8 @@
-/* Qalbu App v1.5 — Service Worker. Hak cipta © 2026 Qalbu App (uronly1one). */
-const VERSION = '1.5';
+/* Qalbu App v1.6 — Service Worker. Hak cipta © 2026 Qalbu App (uronly1one). */
+const VERSION = '1.6';
 const APP_CACHE = 'qalbu-app-' + VERSION;
 const QURAN_CACHE = 'qalbu-quran-v1'; // font & data mushaf (tetap tersimpan antar versi)
-const CORE = ['./', './index.html', './style.css?v=1.5', './app.js?v=1.5', './manifest.json', './icon.svg'];
+const CORE = ['./', './index.html', './style.css?v=1.6', './app.js?v=1.6', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(APP_CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

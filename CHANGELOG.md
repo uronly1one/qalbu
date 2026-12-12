@@ -1,5 +1,10 @@
 # Changelog — Qalbu App
 
+## [1.6] - 2026-12-12
+### Ditambahkan
+- **Tahlil & Istighosah** langsung di aplikasi (tanpa PDF): dua tombol di Beranda, teks Arab saja, mode layar penuh (layar tetap menyala), ukuran huruf bisa diatur, penghitung bacaan (3x, 11x, 33x, 100x), dan **daftar nama** yang dihadiahi di bagian Hadiah Al-Fatihah (tersimpan di HP).
+- Ayat Al-Qur'an diambil dari data Tanzil (quran-json); dzikir & doa memakai versi umum, mohon dicek dengan guru/kitab.
+
 ## [1.5] - 2026-12-12
 ### Ditambahkan
 - **Cek Update di halaman login**: versi terpasang tampil di layar login, dan tombol "Cek Update" memeriksa versi terbaru langsung dari server (tanpa cache), lalu memuat ulang otomatis bila ada pembaruan. Pesan hasil: sudah terbaru / ditemukan versi baru / gagal memeriksa.

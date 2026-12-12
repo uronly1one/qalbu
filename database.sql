@@ -25,6 +25,10 @@ create table if not exists public.qalbu_users (
 alter table public.qalbu_users add column if not exists avatar_url text default '';
 alter table public.qalbu_users add column if not exists is_master boolean not null default false;
 alter table public.qalbu_users alter column pin set default '-';
+-- tabel lama mungkin belum punya aturan "WA unik": hapus duplikat (simpan yang terlama), lalu pasang
+delete from public.qalbu_users a using public.qalbu_users b
+ where a.wa = b.wa and (a.created_at, a.id) > (b.created_at, b.id);
+create unique index if not exists qalbu_users_wa_key on public.qalbu_users (wa);
 
 create table if not exists public.qalbu_events (
   id uuid default gen_random_uuid() primary key,
@@ -63,6 +67,29 @@ create table if not exists public.qalbu_messages (
   message_text text not null,
   created_at timestamptz default now()
 );
+
+-- Tabel lama bisa punya kolom tambahan (mis. username) yang wajib diisi dan tidak dipakai aplikasi.
+-- Kolom itu dibuat boleh kosong supaya pendaftaran dan akun master tidak error. Data tidak dihapus.
+do $$
+declare r record;
+begin
+  for r in
+    select c.table_name, c.column_name
+      from information_schema.columns c
+     where c.table_schema = 'public'
+       and c.table_name in ('qalbu_users','qalbu_events','qalbu_habits','qalbu_donations','qalbu_messages')
+       and c.is_nullable = 'NO'
+       and c.column_default is null
+       and c.column_name not in (
+         'wa','full_name','pin',                       -- users
+         'day_label','title','event_time',             -- events
+         'user_wa',                                    -- habits
+         'donor_name','amount',                        -- donations
+         'sender_wa','sender_name','message_text')     -- messages
+  loop
+    execute format('alter table public.%I alter column %I drop not null', r.table_name, r.column_name);
+  end loop;
+end $$;
 
 -- ---------------------------------------------------------
 -- 2. INDEKS (mempercepat chat, ceklis, agenda, infaq)
@@ -162,11 +189,13 @@ exception when duplicate_object then null; when undefined_object then null; end 
 do $$
 declare
   v_wa   text := '085138074500';   -- <-- nomor WhatsApp master
-  v_pin  text := '7391';           -- <-- PIN 4 angka master (boleh diganti)
+  v_pin  text := '2004';           -- <-- PIN 4 angka master (boleh diganti)
   v_name text := 'Master';
+  v_hash text;
 begin
-  insert into public.qalbu_users (wa, full_name, pin, is_master)
-  values (v_wa, v_name, 'h1$' || encode(extensions.digest('qalbu:' || v_wa || ':' || v_pin, 'sha256'), 'hex'), true)
-  on conflict (wa) do update
-     set pin = excluded.pin, is_master = true;
+  v_hash := 'h1$' || encode(extensions.digest('qalbu:' || v_wa || ':' || v_pin, 'sha256'), 'hex');
+  update public.qalbu_users set pin = v_hash, is_master = true where wa = v_wa;
+  if not found then
+    insert into public.qalbu_users (wa, full_name, pin, is_master) values (v_wa, v_name, v_hash, true);
+  end if;
 end $$;

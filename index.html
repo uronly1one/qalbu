@@ -8,14 +8,14 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="description" content="Qalbu App — Mutaba'ah harian sesuai kalender Hijriah, Al-Qur'an mode mushaf, chat & agenda komunitas." />
-  <title>Qalbu App v1.5 — Mutaba'ah, Al-Qur'an & Komunitas</title>
+  <title>Qalbu App v1.6 — Mutaba'ah, Al-Qur'an & Komunitas</title>
   <!-- Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi. -->
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="./style.css?v=1.5" />
+  <link rel="stylesheet" href="./style.css?v=1.6" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" media="print" onload="this.media='all'" />
 </head>
 <body>
@@ -27,7 +27,7 @@
         <path d="M18.5 4.5L19.3 6.7L21.5 7.5L19.3 8.3L18.5 10.5L17.7 8.3L15.5 7.5L17.7 6.7L18.5 4.5Z" fill="#D9F99D"/>
       </svg>
     </div>
-    <h1 class="splash-title">Qalbu App <span class="splash-ver">v1.5</span></h1>
+    <h1 class="splash-title">Qalbu App <span class="splash-ver">v1.6</span></h1>
     <p class="splash-sub" id="splashHijri">Menyiapkan ruang ibadah…</p>
     <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
   </div>
@@ -50,7 +50,7 @@
   <!-- LOGIN & DAFTAR -->
   <div id="authScreen" class="auth-screen">
     <div class="auth-hero-green">
-      <div class="auth-badge" id="authBadge">🌙 QALBU APP v1.5</div>
+      <div class="auth-badge" id="authBadge">🌙 QALBU APP v1.6</div>
       <h2 class="auth-title">Assalamu'alaikum,<br/>Ahlan Wa Sahlan</h2>
       <p class="auth-desc">Masuk atau daftar singkat dengan Nomor WhatsApp &amp; PIN 4 angka untuk mengakses mutaba'ah, Al-Qur'an, dan ruang chat komunitas.</p>
     </div>
@@ -83,7 +83,7 @@
         </form>
       </div>
       <div class="auth-update">
-        <div class="au-info"><strong id="authVerText">Versi terpasang: 1.5</strong><small id="authUpdMsg">Ketuk untuk memeriksa pembaruan</small></div>
+        <div class="au-info"><strong id="authVerText">Versi terpasang: 1.6</strong><small id="authUpdMsg">Ketuk untuk memeriksa pembaruan</small></div>
         <button type="button" class="au-btn" id="btnCekUpdateAuth" data-action="checkUpdate">Cek Update</button>
       </div>
     </div>
@@ -97,7 +97,7 @@
         <div style="min-width:0;">
           <div class="brand-row">
             <span class="brand-title">Qalbu</span>
-            <span class="ver-pill">v1.5</span>
+            <span class="ver-pill">v1.6</span>
           </div>
           <p class="brand-sub" id="userSubtitle">Anggota Komunitas</p>
         </div>
@@ -129,6 +129,11 @@
             <div class="mc-title" id="mcTitle">Momen hari ini</div>
             <div class="mc-desc" id="mcDesc">—</div>
           </div>
+        </div>
+
+        <div class="th-entry">
+          <button type="button" data-tahlil="tahlil"><span class="th-e-ic">🤲</span><span><strong>Tahlil</strong><small>Teks Arab, layar penuh</small></span></button>
+          <button type="button" data-tahlil="istighosah"><span class="th-e-ic">📿</span><span><strong>Istighosah</strong><small>Teks Arab, layar penuh</small></span></button>
         </div>
 
         <div class="botanical-card progress-card">
@@ -368,24 +373,25 @@
   <div class="modal-backdrop" id="modalUpdateInfo">
     <div class="modal-card" style="max-width:340px;">
       <div class="modal-head">
-        <div style="display:flex; align-items:center; gap:8px;"><span class="info-dot">!</span><h3>Qalbu App Ver.1.5</h3></div>
+        <div style="display:flex; align-items:center; gap:8px;"><span class="info-dot">!</span><h3>Qalbu App Ver.1.6</h3></div>
         <button class="modal-x" data-close="modalUpdateInfo" aria-label="Tutup">✕</button>
       </div>
       <div class="info-box">
-        <div class="info-box-title">Pembaruan v1.5</div>
+        <div class="info-box-title">Pembaruan v1.6</div>
         <ul>
           <li>Peningkatan fitur</li>
           <li>Perbaikan bug dan peningkatan performa</li>
         </ul>
       </div>
-      <p class="pc-sub" id="infoUpdMsg" style="margin-top:10px; text-align:center;">Versi terpasang: 1.5</p>
+      <p class="pc-sub" id="infoUpdMsg" style="margin-top:10px; text-align:center;">Versi terpasang: 1.6</p>
       <button class="btn-sage-full" id="btnCekUpdate" data-action="checkUpdate" style="margin-top:8px; padding:10px; font-size:12.5px;">Cek Update</button>
     </div>
   </div>
 
   <!-- AL-QUR'AN READER (dibangun oleh quran.js) -->
   <div id="quranReader" class="qr" aria-hidden="true"></div>
+  <div id="tahlilReader" class="th" aria-hidden="true"></div>
 
-  <script src="./app.js?v=1.5" defer></script>
+  <script src="./app.js?v=1.6" defer></script>
 </body>
 </html>
