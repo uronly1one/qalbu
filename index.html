@@ -8,14 +8,14 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="description" content="Qalbu App — Mutaba'ah harian sesuai kalender Hijriah, Al-Qur'an mode mushaf, chat & agenda komunitas." />
-  <title>Qalbu App v1.6 — Mutaba'ah, Al-Qur'an & Komunitas</title>
+  <title>Qalbu App v1.7 — Mutaba'ah, Al-Qur'an & Komunitas</title>
   <!-- Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi. -->
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="./style.css?v=1.6" />
+  <link rel="stylesheet" href="./style.css?v=1.7" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" media="print" onload="this.media='all'" />
 </head>
 <body>
@@ -27,7 +27,7 @@
         <path d="M18.5 4.5L19.3 6.7L21.5 7.5L19.3 8.3L18.5 10.5L17.7 8.3L15.5 7.5L17.7 6.7L18.5 4.5Z" fill="#D9F99D"/>
       </svg>
     </div>
-    <h1 class="splash-title">Qalbu App <span class="splash-ver">v1.6</span></h1>
+    <h1 class="splash-title">Qalbu App <span class="splash-ver">v1.7</span></h1>
     <p class="splash-sub" id="splashHijri">Menyiapkan ruang ibadah…</p>
     <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
   </div>
@@ -47,43 +47,23 @@
 
   <div id="toast" class="toast" role="status"></div>
 
-  <!-- LOGIN & DAFTAR -->
+  <!-- KUNCI: WAJIB LOGIN NAWA -->
   <div id="authScreen" class="auth-screen">
     <div class="auth-hero-green">
-      <div class="auth-badge" id="authBadge">🌙 QALBU APP v1.6</div>
+      <div class="auth-badge" id="authBadge">🌙 QALBU APP v1.7</div>
       <h2 class="auth-title">Assalamu'alaikum,<br/>Ahlan Wa Sahlan</h2>
-      <p class="auth-desc">Masuk atau daftar singkat dengan Nomor WhatsApp &amp; PIN 4 angka untuk mengakses mutaba'ah, Al-Qur'an, dan ruang chat komunitas.</p>
+      <p class="auth-desc">Qalbu dibuka dengan akun Nawa. Login dulu di Nawa (nomor WhatsApp + kode OTP), lalu kembali ke sini.</p>
     </div>
     <div class="auth-card-wrap">
-      <button class="nawa-login-btn" id="nawaLoginBtn" type="button" style="display:none;">
-        <span class="nawa-av" id="nawaLoginAv">N</span>
-        <span class="nawa-txt"><small>Akun Nawa terdeteksi</small><strong id="nawaLoginName">Masuk dengan akun Nawa</strong></span>
-        <span class="nawa-arrow">›</span>
-      </button>
-      <div class="auth-box">
-        <div class="auth-tabs">
-          <button class="auth-tab-btn active" id="btnShowLogin" type="button" data-auth="login">Masuk (Login)</button>
-          <button class="auth-tab-btn" id="btnShowRegis" type="button" data-auth="regis">Daftar Baru</button>
-        </div>
-        <form id="formLogin" autocomplete="on">
-          <label class="field-label" for="loginWa">Nomor WhatsApp</label>
-          <input type="tel" id="loginWa" class="sage-input" placeholder="Contoh: 081234567890" required />
-          <label class="field-label" for="loginPin">PIN Keamanan (4 Angka)</label>
-          <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" id="loginPin" class="sage-input pin-input" placeholder="••••" required />
-          <button type="submit" class="btn-sage-full">Masuk ke Qalbu App</button>
-        </form>
-        <form id="formRegis" style="display:none;">
-          <label class="field-label" for="regisName">Nama Lengkap / Panggilan</label>
-          <input type="text" id="regisName" class="sage-input" placeholder="Contoh: Ahmad Fauzi" maxlength="60" required />
-          <label class="field-label" for="regisWa">Nomor WhatsApp</label>
-          <input type="tel" id="regisWa" class="sage-input" placeholder="Contoh: 081234567890" required />
-          <label class="field-label" for="regisPin">Buat PIN (4 Angka)</label>
-          <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" id="regisPin" class="sage-input pin-input" placeholder="••••" required />
-          <button type="submit" class="btn-sage-full">Daftar &amp; Mulai Ibadah</button>
-        </form>
+      <div class="auth-box lock-box">
+        <div class="lock-ic" aria-hidden="true">🔒</div>
+        <strong class="lock-title">Login Nawa diperlukan</strong>
+        <p class="lock-msg" id="lockStatus">Akun Nawa belum terdeteksi di HP ini.</p>
+        <a class="btn-sage-full lock-btn" id="btnOpenNawa" href="https://uronly1one.github.io/nawa/" target="_top">Buka Nawa</a>
+        <button type="button" class="lock-recheck" id="btnLockRecheck">Saya sudah login — periksa lagi</button>
       </div>
       <div class="auth-update">
-        <div class="au-info"><strong id="authVerText">Versi terpasang: 1.6</strong><small id="authUpdMsg">Ketuk untuk memeriksa pembaruan</small></div>
+        <div class="au-info"><strong id="authVerText">Versi terpasang: 1.7</strong><small id="authUpdMsg">Ketuk untuk memeriksa pembaruan</small></div>
         <button type="button" class="au-btn" id="btnCekUpdateAuth" data-action="checkUpdate">Cek Update</button>
       </div>
     </div>
@@ -97,7 +77,7 @@
         <div style="min-width:0;">
           <div class="brand-row">
             <span class="brand-title">Qalbu</span>
-            <span class="ver-pill">v1.6</span>
+            <span class="ver-pill">v1.7</span>
           </div>
           <p class="brand-sub" id="userSubtitle">Anggota Komunitas</p>
         </div>
@@ -335,7 +315,7 @@
         <button data-hoff="1">+1 hari</button>
       </div>
       <button class="btn-sage-full" data-action="saveProfile" style="margin:12px 0 8px;">Simpan Profil</button>
-      <button class="danger-btn" data-action="logout">Keluar Akun (Logout)</button>
+      <p class="nawa-note" style="margin:6px 0 0;">Keluar akun dilakukan dari Nawa.</p>
     </div>
   </div>
 
@@ -373,17 +353,17 @@
   <div class="modal-backdrop" id="modalUpdateInfo">
     <div class="modal-card" style="max-width:340px;">
       <div class="modal-head">
-        <div style="display:flex; align-items:center; gap:8px;"><span class="info-dot">!</span><h3>Qalbu App Ver.1.6</h3></div>
+        <div style="display:flex; align-items:center; gap:8px;"><span class="info-dot">!</span><h3>Qalbu App Ver.1.7</h3></div>
         <button class="modal-x" data-close="modalUpdateInfo" aria-label="Tutup">✕</button>
       </div>
       <div class="info-box">
-        <div class="info-box-title">Pembaruan v1.6</div>
+        <div class="info-box-title">Pembaruan v1.7</div>
         <ul>
           <li>Peningkatan fitur</li>
           <li>Perbaikan bug dan peningkatan performa</li>
         </ul>
       </div>
-      <p class="pc-sub" id="infoUpdMsg" style="margin-top:10px; text-align:center;">Versi terpasang: 1.6</p>
+      <p class="pc-sub" id="infoUpdMsg" style="margin-top:10px; text-align:center;">Versi terpasang: 1.7</p>
       <button class="btn-sage-full" id="btnCekUpdate" data-action="checkUpdate" style="margin-top:8px; padding:10px; font-size:12.5px;">Cek Update</button>
     </div>
   </div>
@@ -392,6 +372,6 @@
   <div id="quranReader" class="qr" aria-hidden="true"></div>
   <div id="tahlilReader" class="th" aria-hidden="true"></div>
 
-  <script src="./app.js?v=1.6" defer></script>
+  <script src="./app.js?v=1.7" defer></script>
 </body>
 </html>

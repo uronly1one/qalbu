@@ -1,5 +1,5 @@
 /*!
- * Qalbu App v1.6 — Tahlil & Istighosah (teks Arab, tanpa PDF)
+ * Qalbu App v1.7 — Tahlil & Istighosah (teks Arab, tanpa PDF)
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  * Ayat Al-Qur'an dari tahlil-data.js (quran-json / Tanzil, CC-BY-4.0).
  */

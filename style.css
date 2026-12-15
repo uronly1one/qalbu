@@ -1358,3 +1358,11 @@ html, body {
 
 .th-n { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; height: 1.5em; padding: 0 .15em; box-sizing: border-box; margin: 0 .25em; border: 1.5px solid var(--sage-600); border-radius: 50%; font-size: .5em; line-height: 1; color: var(--sage-700); vertical-align: middle; font-family: system-ui, sans-serif; font-weight: 700; }
 .th-ar { text-align: center !important; text-align-last: center; word-spacing: normal; text-wrap: balance; }
+
+/* ===== Layar kunci Nawa (v1.7) ===== */
+.lock-box { text-align: center; padding: 22px 18px; }
+.lock-ic { font-size: 34px; line-height: 1; margin-bottom: 8px; }
+.lock-title { display: block; font-size: 17px; font-weight: 800; color: var(--sage-900); }
+.lock-msg { font-size: 12.5px; color: var(--text-muted); line-height: 1.55; margin: 6px 0 16px; }
+.lock-btn { display: block; text-decoration: none; text-align: center; box-sizing: border-box; }
+.lock-recheck { margin-top: 10px; width: 100%; border: 1.5px solid var(--sage-200); background: #fff; color: var(--sage-800); border-radius: 14px; padding: 12px; font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit; }

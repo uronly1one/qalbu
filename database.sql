@@ -1,7 +1,9 @@
 -- =========================================================
--- DATABASE QALBU APP v1.5  (Supabase)
+-- DATABASE QALBU APP v1.7  (Supabase)
 -- Cara pakai: Supabase -> SQL Editor -> New query -> tempel SEMUA -> Run
 -- Aman dijalankan berulang kali. Data yang sudah ada tidak dihapus.
+-- v1.7: login Qalbu lewat akun Nawa. Kolom PIN tidak dipakai lagi (dibiarkan agar data lama aman).
+--       Master = admin Nawa, atau akun dengan nomor WA yang sama dengan baris master di bawah.
 --
 -- SEBELUM RUN, cek 2 baris di bagian "AKUN MASTER" (paling bawah):
 --   v_wa  : nomor WhatsApp master (format 08xxxxxxxxxx)

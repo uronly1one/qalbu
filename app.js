@@ -1,10 +1,10 @@
 /*!
- * Qalbu App v1.6
+ * Qalbu App v1.7
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  */
 'use strict';
 
-const APP_VERSION = '1.6';
+const APP_VERSION = '1.7';
 const SUPABASE_URL = 'https://jobgimudgdtixykehxzd.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvYmdpbXVkZ2R0aXh5a2VoeHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTA4NzcsImV4cCI6MjExMjE4Njg3N30.EXsrvaXDBk0VcVh-OxkENIhHkK3FLjdKeD9QbMKRtDw';
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
@@ -41,12 +41,6 @@ function normalizeWa(raw) {
   return d;
 }
 
-async function hashPin(wa, pin) {
-  try {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('qalbu:' + wa + ':' + pin));
-    return 'h1$' + Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-  } catch (_) { return pin; }
-}
 
 /* ---------------- Supabase (dimuat belakangan agar app cepat terbuka) ---------------- */
 let sb = null;
@@ -414,139 +408,97 @@ function nawaUserObj(me) {
   for (const c of String(me.id)) h = (h * 31 + c.charCodeAt(0)) % 1000000000;
   return { wa: '08' + String(h).padStart(9, '0'), full_name: nawaDisplayName(me), avatar_url: '', via: 'nawa', nawa_id: me.id || '', master: true };
 }
+const NAWA_URL = 'https://xtopjgxpcuzllzggnhny.supabase.co';
+const NAWA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0b3BqZ3hwY3V6bGx6Z2duaG55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTMwNjYsImV4cCI6MjExMTI4OTA2Nn0.M-l4JppxPgOfN7uYprjgElsz5eCt6sxode_jbMKYJhs'; // kunci publik (anon) Nawa, memang untuk dipakai di sisi aplikasi
 function syncWithNawa() {
   const me = readNawaMe();
-  if (!me) {
-    if (state.user && state.user.via === 'nawa') { state.user = null; persist('user'); }
-    return false;
-  }
-  if (store.get('skipNawa', null) === me.id) return false;
+  if (!me) { if (state.user) { state.user = null; persist('user'); } return false; }
   const u = nawaUserObj(me);
   if (state.user && state.user.wa === u.wa) {
-    state.user = { ...state.user, full_name: u.full_name, via: 'nawa', nawa_id: u.nawa_id, avatar_url: u.avatar_url || state.user.avatar_url || '' };
+    state.user = { ...state.user, full_name: u.full_name, via: 'nawa', nawa_id: u.nawa_id, avatar_url: u.avatar_url || state.user.avatar_url || '', master: u.master || state.user.master || false };
   } else {
     state.user = u;
   }
   persist('user');
   return true;
 }
-function renderNawaButton() {
-  const me = readNawaMe();
-  const btn = $('nawaLoginBtn');
-  if (!me) { btn.style.display = 'none'; return; }
-  btn.style.display = 'flex';
-  const nm = nawaDisplayName(me);
-  const foto = me.profile && me.profile.foto_url;
-  $('nawaLoginName').textContent = 'Masuk sebagai ' + nm;
-  $('nawaLoginAv').innerHTML = foto ? `<img src="${esc(foto)}" alt="" />` : esc(nm.charAt(0).toUpperCase());
-}
 
-/* =========================================================
-   AUTENTIKASI
-   ========================================================= */
-function toggleAuthMode(mode) {
-  const isLogin = mode === 'login';
-  $('formLogin').style.display = isLogin ? 'block' : 'none';
-  $('formRegis').style.display = isLogin ? 'none' : 'block';
-  $('btnShowLogin').classList.toggle('active', isLogin);
-  $('btnShowRegis').classList.toggle('active', !isLogin);
-}
-
-async function remoteUpsertUser(u, pinHash) {
-  const client = await loadSupabase();
-  if (!client) return;
-  const row = { wa: u.wa, full_name: u.full_name, avatar_url: u.avatar_url || '' };
-  if (pinHash) row.pin = pinHash;
+/* Verifikasi sesi Nawa ke server Nawa (bila token masih berlaku). Jaringan putus = tetap diizinkan. */
+function nawaToken() {
   try {
-    const { error } = await client.from('qalbu_users').upsert([row], { onConflict: 'wa' });
-    if (error && !pinHash && /null value in column "pin"/.test(error.message || '')) {
-      await client.from('qalbu_users').upsert([{ ...row, pin: '-' }], { onConflict: 'wa' });
-    }
+    const key = 'sb-' + new URL(NAWA_URL).hostname.split('.')[0] + '-auth-token';
+    const j = JSON.parse(localStorage.getItem(key));
+    const s = j && (j.access_token ? j : j.currentSession);
+    return s && s.access_token ? s : null;
+  } catch (_) { return null; }
+}
+async function verifyNawa() {
+  const me = readNawaMe();
+  if (!me) return { ok: false, why: 'none' };
+  const tk = nawaToken();
+  if (!tk || !tk.expires_at || tk.expires_at * 1000 < Date.now() + 5000) return { ok: true, soft: true };
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(NAWA_URL + '/auth/v1/user', { headers: { apikey: NAWA_KEY, Authorization: 'Bearer ' + tk.access_token }, signal: ctl.signal });
+    clearTimeout(t);
+    if (r.status === 401 || r.status === 403) return { ok: false, why: 'expired' };
+    if (r.ok) { const u = await r.json(); if (u && u.id && me.id && u.id !== me.id) return { ok: false, why: 'mismatch' }; }
+  } catch (_) {}
+  return { ok: true };
+}
+
+const LOCK_MSG = {
+  none: 'Akun Nawa belum terdeteksi di HP ini. Login dulu di Nawa, lalu kembali ke sini.',
+  expired: 'Sesi Nawa sudah berakhir. Buka Nawa dan login lagi (kode OTP WhatsApp).',
+  mismatch: 'Akun Nawa berubah. Buka Nawa dan login ulang.'
+};
+function lockApp(why) {
+  stopRealtime();
+  if (state.user) { state.user = null; persist('user'); }
+  $('mainAppShell').classList.remove('ready');
+  document.querySelectorAll('.modal-backdrop.active').forEach((m) => m.classList.remove('active'));
+  const qr = window.QalbuQuran; if (qr && qr.close) qr.close();
+  const th = window.QalbuTahlil; if (th && th.close) th.close();
+  $('lockStatus').textContent = LOCK_MSG[why] || LOCK_MSG.none;
+  $('authScreen').classList.add('active');
+  hideLoading();
+}
+let lastVerify = 0;
+async function guard(force) {
+  if (!readNawaMe()) { if ($('mainAppShell').classList.contains('ready') || state.user) lockApp('none'); return false; }
+  if (!force && Date.now() - lastVerify < 30000) return true;
+  lastVerify = Date.now();
+  const v = await verifyNawa();
+  if (!v.ok) { lockApp(v.why); return false; }
+  return true;
+}
+async function recheckLock() {
+  showLoading('Memeriksa akun Nawa…');
+  const ok = await guard(true);
+  if (!ok) { hideLoading(); return showToast('Belum login di Nawa'); }
+  syncWithNawa();
+  await sleep(500);
+  enterApplication(`Assalamu'alaikum, ${state.user.full_name}`);
+}
+async function fetchMaster() {
+  if (!state.user) return;
+  const me = readNawaMe();
+  if (me && me.admin) { state.user.master = true; persist('user'); return renderProfile(); }
+  const client = await loadSupabase();
+  if (!client || !state.user) return;
+  try {
+    const { data } = await client.from('qalbu_users').select('is_master').eq('wa', state.user.wa).maybeSingle();
+    if (data && state.user) { state.user.master = !!data.is_master; persist('user'); renderProfile(); }
   } catch (_) {}
 }
 
-async function handleRegister(e) {
-  e.preventDefault();
-  const full_name = $('regisName').value.trim();
-  const wa = normalizeWa($('regisWa').value);
-  const pin = $('regisPin').value.trim();
-  if (full_name.length < 2) return showToast('Tulis nama Anda');
-  if (wa.length < 10) return showToast('Nomor WhatsApp tidak valid');
-  if (!/^[0-9]{4}$/.test(pin)) return showToast('PIN harus tepat 4 angka');
-  showLoading('Mendaftarkan akun…');
-  const pinHash = await hashPin(wa, pin);
-  const client = await Promise.race([loadSupabase(), sleep(4000).then(() => null)]);
-  if (client) {
-    try {
-      const { data } = await client.from('qalbu_users').select('wa').eq('wa', wa).maybeSingle();
-      if (data) { hideLoading(); toggleAuthMode('login'); $('loginWa').value = wa; return showToast('Nomor sudah terdaftar, silakan login'); }
-    } catch (_) {}
-  }
-  const userObj = { full_name, wa, avatar_url: '' };
-  const idx = state.users.findIndex((u) => u.wa === wa);
-  const local = { ...userObj, pin: pinHash };
-  if (idx >= 0) state.users[idx] = local; else state.users.push(local);
-  state.user = userObj;
-  persist('users', 'user');
-  remoteUpsertUser(userObj, pinHash);
-  await sleep(500);
-  enterApplication(`Selamat bergabung, ${full_name}!`);
-}
-
-async function handleLogin(e) {
-  e.preventDefault();
-  const wa = normalizeWa($('loginWa').value);
-  const pin = $('loginPin').value.trim();
-  if (wa.length < 10 || !/^[0-9]{4}$/.test(pin)) return showToast('Masukkan nomor WA & PIN 4 angka');
-  showLoading('Memeriksa akun…');
-  const pinHash = await hashPin(wa, pin);
-  let found = null;
-  const client = await Promise.race([loadSupabase(), sleep(5000).then(() => null)]);
-  if (client) {
-    try {
-      const { data } = await client.from('qalbu_users').select('wa, full_name, avatar_url, pin, is_master').eq('wa', wa).maybeSingle();
-      if (data && (data.pin === pinHash || data.pin === pin)) found = { wa: data.wa, full_name: data.full_name, avatar_url: data.avatar_url || '', master: !!data.is_master };
-      if (data && data.pin === pin) remoteUpsertUser(found, pinHash); // migrasi PIN lama ke hash
-    } catch (_) {}
-  }
-  if (!found) {
-    const lu = state.users.find((u) => normalizeWa(u.wa) === wa && (u.pin === pinHash || u.pin === pin));
-    if (lu) { found = { wa, full_name: lu.full_name, avatar_url: lu.avatar_url || '' }; remoteUpsertUser(found, pinHash); }
-  }
-  if (!found) { await sleep(400); hideLoading(); return showToast('Nomor WA atau PIN salah / belum terdaftar'); }
-  state.user = found;
-  persist('user');
-  await sleep(450);
-  enterApplication(`Assalamu'alaikum, ${found.full_name}`);
-}
-
-async function loginWithNawa() {
-  const me = readNawaMe();
-  if (!me) return renderNawaButton();
-  store.del('skipNawa');
-  showLoading('Masuk dengan akun Nawa…');
-  syncWithNawa();
-  remoteUpsertUser(state.user);
-  await sleep(700);
-  enterApplication(`Assalamu'alaikum, ${state.user.full_name}`);
-}
-
-async function handleLogout() {
-  closeModal('modalProfile');
-  showLoading('Keluar dengan aman…');
-  const me = readNawaMe();
-  if (state.user && state.user.via === 'nawa' && me) store.set('skipNawa', me.id);
-  stopRealtime();
-  state.user = null;
-  persist('user');
-  await sleep(900);
-  $('mainAppShell').classList.remove('ready');
-  $('authScreen').classList.add('active');
-  $('loginPin').value = '';
-  toggleAuthMode('login');
-  renderNawaButton();
-  hideLoading();
-  showToast('Berhasil keluar dari akun');
+async function remoteUpsertUser(u) {
+  const client = await loadSupabase();
+  if (!client) return;
+  try {
+    await client.from('qalbu_users').upsert([{ wa: u.wa, full_name: u.full_name, avatar_url: u.avatar_url || '' }], { onConflict: 'wa' });
+  } catch (_) {}
 }
 
 function enterApplication(greet) {
@@ -556,6 +508,7 @@ function enterApplication(greet) {
   hideLoading();
   if (greet) showToast(greet);
   hydrateRemote();
+  if (state.user) { remoteUpsertUser(state.user); fetchMaster(); }
 }
 
 /* =========================================================
@@ -1131,7 +1084,7 @@ async function openQuran(opts) {
   if (!window.QalbuQuran) {
     showLoading("Membuka Al-Qur'an…");
     try {
-      quranLoading = quranLoading || Promise.all([loadScript('./page-flip.js?v=2.0.7'), loadScript('./mushaf-data.js?v=1.6')]).then(() => loadScript('./quran.js?v=1.6'));
+      quranLoading = quranLoading || Promise.all([loadScript('./page-flip.js?v=2.0.7'), loadScript('./mushaf-data.js?v=1.7')]).then(() => loadScript('./quran.js?v=1.7'));
       await quranLoading;
     } catch (_) {
       quranLoading = null;
@@ -1149,7 +1102,7 @@ async function openTahlil(kind) {
   if (!window.QalbuTahlil) {
     showLoading('Membuka…');
     try {
-      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=1.6').then(() => loadScript('./tahlil.js?v=1.6'));
+      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=1.7').then(() => loadScript('./tahlil.js?v=1.7'));
       await tahlilLoading;
     } catch (_) {
       tahlilLoading = null; hideLoading();
@@ -1243,8 +1196,6 @@ function bindEvents() {
     if (ts) { state.tasbihTarget = Number(ts.dataset.tasbih); $('tasbihTargetInfo').textContent = `Target putaran: ${state.tasbihTarget}x`; return; }
     const ho = t.closest('[data-hoff]');
     if (ho) return changeHijriOffset(Number(ho.dataset.hoff));
-    const au = t.closest('[data-auth]');
-    if (au) return toggleAuthMode(au.dataset.auth);
     const ac = t.closest('[data-action]');
     if (!ac) return;
     switch (ac.dataset.action) {
@@ -1253,36 +1204,33 @@ function bindEvents() {
       case 'addHabit': return addHabit();
       case 'addEvent': return addEvent();
       case 'saveProfile': return saveProfile();
-      case 'logout': return handleLogout();
       case 'checkUpdate': return checkUpdate();
       case 'tasbih': return tasbihTap();
       case 'tasbihReset': state.tasbih = 0; $('tasbihCount').textContent = 0; return;
     }
   });
-  $('formLogin').addEventListener('submit', handleLogin);
-  $('formRegis').addEventListener('submit', handleRegister);
-  $('nawaLoginBtn').addEventListener('click', loginWithNawa);
+  $('btnLockRecheck').addEventListener('click', recheckLock);
   $('chatStickyComposeBubble').addEventListener('submit', sendChatMessage);
   $('avatarInput').addEventListener('change', handleAvatarUpload);
   $('zakatPeople').addEventListener('input', calcZakat);
   $('zakatRate').addEventListener('input', calcZakat);
-  document.addEventListener('visibilitychange', () => {
+  document.addEventListener('visibilitychange', async () => {
     if (document.hidden) return;
     if (state.today !== dateKey(new Date())) renderAll(); else renderClock(true);
-    if (state.user) {
-      const before = state.user.wa;
-      syncWithNawa();
-      if (!state.user) return location.reload();
-      if (state.user.wa !== before) { renderAll(); hydrateRemote(); }
-      fetchJadwal();
-    }
+    if (!state.user) { if ($('authScreen').classList.contains('active') && readNawaMe()) recheckLock(); return; }
+    const before = state.user.wa;
+    if (!(await guard(false))) return;
+    syncWithNawa();
+    if (state.user && state.user.wa !== before) { renderAll(); hydrateRemote(); }
+    fetchJadwal();
   });
   window.addEventListener('storage', (e) => {
     if (e.key !== 'nawa_me') return;
+    if (!readNawaMe()) return lockApp('none');
     const before = state.user && state.user.wa;
     syncWithNawa();
-    const after = state.user && state.user.wa;
-    if (before !== after) location.reload();
+    if (before && state.user && before !== state.user.wa) location.reload();
+    else if (!before && $('authScreen').classList.contains('active')) recheckLock();
   });
 }
 
@@ -1299,14 +1247,14 @@ function boot() {
   $('splashHijri').textContent = hijriLabel(hijriOf(now));
   $('authVerText').textContent = 'Versi terpasang: ' + APP_VERSION;
   $('infoUpdMsg').textContent = 'Versi terpasang: ' + APP_VERSION;
-  $('authBadge').textContent = `🌙 QALBU APP v1.6 • ${HIJRI_MONTHS[hijriOf(now).m - 1].toUpperCase()} ${hijriOf(now).y} H`;
+  $('authBadge').textContent = `🌙 QALBU APP v${APP_VERSION} • ${HIJRI_MONTHS[hijriOf(now).m - 1].toUpperCase()} ${hijriOf(now).y} H`;
   syncWithNawa();
   startClock();
   fetchJadwal();
   setTimeout(() => {
     $('splashScreen').classList.add('hidden');
-    if (state.user) enterApplication();
-    else { renderNawaButton(); $('authScreen').classList.add('active'); }
+    if (state.user) { enterApplication(); guard(true); }
+    else { lockApp('none'); }
   }, 750);
   setTimeout(() => loadSupabase(), 300);
   if ('serviceWorker' in navigator) {

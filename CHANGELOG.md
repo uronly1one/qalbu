@@ -1,5 +1,13 @@
 # Changelog — Qalbu App
 
+## [1.7] - 2026-12-15
+### Diubah
+- **Qalbu hanya bisa dibuka dengan akun Nawa.** Form login, daftar, dan PIN dihapus. Nama, nomor WA, dan foto otomatis mengikuti akun Nawa.
+- Belum login Nawa: tampil layar kunci dengan tombol "Buka Nawa" dan "periksa lagi". Setelah login Nawa, Qalbu langsung terbuka.
+- Logout di Nawa otomatis mengunci Qalbu. Tombol Keluar Akun di Qalbu dihapus.
+- Sesi Nawa diperiksa ke server Nawa (bila token masih berlaku); jaringan putus tetap diizinkan agar bisa dipakai offline.
+- Status Master dibaca dari akun Nawa (admin) atau dari database.sql.
+
 ## [1.6] - 2026-12-12
 ### Ditambahkan
 - **Tahlil & Istighosah** langsung di aplikasi (tanpa PDF): dua tombol di Beranda, teks Arab saja, mode layar penuh (layar tetap menyala), ukuran huruf bisa diatur, penghitung bacaan (3x, 11x, 33x, 100x), dan **daftar nama** yang dihadiahi di bagian Hadiah Al-Fatihah (tersimpan di HP).
