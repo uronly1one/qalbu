@@ -1,5 +1,5 @@
 /*!
- * Qalbu App v1.7 — Tahlil & Istighosah (teks Arab, tanpa PDF)
+ * Qalbu App v1.8 — Tahlil & Istighosah (teks Arab, tanpa PDF)
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  * Ayat Al-Qur'an dari tahlil-data.js (quran-json / Tanzil, CC-BY-4.0).
  */
@@ -30,23 +30,30 @@
       label: 'Tahlil',
       items: [
         { title: 'Hadiah Al-Fatihah', hadiah: true },
+        { ...sura(A.ikhlas, 'Al-Ikhlas (3x)'), count: 3 },
+        sura(A.falaq, 'Al-Falaq'),
+        sura(A.nas, 'An-Nas'),
         { title: 'Al-Fatihah', ar: FATIHAH },
         { title: 'Al-Baqarah 1–5', ar: A.baqarah1 },
         { title: 'Ayat Kursi', ar: A.kursi },
         { title: 'Al-Baqarah 284–286', ar: A.baqarah284 },
-        { ...sura(A.ikhlas, 'Al-Ikhlas (3x)'), count: 3 },
-        sura(A.falaq, 'Al-Falaq'),
-        sura(A.nas, 'An-Nas'),
+        /* ---- Tahlil singkat (dari rekaman ustadz) ---- */
+        { title: 'Doa untuk Ahlul Bait', ar: A.hud73 + ' ' + A.ahzab33 },
+        { title: 'Perintah Bershalawat', ar: A.ahzab56 },
+        { title: 'Shalawat Afdhal (3x)', ar: 'اللّٰهُمَّ صَلِّ أَفْضَلَ صَلَاةٍ عَلَى أَسْعَدِ مَخْلُوقَاتِكَ سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلِّمْ عَدَدَ مَعْلُومَاتِكَ وَمِدَادَ كَلِمَاتِكَ كُلَّمَا ذَكَرَكَ الذَّاكِرُونَ وَغَفَلَ عَنْ ذِكْرِكَ الْغَافِلُونَ', count: 3 },
+        { title: 'Doa untuk Para Sahabat', ar: 'رَضِيَ اللهُ تَبَارَكَ وَتَعَالَى عَنْ سَادَاتِنَا أَصْحَابِ رَسُولِ اللهِ أَجْمَعِينَ' },
+        { title: 'Hasbalah', ar: 'حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ نِعْمَ الْمَوْلَى وَنِعْمَ النَّصِيرُ' },
+        { title: 'Doa Memohon Ampun', ar: 'غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ' },
+        { title: 'Hauqalah', ar: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ الْعَلِيِّ الْعَظِيمِ' },
         { title: 'Istighfar (3x)', ar: 'أَسْتَغْفِرُ اللهَ الْعَظِيمَ', count: 3 },
+        { title: 'Istighfar', ar: 'أَسْتَغْفِرُ اللهَ الَّذِي لَا إِلٰهَ إِلَّا هُوَ الْحَيَّ الْقَيُّومَ وَأَتُوبُ إِلَيْهِ' },
         { title: 'Tahlil (100x)', ar: 'لَا إِلٰهَ إِلَّا اللهُ', count: 100 },
-        { title: 'Kalimat Thayyibah (3x)', ar: 'لَا إِلٰهَ إِلَّا اللهُ مُحَمَّدٌ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ', count: 3 },
-        { title: 'Tasbih (3x)', ar: 'سُبْحَانَ اللهِ وَبِحَمْدِهِ سُبْحَانَ اللهِ الْعَظِيمِ', count: 3 },
-        { title: 'Sholawat (3x)', ar: SHOLAWAT, count: 3 },
-        { title: 'Tasbih, Tahmid, Tahlil, Takbir', ar: 'سُبْحَانَ اللهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللهُ وَاللهُ أَكْبَرُ' },
-        { title: 'Doa untuk Ahli Kubur', ar: 'اللّٰهُمَّ اغْفِرْ لَهُمْ وَارْحَمْهُمْ وَعَافِهِمْ وَاعْفُ عَنْهُمْ، وَأَكْرِمْ نُزُلَهُمْ وَوَسِّعْ مُدْخَلَهُمْ، اللّٰهُمَّ اغْفِرْ لِلْمُسْلِمِينَ وَالْمُسْلِمَاتِ وَالْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ الْأَحْيَاءِ مِنْهُمْ وَالْأَمْوَاتِ، إِنَّكَ سَمِيعٌ قَرِيبٌ مُجِيبُ الدَّعَوَاتِ يَا قَاضِيَ الْحَاجَاتِ' },
-        { title: 'Doa Sapu Jagat', ar: A.rabbana201 },
-        { title: 'Penutup', ar: A.saffat },
-        { title: 'Al-Fatihah Penutup', ar: FATIHAH }
+        { title: 'Kalimat Thayyibah', ar: 'لَا إِلٰهَ إِلَّا اللهُ سَيِّدُنَا مُحَمَّدٌ رَسُولُ اللهِ، لَا إِلٰهَ إِلَّا اللهُ سَيِّدُنَا مُحَمَّدٌ حَبِيبُ اللهِ' },
+        { title: 'Shalawat', ar: 'صَلَّى اللهُ عَلَى مُحَمَّدٍ، صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ' },
+        { title: 'Shalawat', ar: 'اللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ، يَا رَبِّ صَلِّ عَلَيْهِ وَسَلِّمْ' },
+        { title: 'Tasbih', ar: 'سُبْحَانَ اللهِ وَبِحَمْدِهِ، سُبْحَانَ اللهِ الْعَظِيمِ' },
+        { title: 'Shalawat Penutup (3x)', ar: 'اللّٰهُمَّ صَلِّ عَلَى حَبِيبِكَ سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَصَحْبِهِ وَبَارِكْ وَسَلِّمْ أَجْمَعِينَ', count: 3 },
+        { title: 'Al-Fatihah Penutup', ar: 'شَيْءٌ لِلّٰهِ لَهُمُ الْفَاتِحَةُ. ' + FATIHAH }
       ]
     },
     istighosah: {

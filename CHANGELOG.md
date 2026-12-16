@@ -1,5 +1,10 @@
 # Changelog — Qalbu App
 
+## [1.8] - 2026-12-16
+### Diubah
+- **Isi Tahlil disesuaikan dengan yang berlaku di masyarakat.** Urutan baru: Hadiah Al-Fatihah → Al-Ikhlas, Al-Falaq, An-Nas → Al-Fatihah → Al-Baqarah 1–5 → Ayat Kursi → Al-Baqarah 284–286.
+- Bagian setelah "al-qaumil kafirin" diganti dengan **Tahlil singkat** dari rekaman ustadz (shalawat, hasbalah, istighfar, tahlil, tasbih, dan penutup).
+
 ## [1.7] - 2026-12-15
 ### Diubah
 - **Qalbu hanya bisa dibuka dengan akun Nawa.** Form login, daftar, dan PIN dihapus. Nama, nomor WA, dan foto otomatis mengikuti akun Nawa.
