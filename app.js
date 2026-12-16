@@ -1,10 +1,10 @@
 /*!
- * Qalbu App v1.8
+ * Qalbu App v1.9
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  */
 'use strict';
 
-const APP_VERSION = '1.8';
+const APP_VERSION = '1.9';
 const SUPABASE_URL = 'https://jobgimudgdtixykehxzd.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvYmdpbXVkZ2R0aXh5a2VoeHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTA4NzcsImV4cCI6MjExMjE4Njg3N30.EXsrvaXDBk0VcVh-OxkENIhHkK3FLjdKeD9QbMKRtDw';
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
@@ -1084,7 +1084,7 @@ async function openQuran(opts) {
   if (!window.QalbuQuran) {
     showLoading("Membuka Al-Qur'an…");
     try {
-      quranLoading = quranLoading || Promise.all([loadScript('./page-flip.js?v=2.0.7'), loadScript('./mushaf-data.js?v=1.8')]).then(() => loadScript('./quran.js?v=1.8'));
+      quranLoading = quranLoading || Promise.all([loadScript('./page-flip.js?v=2.0.7'), loadScript('./mushaf-data.js?v=1.9')]).then(() => loadScript('./quran.js?v=1.9'));
       await quranLoading;
     } catch (_) {
       quranLoading = null;
@@ -1102,7 +1102,7 @@ async function openTahlil(kind) {
   if (!window.QalbuTahlil) {
     showLoading('Membuka…');
     try {
-      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=1.8').then(() => loadScript('./tahlil.js?v=1.8'));
+      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=1.9').then(() => loadScript('./tahlil.js?v=1.9'));
       await tahlilLoading;
     } catch (_) {
       tahlilLoading = null; hideLoading();

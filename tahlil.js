@@ -1,5 +1,5 @@
 /*!
- * Qalbu App v1.8 — Tahlil & Istighosah (teks Arab, tanpa PDF)
+ * Qalbu App v1.9 — Tahlil & Istighosah (teks Arab, tanpa PDF)
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  * Ayat Al-Qur'an dari tahlil-data.js (quran-json / Tanzil, CC-BY-4.0).
  */
@@ -39,6 +39,7 @@
         { title: 'Al-Baqarah 284–286', ar: A.baqarah284 },
         /* ---- Tahlil singkat (dari rekaman ustadz) ---- */
         { title: 'Doa untuk Ahlul Bait', ar: A.hud73 + ' ' + A.ahzab33 },
+        { title: 'Doa Dijauhkan dari Keburukan (3x)', ar: 'اللّٰهُمَّ اصْرِفْ عَنَّا السُّوءَ بِمَا شِئْتَ وَكَيْفَ شِئْتَ، إِنَّكَ عَلَى مَا تَشَاءُ قَدِيرٌ', count: 3 },
         { title: 'Perintah Bershalawat', ar: A.ahzab56 },
         { title: 'Shalawat Afdhal (3x)', ar: 'اللّٰهُمَّ صَلِّ أَفْضَلَ صَلَاةٍ عَلَى أَسْعَدِ مَخْلُوقَاتِكَ سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلِّمْ عَدَدَ مَعْلُومَاتِكَ وَمِدَادَ كَلِمَاتِكَ كُلَّمَا ذَكَرَكَ الذَّاكِرُونَ وَغَفَلَ عَنْ ذِكْرِكَ الْغَافِلُونَ', count: 3 },
         { title: 'Doa untuk Para Sahabat', ar: 'رَضِيَ اللهُ تَبَارَكَ وَتَعَالَى عَنْ سَادَاتِنَا أَصْحَابِ رَسُولِ اللهِ أَجْمَعِينَ' },

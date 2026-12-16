@@ -1,5 +1,9 @@
 # Changelog — Qalbu App
 
+## [1.9] - 2026-12-16
+### Ditambahkan
+- Tahlil: doa "Allahummashrif 'annas-su'a bima syi'ta wa kaifa syi'ta, innaka 'ala ma tasya'u qadir" (3x) setelah bagian Ahlul Bait.
+
 ## [1.8] - 2026-12-16
 ### Diubah
 - **Isi Tahlil disesuaikan dengan yang berlaku di masyarakat.** Urutan baru: Hadiah Al-Fatihah → Al-Ikhlas, Al-Falaq, An-Nas → Al-Fatihah → Al-Baqarah 1–5 → Ayat Kursi → Al-Baqarah 284–286.
