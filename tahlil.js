@@ -1,5 +1,5 @@
 /*!
- * Qalbu App v1.9 — Tahlil & Istighosah (teks Arab, tanpa PDF)
+ * Qalbu App v2.0 — Tahlil & Istighosah (teks Arab, tanpa PDF)
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  * Ayat Al-Qur'an dari tahlil-data.js (quran-json / Tanzil, CC-BY-4.0).
  */
@@ -170,9 +170,8 @@
   function openSheet() { root.querySelector('#thNamesTxt').value = names().join('\n'); root.classList.add('sheet'); }
   function closeSheet() { root.classList.remove('sheet'); }
 
-  async function lock() { try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (_) {} }
-  function unlock() { try { if (wake) wake.release(); } catch (_) {} wake = null; }
-  document.addEventListener('visibilitychange', () => { if (root && root.classList.contains('open') && document.visibilityState === 'visible') lock(); });
+  function lock() { if (window.QalbuWake) window.QalbuWake.on('tahlil'); }
+  function unlock() { if (window.QalbuWake) window.QalbuWake.off('tahlil'); }
 
   function open(opts) {
     if (!root) build();

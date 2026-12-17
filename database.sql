@@ -1,5 +1,5 @@
 -- =========================================================
--- DATABASE QALBU APP v1.7  (Supabase)
+-- DATABASE QALBU APP v2.0  (Supabase)
 -- Cara pakai: Supabase -> SQL Editor -> New query -> tempel SEMUA -> Run
 -- Aman dijalankan berulang kali. Data yang sudah ada tidak dihapus.
 -- v1.7: login Qalbu lewat akun Nawa. Kolom PIN tidak dipakai lagi (dibiarkan agar data lama aman).
@@ -96,6 +96,14 @@ end $$;
 -- ---------------------------------------------------------
 -- 2. INDEKS (mempercepat chat, ceklis, agenda, infaq)
 -- ---------------------------------------------------------
+-- v2.0: posisi bacaan Qur'an per akun (auto save, bisa dilanjutkan di HP lain)
+create table if not exists public.qalbu_quran (
+  user_wa text primary key,
+  last_page int not null default 1 check (last_page between 1 and 604),
+  last_surah text default '',
+  updated_at timestamptz default now()
+);
+
 create index if not exists qalbu_messages_room_time on public.qalbu_messages (room, created_at desc);
 create index if not exists qalbu_habits_user_date   on public.qalbu_habits (user_wa, habit_date);
 create index if not exists qalbu_events_time        on public.qalbu_events (created_at desc);
@@ -140,6 +148,7 @@ alter table public.qalbu_events    enable row level security;
 alter table public.qalbu_habits    enable row level security;
 alter table public.qalbu_donations enable row level security;
 alter table public.qalbu_messages  enable row level security;
+alter table public.qalbu_quran     enable row level security;
 
 -- Hapus aturan lama yang terlalu longgar
 drop policy if exists "Public users"     on public.qalbu_users;
@@ -177,6 +186,13 @@ drop policy if exists "habits_delete" on public.qalbu_habits;
 create policy "habits_read"   on public.qalbu_habits for select using (true);
 create policy "habits_add"    on public.qalbu_habits for insert with check (true);
 create policy "habits_delete" on public.qalbu_habits for delete using (true);
+
+drop policy if exists "quran_read" on public.qalbu_quran;
+drop policy if exists "quran_add"  on public.qalbu_quran;
+drop policy if exists "quran_edit" on public.qalbu_quran;
+create policy "quran_read" on public.qalbu_quran for select using (true);
+create policy "quran_add"  on public.qalbu_quran for insert with check (true);
+create policy "quran_edit" on public.qalbu_quran for update using (true) with check (true);
 
 -- ---------------------------------------------------------
 -- 5. CHAT REALTIME

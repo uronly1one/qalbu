@@ -1,5 +1,5 @@
 /*!
- * Qalbu App v1.9 — Al-Qur'an Mushaf (mode halaman + animasi balik halaman)
+ * Qalbu App v2.0 — Al-Qur'an Mushaf (mode halaman + animasi balik halaman)
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  * Animasi halaman: StPageFlip (MIT). Data halaman: quran-qcf4 (MIT). Font: QCF4 Mushaf Madinah via CDN.
  */
@@ -43,6 +43,11 @@
   /* ---------- state ---------- */
   let root, stage, bookEl, pf = null, pageEls = [], cur = 1, geo = null, rendered = new Set(), built = false;
   let sheetTab = 'surah';
+  let flipping = false, lite = false, dwellT = null, idleT = null, savedT = null, readCount = 0;
+  const LS_LITE = 'qalbu_v14_quranLite', LS_TODAY = 'qalbu_v14_quranToday';
+  try { lite = localStorage.getItem(LS_LITE) === '1'; } catch (_) {}
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const idle = (fn, t) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: t || 500 }) : setTimeout(fn, 60));
 
   function readLast() { try { return JSON.parse(localStorage.getItem(LSKEY)) || null; } catch (_) { return null; } }
   function saveLast(p) {
@@ -57,7 +62,8 @@
     root.innerHTML = `
       <div class="qr-top">
         <button class="qr-ib" data-q="close" aria-label="Tutup">‹</button>
-        <div class="qr-title"><b id="qrSurah">Al-Fatihah</b><small id="qrMeta">Juz 1 • Halaman 1</small></div>
+        <div class="qr-title"><b id="qrSurah">Al-Fatihah</b><small id="qrMeta">Juz 1 • Halaman 1</small><i class="qr-saved" id="qrSaved">✓ Progres tersimpan</i></div>
+        <button class="qr-ib qr-lite" data-q="lite" id="qrLite" aria-label="Mode ringan" title="Mode ringan (tanpa animasi lengkung)">⚡</button>
         <button class="qr-ib" data-q="list" aria-label="Daftar surah">☰</button>
       </div>
       <div class="qr-stage" id="qrStage"><div class="qr-mirror"><div class="qr-book" id="qrBook"></div></div><div class="qr-hint" id="qrHint">Geser ke kanan ➜ halaman berikutnya</div></div>
@@ -83,6 +89,7 @@
         const a = q.dataset.q;
         if (a === 'close') return close();
         if (a === 'list') return openSheet();
+        if (a === 'lite') return toggleLite();
         if (a === 'sheetclose') return closeSheet();
         if (a === 'next') return go(cur + 1, true);
         if (a === 'prev') return go(cur - 1, true);
@@ -220,13 +227,14 @@
     const frag = document.createDocumentFragment();
     for (let p = 1; p <= TOTAL; p++) { const el = makePageEl(p); pageEls.push(el); frag.appendChild(el); }
     bookEl.appendChild(frag);
-    pf = new St.PageFlip(bookEl, {
+    pf = new St.PageFlip(bookEl, Object.assign({
       width: geo.pw, height: geo.ph, size: 'fixed', usePortrait: true, showCover: false,
-      drawShadow: true, maxShadowOpacity: 0.5, flippingTime: 700, startPage: cur - 1,
+      drawShadow: false, maxShadowOpacity: 0, flippingTime: 380, startPage: cur - 1,
       useMouseEvents: false, mobileScrollSupport: false, showPageCorners: false, autoSize: false, startZIndex: 0
-    });
+    }, window.QALBU_FLIP || {}));
     pf.loadFromHTML(pageEls);
     pf.on('flip', (e) => { cur = e.data + 1; onPage(); });
+    pf.on('changeState', (e) => { flipping = e.data !== 'read'; });
     onPage();
   }
 
@@ -236,16 +244,70 @@
     root.querySelector('#qrMeta').textContent = `Juz ${juzOf(cur)} • Halaman ${cur}`;
     root.querySelector('#qrRange').value = cur;
     root.querySelector('#qrPg').textContent = `${cur} / ${TOTAL}`;
-    ensureAround(cur);
+    renderPage(cur);
+    clearTimeout(idleT);
+    idleT = setTimeout(() => idle(() => ensureAround(cur)), flipping ? 450 : 120);
     saveLast(cur);
+    watchRead();
   }
+
+  /* ---------- auto simpan progres baca ---------- */
+  function showSaved() {
+    const el = root && root.querySelector('#qrSaved');
+    if (!el) return;
+    el.classList.add('on');
+    clearTimeout(savedT);
+    savedT = setTimeout(() => el.classList.remove('on'), 1800);
+  }
+  function watchRead() {
+    clearTimeout(dwellT);
+    const p = cur;
+    dwellT = setTimeout(() => markRead(p), 6000);
+  }
+  function readToday() {
+    try { const j = JSON.parse(localStorage.getItem(LS_TODAY)); if (j && j.d === today() && Array.isArray(j.pages)) return j; } catch (_) {}
+    return { d: today(), pages: [] };
+  }
+  function markRead(p) {
+    if (!root || !root.classList.contains('open') || document.hidden || p !== cur) return;
+    const j = readToday();
+    if (!j.pages.includes(p)) {
+      j.pages.push(p);
+      try { localStorage.setItem(LS_TODAY, JSON.stringify(j)); } catch (_) {}
+      showSaved();
+    }
+    window.dispatchEvent(new CustomEvent('qalbu:quranread', { detail: { page: p, count: j.pages.length } }));
+  }
+  function flushSave() {
+    clearTimeout(dwellT);
+    if (cur && built) saveLast(cur);
+    window.dispatchEvent(new CustomEvent('qalbu:quransave'));
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden && root && root.classList.contains('open')) flushSave(); });
+  window.addEventListener('pagehide', () => { if (root && root.classList.contains('open')) flushSave(); });
+
+  /* ---------- mode ringan ---------- */
+  function applyLite() {
+    const b = root && root.querySelector('#qrLite');
+    if (b) b.setAttribute('aria-pressed', lite ? 'true' : 'false');
+  }
+  function toggleLite() {
+    lite = !lite;
+    try { localStorage.setItem(LS_LITE, lite ? '1' : '0'); } catch (_) {}
+    applyLite();
+    const h = root.querySelector('#qrHint');
+    h.textContent = lite ? 'Mode ringan aktif: pindah halaman tanpa lengkungan' : 'Mode animasi lengkap aktif';
+    h.style.opacity = '1'; setTimeout(hideHint, 2200);
+  }
+  function fade() { bookEl.classList.remove('lite-fade'); void bookEl.offsetWidth; bookEl.classList.add('lite-fade'); }
 
   function go(p, animate) {
     p = Math.max(1, Math.min(TOTAL, p));
     if (!pf || p === cur) return;
-    if (animate && Math.abs(p - cur) === 1) { if (p > cur) pf.flipNext('top'); else pf.flipPrev('top'); return; }
+    if (animate && !lite && Math.abs(p - cur) === 1) { if (p > cur) pf.flipNext('top'); else pf.flipPrev('top'); return; }
     cur = p;
     pf.turnToPage(p - 1);
+    if (lite && animate) fade();
     onPage();
   }
 
@@ -264,10 +326,10 @@
       active = true;
       start = { x: e.clientX, y: e.clientY, t: Date.now() };
       try { stage.setPointerCapture(e.pointerId); } catch (_) {}
-      pf.startUserTouch(toBook(e));
+      if (!lite) pf.startUserTouch(toBook(e));
       hideHint();
     });
-    stage.addEventListener('pointermove', (e) => { if (active && pf) pf.userMove(toBook(e), e.pointerType !== 'mouse'); });
+    stage.addEventListener('pointermove', (e) => { if (active && pf && !lite) pf.userMove(toBook(e), e.pointerType !== 'mouse'); });
     const end = (e) => {
       if (!active || !pf) return;
       active = false;
@@ -276,15 +338,16 @@
       const relX = (start.x - r.left) / r.width;
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
         // ketukan: sisi kiri = halaman berikutnya, sisi kanan = sebelumnya, tengah = diam
-        pf.userStop(toBook(e), true);
+        if (!lite) pf.userStop(toBook(e), true);
         if (relX < 0.3) go(cur + 1, true); else if (relX > 0.7) go(cur - 1, true);
         return;
       }
       if (dt < 320 && Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) {
-        pf.userStop(toBook(e), true);
+        if (!lite) pf.userStop(toBook(e), true);
         if (dx > 0) go(cur + 1, true); else go(cur - 1, true);
         return;
       }
+      if (lite) { if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { if (dx > 0) go(cur + 1, true); else go(cur - 1, true); } return; }
       pf.userStop(toBook(e), false);
     };
     stage.addEventListener('pointerup', end);
@@ -325,6 +388,8 @@
     const target = opts.page || (last && last.page) || 1;
     root.classList.add('open');
     root.setAttribute('aria-hidden', 'false');
+    applyLite();
+    if (window.QalbuWake) window.QalbuWake.on('quran');
     const first = !pf;
     if (first || !geo) { cur = target; requestAnimationFrame(() => { rebuildBook(); if (opts.list) openSheet(); }); }
     else { go(target, false); if (opts.list) openSheet(); }
@@ -333,6 +398,8 @@
     setTimeout(hideHint, 3500);
   }
   function close() {
+    flushSave();
+    if (window.QalbuWake) window.QalbuWake.off('quran');
     closeSheet();
     root.classList.remove('open');
     root.setAttribute('aria-hidden', 'true');

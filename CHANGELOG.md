@@ -1,5 +1,15 @@
 # Changelog — Qalbu App
 
+## [2.0] - 2026-12-17
+### Ditambahkan
+- **Layar selalu menyala** saat membaca Al-Qur'an, Tahlil, dan Istighosah (otomatis kembali normal setelah ditutup). Ada cadangan untuk HP/browser yang menolak.
+- **Auto save progres baca Al-Qur'an**: halaman terakhir tersimpan setiap pindah halaman; ceklis Tilawah hari ini tercentang otomatis setelah membaca; tersinkron ke server saat menutup pembaca atau keluar aplikasi (tanpa menekan "Simpan progres"). Jalankan ulang database.sql agar posisi bacaan juga tersimpan di server.
+- Tombol **⚡ Mode ringan** di pembaca Al-Qur'an (pindah halaman tanpa animasi lengkung).
+
+### Diubah
+- Animasi geser halaman Al-Qur'an diperingan: durasi dipersingkat, bayangan dihapus, render halaman sekitar ditunda sampai animasi selesai.
+- Jam di Beranda hanya jam:menit (detik dihapus) dan diperbarui sekali per menit.
+
 ## [1.9] - 2026-12-16
 ### Ditambahkan
 - Tahlil: doa "Allahummashrif 'annas-su'a bima syi'ta wa kaifa syi'ta, innaka 'ala ma tasya'u qadir" (3x) setelah bagian Ahlul Bait.

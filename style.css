@@ -1366,3 +1366,14 @@ html, body {
 .lock-msg { font-size: 12.5px; color: var(--text-muted); line-height: 1.55; margin: 6px 0 16px; }
 .lock-btn { display: block; text-decoration: none; text-align: center; box-sizing: border-box; }
 .lock-recheck { margin-top: 10px; width: 100%; border: 1.5px solid var(--sage-200); background: #fff; color: var(--sage-800); border-radius: 14px; padding: 12px; font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit; }
+
+/* ===== v2.0: Quran lebih ringan, auto save ===== */
+.mp { contain: layout paint style; will-change: transform; backface-visibility: hidden; }
+.mp-in { backface-visibility: hidden; }
+.qr-book.lite-fade { animation: qrFade .16s ease-out; }
+@keyframes qrFade { from { opacity: .4; } to { opacity: 1; } }
+.qr-lite { font-size: 15px; opacity: .6; }
+.qr-lite[aria-pressed="true"] { opacity: 1; background: rgba(255,255,255,.28); }
+.qr-title { position: relative; }
+.qr-saved { position: absolute; left: 0; right: 0; bottom: -13px; font-style: normal; font-size: 10px; font-weight: 800; color: #b9e6a8; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.qr-saved.on { opacity: 1; }

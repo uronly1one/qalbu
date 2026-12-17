@@ -1,10 +1,10 @@
 /*!
- * Qalbu App v1.9
+ * Qalbu App v2.0
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  */
 'use strict';
 
-const APP_VERSION = '1.9';
+const APP_VERSION = '2.0';
 const SUPABASE_URL = 'https://jobgimudgdtixykehxzd.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvYmdpbXVkZ2R0aXh5a2VoeHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTA4NzcsImV4cCI6MjExMjE4Njg3N30.EXsrvaXDBk0VcVh-OxkENIhHkK3FLjdKeD9QbMKRtDw';
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
@@ -597,20 +597,26 @@ function renderClock(force) {
     $('htTz').textContent = tzLabel();
     $('momentPill').textContent = `${HIJRI_MONTHS[h.m - 1].toUpperCase()} ${h.y} H`;
   }
-  $('htClock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  $('htSec').textContent = ':' + pad(now.getSeconds());
-  if (now.getSeconds() === 0 || force) renderNextPrayer(now);
+  const t = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  if (force || $('htClock').textContent !== t) {
+    $('htClock').textContent = t;
+    renderNextPrayer(now);
+  }
 }
+/* Jam hanya jam:menit, jadi cukup diperbarui sekali tiap pergantian menit (hemat baterai). */
 function startClock() {
   stopClock();
   renderClock(true);
-  clockTimer = setInterval(() => {
-    if (document.hidden) return;
-    if (state.tab === 0) renderClock(false);
-    else if (state.today !== dateKey(new Date())) renderClock(true);
-  }, 1000);
+  const tick = () => {
+    if (!document.hidden) {
+      if (state.tab === 0) renderClock(false);
+      else if (state.today !== dateKey(new Date())) renderClock(true);
+    }
+    clockTimer = setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
+  };
+  clockTimer = setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
 }
-function stopClock() { if (clockTimer) clearInterval(clockTimer); clockTimer = null; }
+function stopClock() { if (clockTimer) clearTimeout(clockTimer); clockTimer = null; }
 
 /* Jadwal sholat Pulau Bawean */
 const PRAYERS = [['imsak', 'Imsak'], ['subuh', 'Subuh'], ['terbit', 'Terbit'], ['dhuha', 'Dhuha'], ['dzuhur', 'Dzuhur'], ['ashar', 'Ashar'], ['maghrib', 'Maghrib'], ['isya', 'Isya']];
@@ -733,7 +739,7 @@ function deleteHabit(id) {
   renderHabits();
   showToast('Amalan pribadi dihapus');
 }
-async function saveProgress() {
+async function saveProgress(silent) {
   persist('done');
   if (!state.user) return;
   const client = await Promise.race([loadSupabase(), sleep(4000).then(() => null)]);
@@ -744,11 +750,52 @@ async function saveProgress() {
       const today = state.today;
       await client.from('qalbu_habits').delete().eq('user_wa', state.user.wa).eq('habit_date', today);
       const { error } = await client.from('qalbu_habits').insert(list.map((h) => ({ user_wa: state.user.wa, habit_date: today, title: h.title, is_completed: !!d[h.id] })));
-      if (!error) return showToast('Progres tersinkron ke server ✓');
+      if (!error) return silent ? undefined : showToast('Progres tersinkron ke server ✓');
     } catch (_) {}
   }
-  showToast('Progres tersimpan di perangkat');
+  if (!silent) showToast('Progres tersimpan di perangkat');
 }
+
+/* =========================================================
+   LAYAR SELALU MENYALA (Quran, Tahlil, Istighosah)
+   Wake Lock API; cadangan: video senyap berulang untuk HP/browser yang menolak.
+   ========================================================= */
+const QalbuWake = (() => {
+  const owners = new Set();
+  let lock = null, vid = null;
+  const VIDEO = { webm: 'data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAH5EU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggHj7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECPQAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYj4hxtp6pYGuZyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhB3NZQDgibCBELqBEJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDBzc9ZjwItjxYj4hxtp6pYGuWfIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDEuMDAwMDAwMDAwAB9DtnW/54EAo6OBAACAEAIAnQEqEAAQAABHCIWFiIWEiAICAAwNYAD+/6tQgKOVgQH0ALEBAAEQEAAYABhYL/QACAAAHFO7a5G7j7OBALeK94EB8YIBn/CBAw==', mp4: 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMsbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAlZ0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAAAAABAAAAAAHObWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAQABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABeW1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAATlzdGJsAAAAuXN0c2QAAAAAAAAAAQAAAKlhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAL2F2Y0MBQsAK/+EAF2dCwAqmEXsBEAAAAwAQAAADAEDxImEYAQAFaMhCMsgAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAU0AAAFNAAAAAYc3R0cwAAAAAAAAABAAAAAgAAIAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAgAAAAEAAAAcc3RzegAAAAAAAAAAAAAAAgAAApEAAAAJAAAAFHN0Y28AAAAAAAAAAQAAA1wAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAACom1kYXQAAAJ/BgX//3vcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MTYgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MToweDEzMSBtZT11bWggc3VibWU9MTAgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0yNCBjaHJvbWFfbWU9MSB0cmVsbGlzPTIgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBzdGl0Y2hhYmxlPTEgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj0yIHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NjAgcmM9Y3JmIG1idHJlZT0xIGNyZj00MC4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAACmWIgg3kxQABIHwAAAAFQZocE9Q=' };
+  function video() {
+    if (vid) return vid;
+    vid = document.createElement('video');
+    vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.muted = true; vid.loop = true;
+    vid.setAttribute('aria-hidden', 'true'); vid.tabIndex = -1;
+    vid.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
+    vid.src = vid.canPlayType('video/webm') ? VIDEO.webm : VIDEO.mp4;
+    document.body.appendChild(vid);
+    return vid;
+  }
+  async function acquire() {
+    if (!owners.size) return;
+    if ('wakeLock' in navigator && !lock) {
+      try {
+        lock = await navigator.wakeLock.request('screen');
+        lock.addEventListener('release', () => { lock = null; });
+      } catch (_) { lock = null; }
+    }
+    if (!lock && owners.size) { try { await video().play(); } catch (_) {} }
+  }
+  function release() {
+    if (lock) { try { lock.release(); } catch (_) {} lock = null; }
+    if (vid) { try { vid.pause(); } catch (_) {} }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') acquire(); });
+  return {
+    on(who) { owners.add(who); acquire(); },
+    off(who) { owners.delete(who); if (!owners.size) release(); },
+    active: () => owners.size > 0
+  };
+})();
+window.QalbuWake = QalbuWake;
 
 /* =========================================================
    RENDER: MOMEN & BERANDA
@@ -1053,6 +1100,7 @@ async function hydrateRemote() {
     if (state.tab === 3) { renderStack(); renderInfaq(); }
     if (state.tab === 2) { renderChatRoster(); renderChatMessages(); }
     startRealtime();
+    pullQuranPos();
   } catch (e) {
     $('chatConnState').textContent = 'Offline';
   }
@@ -1084,7 +1132,7 @@ async function openQuran(opts) {
   if (!window.QalbuQuran) {
     showLoading("Membuka Al-Qur'an…");
     try {
-      quranLoading = quranLoading || Promise.all([loadScript('./page-flip.js?v=2.0.7'), loadScript('./mushaf-data.js?v=1.9')]).then(() => loadScript('./quran.js?v=1.9'));
+      quranLoading = quranLoading || Promise.all([loadScript('./page-flip.js?v=2.0.7'), loadScript('./mushaf-data.js?v=2.0')]).then(() => loadScript('./quran.js?v=2.0'));
       await quranLoading;
     } catch (_) {
       quranLoading = null;
@@ -1097,12 +1145,73 @@ async function openQuran(opts) {
 }
 window.addEventListener('qalbu:quranpage', renderQuranResume);
 
+/* =========================================================
+   AUTO SAVE PROGRES BACA QUR'AN
+   - halaman terakhir tersimpan setiap pindah halaman (di perangkat)
+   - ceklis Tilawah hari ini otomatis tercentang setelah membaca
+   - disinkronkan ke server otomatis (tanpa menekan "Simpan progres")
+   ========================================================= */
+function todayQuranPages() {
+  const j = store.get('quranToday', null);
+  return j && j.d === dateKey(new Date()) && Array.isArray(j.pages) ? j.pages.length : 0;
+}
+function autoMarkTilawah() {
+  const n = todayQuranPages();
+  if (!n || !state.user) return;
+  const k = dateKey(new Date());
+  if (state.today !== k) state.today = k;
+  const d = state.done[k] || (state.done[k] = {});
+  const { list } = todayHabits();
+  let changed = false;
+  list.forEach((h) => {
+    if (h.quran !== true || d[h.id]) return;
+    const need = h.id === 'm9_tadarus' ? 20 : 1; // 1 juz = 20 halaman
+    if (n >= need) { d[h.id] = 1; changed = true; }
+  });
+  if (!changed) return;
+  pruneDone();
+  persist('done');
+  renderHabits();
+  if (store.get('autoToastDay', '') !== k) { store.set('autoToastDay', k); showToast('Tilawah hari ini tercatat otomatis ✓'); }
+}
+async function pushQuranPos() {
+  const last = store.get('quranLast', null);
+  if (!state.user || !last || !last.page) return;
+  const client = await Promise.race([loadSupabase(), sleep(4000).then(() => null)]);
+  if (!client) return store.set('quranDirty', true);
+  try {
+    const { error } = await client.from('qalbu_quran').upsert([{ user_wa: state.user.wa, last_page: last.page, last_surah: last.surah || '', updated_at: new Date(last.at || Date.now()).toISOString() }], { onConflict: 'user_wa' });
+    if (error) throw error;
+    store.set('quranDirty', false);
+  } catch (_) { store.set('quranDirty', true); }
+}
+async function pullQuranPos() {
+  if (!state.user) return;
+  const client = await loadSupabase();
+  if (!client) return;
+  try {
+    const { data } = await client.from('qalbu_quran').select('last_page, last_surah, updated_at').eq('user_wa', state.user.wa).maybeSingle();
+    if (!data || !data.last_page) return;
+    const local = store.get('quranLast', null);
+    const at = new Date(data.updated_at).getTime();
+    if (!local || !local.page || at > (local.at || 0)) {
+      store.set('quranLast', { page: data.last_page, surah: data.last_surah || '', at });
+      renderQuranResume();
+    } else if (store.get('quranDirty', false)) pushQuranPos();
+  } catch (_) {}
+}
+const syncQuranSoon = debounce(() => { saveProgress(true); pushQuranPos(); }, 4000);
+window.addEventListener('qalbu:quranread', () => { autoMarkTilawah(); syncQuranSoon(); });
+window.addEventListener('qalbu:quransave', () => { autoMarkTilawah(); saveProgress(true); pushQuranPos(); });
+window.addEventListener('online', () => { if (store.get('quranDirty', false)) pushQuranPos(); });
+
+
 let tahlilLoading = null;
 async function openTahlil(kind) {
   if (!window.QalbuTahlil) {
     showLoading('Membuka…');
     try {
-      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=1.9').then(() => loadScript('./tahlil.js?v=1.9'));
+      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=2.0').then(() => loadScript('./tahlil.js?v=2.0'));
       await tahlilLoading;
     } catch (_) {
       tahlilLoading = null; hideLoading();
