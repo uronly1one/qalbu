@@ -1,10 +1,10 @@
 /*!
- * Qalbu App v2.0
+ * Qalbu App v2.1
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  */
 'use strict';
 
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.1';
 const SUPABASE_URL = 'https://jobgimudgdtixykehxzd.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvYmdpbXVkZ2R0aXh5a2VoeHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTA4NzcsImV4cCI6MjExMjE4Njg3N30.EXsrvaXDBk0VcVh-OxkENIhHkK3FLjdKeD9QbMKRtDw';
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
@@ -509,6 +509,7 @@ function enterApplication(greet) {
   if (greet) showToast(greet);
   hydrateRemote();
   if (state.user) { remoteUpsertUser(state.user); fetchMaster(); }
+  setTimeout(walkFigure, 900);
 }
 
 /* =========================================================
@@ -640,6 +641,7 @@ function renderNextPrayer(now) {
   const name = PRAYERS.find((p) => p[0] === next)[1];
   const hh = Math.floor(diff / 60), mm = diff % 60;
   $('htNext').textContent = `🕌 ${name} ${j[next]} • ${hh ? hh + ' jam ' : ''}${mm} menit lagi`;
+  if ($('igNext')) $('igNext').textContent = `${name} ${j[next]}`;
 }
 function renderJadwal() {
   const cj = currentJadwal();
@@ -710,10 +712,75 @@ function renderHabits() {
   const total = list.length || 1;
   const doneCount = list.filter((x) => d[x.id]).length;
   const pct = Math.round((doneCount / total) * 100);
-  $('progressPercentText').textContent = `${pct}%`;
-  $('progressCountText').textContent = `${doneCount} dari ${list.length} selesai`;
-  $('progressBarFill').style.width = `${pct}%`;
-  $('progressRing').style.strokeDashoffset = 150.8 - (pct / 100) * 150.8;
+  renderHome(pct, doneCount, list.length);
+}
+
+/* ---------- Beranda: cincin, minggu ini, tilawah ---------- */
+const QURAN_GOALS = [5, 10, 20];
+function weekStats() {
+  const now = new Date();
+  const mondayOff = (now.getDay() + 6) % 7; // Senin = awal pekan
+  const out = [];
+  for (let i = 0; i < 7; i++) {
+    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOff + i);
+    const k = dateKey(dt);
+    const ids = momentHabits(buildDayContext(dt)).map((x) => x.id);
+    const mine = k === dateKey(now) ? state.custom.map((c) => c.id) : [];
+    const all = ids.concat(mine);
+    const d = state.done[k] || {};
+    const n = all.filter((id) => d[id]).length;
+    out.push({ k, wd: dt.getDay(), frac: all.length ? n / all.length : 0, full: all.length > 0 && n >= all.length, today: k === dateKey(now), future: dt > now && k !== dateKey(now) });
+  }
+  return out;
+}
+function setRing(id, frac) { const el = $(id); if (!el) return; const f = Math.max(0, Math.min(1, frac)); el.setAttribute('stroke-dasharray', `${f * 100} 100`); el.style.opacity = f > 0 ? 1 : 0; }
+function renderHome(pct, doneCount, totalCount) {
+  if (!$('h2Pct')) return;
+  const now = new Date();
+  const goal = Number(store.get('quranGoal', 10)) || 10;
+  const pages = todayQuranPages();
+  const wk = weekStats();
+  const fullDays = wk.filter((x) => x.full).length;
+  const first = state.user ? String(state.user.full_name || '').trim().split(/\s+/)[0] : '';
+  $('h2Hi').textContent = first ? `Assalamu'alaikum, ${first}` : "Assalamu'alaikum";
+  $('h2Pct').textContent = pct;
+  $('h2Amal').textContent = `${doneCount}/${totalCount}`;
+  $('h2Hal').textContent = pages;
+  $('h2Week').textContent = `${fullDays}/7`;
+  setRing('rgA', pct / 100);
+  setRing('rgB', pages / goal);
+  setRing('rgC', fullDays / 7);
+  // pekan
+  $('wkRow').innerHTML = wk.map((x) => {
+    const nm = ['Ahd', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][x.wd];
+    const ring = x.full
+      ? '<span class="wk-star">★</span>'
+      : `<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="#eee7d8" stroke-width="3"/>${x.frac > 0 ? `<circle cx="13" cy="13" r="10" fill="none" stroke="#4f7758" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(4, Math.round(x.frac * 100))} 100" transform="rotate(-90 13 13)"/>` : ''}</svg>`;
+    return `<div class="wk-d${x.today ? ' today' : ''}${x.future ? ' future' : ''}">${ring}<span>${nm}</span></div>`;
+  }).join('');
+  // kartu info
+  const hj = hijriOf(now);
+  $('igHijri').textContent = `${hj.d} ${HIJRI_MONTHS[hj.m - 1]}`;
+  $('igAmal').textContent = `${doneCount}/${totalCount}`;
+  const last = store.get('quranLast', null);
+  $('igPage').textContent = last && last.page ? `Hal. ${last.page}` : 'Mulai';
+  const nx = ($('htNext').textContent || '').replace('🕌 ', '').split(' • ')[0];
+  $('igNext').textContent = nx || '—';
+  // tilawah
+  const tp = Math.min(100, Math.round((pages / goal) * 100));
+  $('tlPct').textContent = `${tp}%`;
+  $('tlNow').textContent = `${pages} hlm`;
+  $('tlGoal').textContent = `Target ${goal} hlm`;
+  $('tlJuz').textContent = `${(pages / 20).toFixed(1).replace(/\.0$/, '')} juz dibaca`;
+  setRing('tlArc', pages / goal);
+  $('tlMood').textContent = tp >= 100 ? '🤩' : tp >= 60 ? '😊' : tp >= 25 ? '🙂' : '😐';
+  document.querySelectorAll('#tlStep button').forEach((b) => b.classList.toggle('on', Number(b.dataset.goal) === goal));
+}
+function walkFigure() {
+  const f = $('h2Fig');
+  if (!f || f.classList.contains('walk')) return;
+  f.classList.add('walk');
+  setTimeout(() => f.classList.remove('walk'), 2600);
 }
 function toggleHabit(id) {
   const k = state.today || dateKey(new Date());
@@ -1132,7 +1199,7 @@ async function openQuran(opts) {
   if (!window.QalbuQuran) {
     showLoading("Membuka Al-Qur'an…");
     try {
-      quranLoading = quranLoading || Promise.all([loadScript('./page-flip.js?v=2.0.7'), loadScript('./mushaf-data.js?v=2.0')]).then(() => loadScript('./quran.js?v=2.0'));
+      quranLoading = quranLoading || Promise.all([loadScript('./page-flip.js?v=2.0.7'), loadScript('./mushaf-data.js?v=2.1')]).then(() => loadScript('./quran.js?v=2.1'));
       await quranLoading;
     } catch (_) {
       quranLoading = null;
@@ -1143,7 +1210,7 @@ async function openQuran(opts) {
   }
   window.QalbuQuran.open(opts || {});
 }
-window.addEventListener('qalbu:quranpage', renderQuranResume);
+window.addEventListener('qalbu:quranpage', () => { renderQuranResume(); const l = store.get('quranLast', null); if ($('igPage')) $('igPage').textContent = l && l.page ? `Hal. ${l.page}` : 'Mulai'; });
 
 /* =========================================================
    AUTO SAVE PROGRES BACA QUR'AN
@@ -1201,7 +1268,7 @@ async function pullQuranPos() {
   } catch (_) {}
 }
 const syncQuranSoon = debounce(() => { saveProgress(true); pushQuranPos(); }, 4000);
-window.addEventListener('qalbu:quranread', () => { autoMarkTilawah(); syncQuranSoon(); });
+window.addEventListener('qalbu:quranread', () => { autoMarkTilawah(); renderHabits(); syncQuranSoon(); });
 window.addEventListener('qalbu:quransave', () => { autoMarkTilawah(); saveProgress(true); pushQuranPos(); });
 window.addEventListener('online', () => { if (store.get('quranDirty', false)) pushQuranPos(); });
 
@@ -1211,7 +1278,7 @@ async function openTahlil(kind) {
   if (!window.QalbuTahlil) {
     showLoading('Membuka…');
     try {
-      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=2.0').then(() => loadScript('./tahlil.js?v=2.0'));
+      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=2.1').then(() => loadScript('./tahlil.js?v=2.1'));
       await tahlilLoading;
     } catch (_) {
       tahlilLoading = null; hideLoading();
@@ -1278,6 +1345,9 @@ function bindEvents() {
     if (q) { e.stopPropagation(); const p = q.dataset.quranpage; return openQuran(p ? { page: Number(p) } : {}); }
     const qq = t.closest('[data-quran]');
     if (qq) return openQuran(qq.dataset.quran === 'list' ? { list: true } : {});
+    if (t.closest('#h2Fig')) return walkFigure();
+    const gl = t.closest('[data-goal]');
+    if (gl) { store.set('quranGoal', Number(gl.dataset.goal)); return renderHabits(); }
     const th = t.closest('[data-tahlil]');
     if (th) return openTahlil(th.dataset.tahlil);
     const del = t.closest('[data-delhabit]');

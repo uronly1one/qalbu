@@ -8,14 +8,14 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="description" content="Qalbu App — Mutaba'ah harian sesuai kalender Hijriah, Al-Qur'an mode mushaf, chat & agenda komunitas." />
-  <title>Qalbu App v2.0 — Mutaba'ah, Al-Qur'an & Komunitas</title>
+  <title>Qalbu App v2.1 — Mutaba'ah, Al-Qur'an & Komunitas</title>
   <!-- Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi. -->
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="./style.css?v=2.0" />
+  <link rel="stylesheet" href="./style.css?v=2.1" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" media="print" onload="this.media='all'" />
 </head>
 <body>
@@ -27,7 +27,7 @@
         <path d="M18.5 4.5L19.3 6.7L21.5 7.5L19.3 8.3L18.5 10.5L17.7 8.3L15.5 7.5L17.7 6.7L18.5 4.5Z" fill="#D9F99D"/>
       </svg>
     </div>
-    <h1 class="splash-title">Qalbu App <span class="splash-ver">v2.0</span></h1>
+    <h1 class="splash-title">Qalbu App <span class="splash-ver">v2.1</span></h1>
     <p class="splash-sub" id="splashHijri">Menyiapkan ruang ibadah…</p>
     <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
   </div>
@@ -50,7 +50,7 @@
   <!-- KUNCI: WAJIB LOGIN NAWA -->
   <div id="authScreen" class="auth-screen">
     <div class="auth-hero-green">
-      <div class="auth-badge" id="authBadge">🌙 QALBU APP v2.0</div>
+      <div class="auth-badge" id="authBadge">🌙 QALBU APP v2.1</div>
       <h2 class="auth-title">Assalamu'alaikum,<br/>Ahlan Wa Sahlan</h2>
       <p class="auth-desc">Qalbu dibuka dengan akun Nawa. Login dulu di Nawa (nomor WhatsApp + kode OTP), lalu kembali ke sini.</p>
     </div>
@@ -63,7 +63,7 @@
         <button type="button" class="lock-recheck" id="btnLockRecheck">Saya sudah login — periksa lagi</button>
       </div>
       <div class="auth-update">
-        <div class="au-info"><strong id="authVerText">Versi terpasang: 2.0</strong><small id="authUpdMsg">Ketuk untuk memeriksa pembaruan</small></div>
+        <div class="au-info"><strong id="authVerText">Versi terpasang: 2.1</strong><small id="authUpdMsg">Ketuk untuk memeriksa pembaruan</small></div>
         <button type="button" class="au-btn" id="btnCekUpdateAuth" data-action="checkUpdate">Cek Update</button>
       </div>
     </div>
@@ -77,7 +77,7 @@
         <div style="min-width:0;">
           <div class="brand-row">
             <span class="brand-title">Qalbu</span>
-            <span class="ver-pill">v2.0</span>
+            <span class="ver-pill">v2.1</span>
           </div>
           <p class="brand-sub" id="userSubtitle">Anggota Komunitas</p>
         </div>
@@ -92,16 +92,83 @@
 
       <!-- 0: BERANDA -->
       <section id="page-0" class="page-view active">
-        <div class="hero-time">
-          <div class="ht-row">
-            <span class="priority-pill" id="momentPill">RAJAB 1448 H</span>
-            <span class="ht-day" id="htDay">Kamis</span>
+        <section class="hero2" id="hero2">
+          <div class="h2-top">
+            <span class="h2-label">TARGET HARI INI</span>
+            <span class="h2-clock"><b id="htClock">00:00</b><i id="htTz">WIB</i></span>
           </div>
-          <div class="ht-clock"><span id="htClock">00:00</span><span class="ht-tz" id="htTz">WIB</span></div>
-          <div class="ht-hijri" id="htHijri">— H</div>
-          <div class="ht-greg" id="htGreg">—</div>
-          <div class="ht-next" id="htNext">Memuat jadwal sholat…</div>
-        </div>
+          <div class="h2-hi" id="h2Hi">Assalamu'alaikum</div>
+          <div class="h2-main">
+            <div class="h2-left">
+              <div class="h2-pct"><b id="h2Pct">0</b><sup>%</sup></div>
+              <div class="h2-sub">amalan hari ini</div>
+              <ul class="h2-stats">
+                <li><i class="ic a">✓</i><span><b id="h2Amal">0/0</b><small>amalan selesai</small></span></li>
+                <li><i class="ic b">📖</i><span><b id="h2Hal">0</b><small>halaman Qur'an</small></span></li>
+                <li><i class="ic c">★</i><span><b id="h2Week">0/7</b><small>hari tuntas pekan ini</small></span></li>
+              </ul>
+            </div>
+            <button class="h2-fig" id="h2Fig" type="button" aria-label="Ketuk agar berjalan">
+              <svg viewBox="0 0 240 400" role="img" aria-label="Ilustrasi pria berkopiah dan bersarung">
+                <defs>
+                  <linearGradient id="qbSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1c8a2"/><stop offset="1" stop-color="#d49a6f"/></linearGradient>
+                  <linearGradient id="qbKoko" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f1ebdd"/><stop offset="1" stop-color="#d9d0bb"/></linearGradient>
+                  <linearGradient id="qbSarung" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2d7c59"/><stop offset=".6" stop-color="#1e5c42"/><stop offset="1" stop-color="#143f2d"/></linearGradient>
+                  <linearGradient id="qbPeci" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c3c46"/><stop offset="1" stop-color="#0d0d12"/></linearGradient>
+                  <pattern id="qbPlaid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 8H16M8 0V16" stroke="#f0d27a" stroke-opacity=".5" stroke-width="1.3"/><path d="M0 0H16M0 0V16" stroke="#0b2a1c" stroke-opacity=".5" stroke-width="2"/></pattern>
+                </defs>
+                <g class="rings">
+                  <ellipse cx="120" cy="372" rx="108" ry="24" fill="none" stroke="#e7ddcb" stroke-width="11"/>
+                  <ellipse id="rgA" cx="120" cy="372" rx="108" ry="24" fill="none" stroke="#4f7758" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+                  <ellipse cx="120" cy="372" rx="86" ry="19" fill="none" stroke="#ece3d2" stroke-width="10"/>
+                  <ellipse id="rgB" cx="120" cy="372" rx="86" ry="19" fill="none" stroke="#c9a95c" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+                  <ellipse cx="120" cy="372" rx="64" ry="14" fill="none" stroke="#efe8da" stroke-width="9"/>
+                  <ellipse id="rgC" cx="120" cy="372" rx="64" ry="14" fill="none" stroke="#3d5a9a" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+                </g>
+                <g class="fig">
+                  <ellipse cx="120" cy="372" rx="52" ry="8" fill="#000" opacity=".16"/>
+                  <g class="foot fl"><ellipse cx="98" cy="366" rx="17" ry="8" fill="#c98e63"/><path d="M84 366Q98 358 112 366" stroke="#7a4b2c" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+                  <g class="foot fr"><ellipse cx="142" cy="366" rx="17" ry="8" fill="#c98e63"/><path d="M128 366Q142 358 156 366" stroke="#7a4b2c" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+                  <g class="body">
+                    <g class="sl"><path d="M78 212H120V358H74Q69 358 70.5 352Z" fill="url(#qbSarung)"/><path d="M78 212H120V358H74Q69 358 70.5 352Z" fill="url(#qbPlaid)"/></g>
+                    <g class="sr"><path d="M120 212H162L169.500 352Q171 358 166 358H120Z" fill="url(#qbSarung)"/><path d="M120 212H162L169.500 352Q171 358 166 358H120Z" fill="url(#qbPlaid)"/></g>
+                    <path d="M120 218V356" stroke="#0b2a1c" stroke-opacity=".35" stroke-width="2"/>
+                    <rect x="72" y="344" width="96" height="14" rx="3" fill="#0e3626" opacity=".55"/>
+                    <rect x="76" y="203" width="88" height="17" rx="8.500" fill="#174d36"/>
+                    <path d="M82 208Q120 214 158 208" stroke="#ffffff" stroke-opacity=".18" stroke-width="2" fill="none"/>
+                    <g class="arm al"><rect x="64" y="118" width="22" height="94" rx="11" fill="url(#qbKoko)" stroke="#d3caB4" stroke-width="1"/><rect x="64" y="198" width="22" height="7" fill="#e5dcc6"/><ellipse cx="75" cy="219" rx="8.500" ry="10.500" fill="url(#qbSkin)"/></g>
+                    <g class="arm ar"><rect x="154" y="118" width="22" height="94" rx="11" fill="url(#qbKoko)" stroke="#d3caB4" stroke-width="1"/><rect x="154" y="198" width="22" height="7" fill="#e5dcc6"/><ellipse cx="165" cy="219" rx="8.500" ry="10.500" fill="url(#qbSkin)"/></g>
+                    <path d="M80 130Q82 112 102 108H138Q158 112 160 130L158 214Q159 228 120 234Q81 228 82 214Z" fill="url(#qbKoko)" stroke="#d3caB4" stroke-width="1"/>
+                    <path d="M120 126V230" stroke="#cfc5ad" stroke-width="1.600"/>
+                    <circle cx="120" cy="140" r="2.200" fill="#bdb298"/><circle cx="120" cy="162" r="2.200" fill="#bdb298"/><circle cx="120" cy="184" r="2.200" fill="#bdb298"/>
+                    <rect x="132" y="168" width="19" height="21" rx="2.500" fill="none" stroke="#d6cdb7" stroke-width="1.400"/>
+                    <path d="M104 106H136V122Q120 130 104 122Z" fill="#e9e1cd" stroke="#cdc3ab" stroke-width="1"/>
+                    <rect x="109" y="86" width="22" height="26" rx="7" fill="#d09669"/>
+                    <g class="head">
+                      <ellipse cx="93" cy="70" rx="4.800" ry="7.500" fill="#d9a075"/><ellipse cx="147" cy="70" rx="4.800" ry="7.500" fill="#d9a075"/>
+                      <ellipse cx="120" cy="66" rx="27.500" ry="31.500" fill="url(#qbSkin)"/>
+                      <path d="M94 74Q95 99 120 103Q145 99 146 74Q141 87 131 87Q120 91 109 87Q99 87 94 74Z" fill="#2b2522"/>
+                      <path d="M111 89Q120 95 129 89" stroke="#e8b3a0" stroke-width="2.200" fill="none" stroke-linecap="round"/>
+                      <ellipse cx="110" cy="70" rx="2.700" ry="3.300" fill="#2a1b12"/><ellipse cx="130" cy="70" rx="2.700" ry="3.300" fill="#2a1b12"/>
+                      <path d="M103 62Q110 58.500 117 62M123 62Q130 58.500 137 62" stroke="#2a1b12" stroke-width="2.300" fill="none" stroke-linecap="round"/>
+                      <path d="M120 72Q123 79 119 80" stroke="#bd855b" stroke-width="1.800" fill="none" stroke-linecap="round"/>
+                      <circle cx="104" cy="80" r="4.500" fill="#e5775a" opacity=".2"/><circle cx="136" cy="80" r="4.500" fill="#e5775a" opacity=".2"/>
+                      <path d="M92.500 56L96 30Q120 17 144 30L147.500 56Q120 63 92.500 56Z" fill="url(#qbPeci)"/>
+                      <path d="M101 32Q120 24 139 32" stroke="#ffffff" stroke-opacity=".2" stroke-width="3" fill="none" stroke-linecap="round"/>
+                      <path d="M92.500 56Q120 63 147.500 56" stroke="#000" stroke-opacity=".35" stroke-width="2" fill="none"/>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </button>
+          </div>
+          <div class="h2-date">
+            <span class="priority-pill" id="momentPill">RAJAB 1448 H</span>
+            <span class="h2-dt"><b id="htDay">Kamis</b> • <span id="htHijri">— H</span></span>
+          </div>
+          <div class="h2-greg" id="htGreg">—</div>
+          <div class="h2-next" id="htNext">Memuat jadwal sholat…</div>
+        </section>
 
         <div class="moment-card" id="momentCard">
           <div class="mc-icon" id="mcIcon">🌙</div>
@@ -116,18 +183,39 @@
           <button type="button" data-tahlil="istighosah"><span class="th-e-ic">📿</span><span><strong>Istighosah</strong><small>Teks Arab, layar penuh</small></span></button>
         </div>
 
-        <div class="botanical-card progress-card">
-          <div class="ring-wrap">
-            <svg viewBox="0 0 60 60" aria-hidden="true">
-              <circle cx="30" cy="30" r="24" fill="none" stroke="#eef4ef" stroke-width="6"></circle>
-              <circle id="progressRing" cx="30" cy="30" r="24" fill="none" stroke="#4f7758" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle>
-            </svg>
-            <span class="ring-text" id="progressPercentText">0%</span>
+        <div class="wk-card">
+          <div class="wk-row" id="wkRow"></div>
+          <button class="wk-btn" data-quran="resume" type="button">Lanjut Baca Al-Qur'an</button>
+        </div>
+
+        <div class="info-grid">
+          <button class="ig" type="button" data-open="modalImsak"><small>Sholat berikutnya</small><b id="igNext">—</b></button>
+          <button class="ig" type="button" data-quran="resume"><small>Posisi bacaan</small><b id="igPage">Hal. 1</b></button>
+          <button class="ig" type="button" data-nav="1"><small>Tanggal Hijriah</small><b id="igHijri">—</b></button>
+          <button class="ig" type="button" data-nav="1"><small>Amalan hari ini</small><b id="igAmal">0/0</b></button>
+        </div>
+
+        <div class="tl-card">
+          <svg class="tl-arc" viewBox="0 0 220 220" aria-hidden="true">
+            <circle cx="110" cy="110" r="78" fill="none" stroke="#ffffff" stroke-width="38"/>
+            <circle id="tlArc" cx="110" cy="110" r="78" fill="none" stroke="#8fbf6a" stroke-width="38" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 110 110)"/>
+          </svg>
+          <div class="tl-pct"><b id="tlPct">0%</b><small>tercapai</small></div>
+          <div class="tl-right">
+            <small>Tilawah hari ini</small>
+            <b id="tlNow">0 hlm</b>
+            <span id="tlGoal">Target 10 hlm</span>
+            <div class="tl-sub" id="tlJuz">0 juz dibaca</div>
+            <div class="tl-sub" id="quranResumeHome">Mulai membaca dari Al-Fatihah</div>
           </div>
-          <div style="flex:1; min-width:0;">
-            <div class="pc-title">Progres Amalan Hari Ini</div>
-            <div class="pc-sub" id="progressCountText">0 dari 0 selesai</div>
-            <div class="bar-track"><div class="bar-fill" id="progressBarFill" style="width:0%"></div></div>
+          <span class="tl-mood" id="tlMood">😐</span>
+          <div class="tl-step" id="tlStep" role="group" aria-label="Target halaman per hari">
+            <button type="button" data-goal="5">5</button><i></i><button type="button" data-goal="10">10</button><i></i><button type="button" data-goal="20">20</button>
+            <small>halaman / hari</small>
+          </div>
+          <div class="tl-btns">
+            <button type="button" class="tl-b2" data-tahlil="tahlil">🤲 Tahlil</button>
+            <button type="button" class="tl-b1" data-quran="resume">＋ Baca Al-Qur'an</button>
           </div>
         </div>
 
@@ -141,15 +229,6 @@
           </div>
           <div class="habit-list" id="homeHabitsContainer"></div>
         </div>
-
-        <button class="quran-cta" data-quran="resume" type="button">
-          <span class="qc-icon">📖</span>
-          <span class="qc-body">
-            <strong>Al-Qur'an Mushaf</strong>
-            <small id="quranResumeHome">Mulai membaca dari Al-Fatihah</small>
-          </span>
-          <span class="qc-go">Buka ›</span>
-        </button>
 
         <div class="botanical-card">
           <div class="card-head" style="margin-bottom:8px;">
@@ -353,17 +432,17 @@
   <div class="modal-backdrop" id="modalUpdateInfo">
     <div class="modal-card" style="max-width:340px;">
       <div class="modal-head">
-        <div style="display:flex; align-items:center; gap:8px;"><span class="info-dot">!</span><h3>Qalbu App Ver.2.0</h3></div>
+        <div style="display:flex; align-items:center; gap:8px;"><span class="info-dot">!</span><h3>Qalbu App Ver.2.1</h3></div>
         <button class="modal-x" data-close="modalUpdateInfo" aria-label="Tutup">✕</button>
       </div>
       <div class="info-box">
-        <div class="info-box-title">Pembaruan v2.0</div>
+        <div class="info-box-title">Pembaruan v2.1</div>
         <ul>
           <li>Peningkatan fitur</li>
           <li>Perbaikan bug dan peningkatan performa</li>
         </ul>
       </div>
-      <p class="pc-sub" id="infoUpdMsg" style="margin-top:10px; text-align:center;">Versi terpasang: 2.0</p>
+      <p class="pc-sub" id="infoUpdMsg" style="margin-top:10px; text-align:center;">Versi terpasang: 2.1</p>
       <button class="btn-sage-full" id="btnCekUpdate" data-action="checkUpdate" style="margin-top:8px; padding:10px; font-size:12.5px;">Cek Update</button>
     </div>
   </div>
@@ -372,6 +451,6 @@
   <div id="quranReader" class="qr" aria-hidden="true"></div>
   <div id="tahlilReader" class="th" aria-hidden="true"></div>
 
-  <script src="./app.js?v=2.0" defer></script>
+  <script src="./app.js?v=2.1" defer></script>
 </body>
 </html>

@@ -1,5 +1,11 @@
 # Changelog — Qalbu App
 
+## [2.1] - 2026-12-17
+### Diubah
+- **Beranda dirancang ulang**: persentase amalan besar, tiga cincin progres (amalan, tilawah, hari tuntas pekan ini), dan karakter pria berkopiah, bersarung, berbaju koko yang bisa diketuk agar berjalan.
+- Strip pekan (Sen–Min) dengan cincin tiap hari, tombol Lanjut Baca Al-Qur'an, dan empat kartu info (sholat berikutnya, posisi bacaan, tanggal Hijriah, amalan).
+- Kartu **Tilawah hari ini** dengan target halaman per hari (5 / 10 / 20) dan penunjuk semangat.
+
 ## [2.0] - 2026-12-17
 ### Ditambahkan
 - **Layar selalu menyala** saat membaca Al-Qur'an, Tahlil, dan Istighosah (otomatis kembali normal setelah ditutup). Ada cadangan untuk HP/browser yang menolak.
