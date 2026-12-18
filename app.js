@@ -1,10 +1,10 @@
 /*!
- * Qalbu App v2.1
+ * Qalbu App v2.2
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  */
 'use strict';
 
-const APP_VERSION = '2.1';
+const APP_VERSION = '2.2';
 const SUPABASE_URL = 'https://jobgimudgdtixykehxzd.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvYmdpbXVkZ2R0aXh5a2VoeHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTA4NzcsImV4cCI6MjExMjE4Njg3N30.EXsrvaXDBk0VcVh-OxkENIhHkK3FLjdKeD9QbMKRtDw';
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
@@ -19,6 +19,13 @@ const store = {
   del(k) { try { localStorage.removeItem(LS + k); } catch (_) {} }
 };
 const legacy = (k, d) => { try { const v = localStorage.getItem('qalbu_v13_' + k); return v ? JSON.parse(v) : d; } catch (_) { return d; } };
+const THEMES = { sage: '#4f7758', senja: '#a36361' };
+function applyTheme(t) {
+  if (!THEMES[t]) t = 'sage';
+  if (t === 'sage') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', THEMES[t]);
+  document.querySelectorAll('[data-theme-set]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-theme-set') === t));
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pad = (n) => String(n).padStart(2, '0');
 const dateKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -1278,7 +1285,7 @@ async function openTahlil(kind) {
   if (!window.QalbuTahlil) {
     showLoading('Membuka…');
     try {
-      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=2.1').then(() => loadScript('./tahlil.js?v=2.1'));
+      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=2.2').then(() => loadScript('./tahlil.js?v=2.2'));
       await tahlilLoading;
     } catch (_) {
       tahlilLoading = null; hideLoading();
@@ -1352,6 +1359,8 @@ function bindEvents() {
     if (th) return openTahlil(th.dataset.tahlil);
     const del = t.closest('[data-delhabit]');
     if (del) { e.stopPropagation(); return deleteHabit(del.dataset.delhabit); }
+    const ths = t.closest('[data-theme-set]');
+    if (ths) { store.set('theme', ths.getAttribute('data-theme-set')); return applyTheme(ths.getAttribute('data-theme-set')); }
     const hb = t.closest('[data-habit]');
     if (hb) return toggleHabit(hb.dataset.habit);
     const nav = t.closest('[data-nav]');
@@ -1418,6 +1427,7 @@ function bindEvents() {
    ========================================================= */
 let booted = false;
 function boot() {
+  applyTheme(store.get('theme', 'sage'));
   if (booted) return;
   booted = true;
   initBackLock();
