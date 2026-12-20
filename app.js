@@ -1,12 +1,12 @@
 /*!
- * Qalbu App v2.2
+ * Qalbu App v2.3
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  */
 'use strict';
 
-const APP_VERSION = '2.2';
-const SUPABASE_URL = 'https://jobgimudgdtixykehxzd.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvYmdpbXVkZ2R0aXh5a2VoeHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTA4NzcsImV4cCI6MjExMjE4Njg3N30.EXsrvaXDBk0VcVh-OxkENIhHkK3FLjdKeD9QbMKRtDw';
+const APP_VERSION = '2.3';
+const SUPABASE_URL = 'https://xtopjgxpcuzllzggnhny.supabase.co'; // v2.3: memakai proyek Supabase Nawa (tabel qalbu_*)
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0b3BqZ3hwY3V6bGx6Z2duaG55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTMwNjYsImV4cCI6MjExMTI4OTA2Nn0.M-l4JppxPgOfN7uYprjgElsz5eCt6sxode_jbMKYJhs';
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
 
 /* ---------------- util ---------------- */
@@ -1285,7 +1285,7 @@ async function openTahlil(kind) {
   if (!window.QalbuTahlil) {
     showLoading('Membuka…');
     try {
-      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=2.2').then(() => loadScript('./tahlil.js?v=2.2'));
+      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=2.3').then(() => loadScript('./tahlil.js?v=2.3'));
       await tahlilLoading;
     } catch (_) {
       tahlilLoading = null; hideLoading();

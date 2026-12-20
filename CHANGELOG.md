@@ -1,5 +1,10 @@
 # Changelog — Qalbu App
 
+## 2.3
+- Qalbu memakai proyek Supabase Nawa (tabel berawalan qalbu_), sehingga proyek Supabase Qalbu tidak diperlukan lagi.
+- database.sql dijalankan sekali di SQL Editor proyek Nawa (aman diulang, tabel Nawa tidak disentuh).
+- Semua fitur tetap sama.
+
 ## 2.2
 - Tema baru "Pastel Senja" (palet #9EABA2 #BDD1C5 #EECC8C #E8B298 #D3A29D #A36361).
 - Pemilih tema di menu "!" (Info Versi): Hijau Sage (bawaan) dan Pastel Senja. Pilihan tersimpan di perangkat dan langsung berlaku tanpa kedip saat aplikasi dibuka.

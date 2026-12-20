@@ -1,5 +1,7 @@
 -- =========================================================
--- DATABASE QALBU APP v2.0  (Supabase)
+-- DATABASE QALBU APP v2.3  (Supabase)
+-- v2.3: Qalbu kini memakai proyek Supabase NAWA. Jalankan file ini di SQL Editor proyek Nawa.
+--       Semua objek berawalan qalbu_ sehingga tabel/fungsi Nawa tidak tersentuh.
 -- Cara pakai: Supabase -> SQL Editor -> New query -> tempel SEMUA -> Run
 -- Aman dijalankan berulang kali. Data yang sudah ada tidak dihapus.
 -- v1.7: login Qalbu lewat akun Nawa. Kolom PIN tidak dipakai lagi (dibiarkan agar data lama aman).
