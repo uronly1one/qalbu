@@ -1506,3 +1506,12 @@ html, body {
 :root[data-theme="senja"] .tl-b1 { color: #fff; }
 :root[data-theme="senja"] .moment-card.special { background: linear-gradient(135deg, #fdf3dc 0%, #fff 70%); border-color: #eecc8c; }
 :root[data-theme="senja"] .priority-pill { color: var(--sage-800); }
+
+/* ===== v2.4: mode offline ===== */
+.offline-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px; max-height: 0; overflow: hidden; opacity: 0; background: #3b2f1a; color: #ffe9b0; font-size: 11.5px; font-weight: 800; letter-spacing: .01em; transition: max-height .3s ease, opacity .3s ease, padding .3s ease; padding: 0 14px; }
+.offline-bar.show { max-height: 40px; opacity: 1; padding: 7px 14px; }
+.off-dot { width: 8px; height: 8px; border-radius: 50%; background: #ffb454; box-shadow: 0 0 0 3px rgba(255,180,84,.25); flex-shrink: 0; }
+.off-sec { margin-top: 12px; }
+.off-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--sage-100); border-radius: 14px; padding: 8px 8px 8px 12px; font-size: 11.5px; font-weight: 700; color: var(--sage-800); }
+.off-btn { border: 0; border-radius: 999px; padding: 8px 14px; background: var(--sage-700); color: #fff; font-family: inherit; font-weight: 800; font-size: 12px; cursor: pointer; min-width: 74px; }
+.off-btn:disabled { opacity: .7; }

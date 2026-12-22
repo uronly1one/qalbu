@@ -1,10 +1,10 @@
 /*!
- * Qalbu App v2.3
+ * Qalbu App v2.4
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  */
 'use strict';
 
-const APP_VERSION = '2.3';
+const APP_VERSION = '2.4';
 const SUPABASE_URL = 'https://xtopjgxpcuzllzggnhny.supabase.co'; // v2.3: memakai proyek Supabase Nawa (tabel qalbu_*)
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0b3BqZ3hwY3V6bGx6Z2duaG55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTMwNjYsImV4cCI6MjExMTI4OTA2Nn0.M-l4JppxPgOfN7uYprjgElsz5eCt6sxode_jbMKYJhs';
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
@@ -55,6 +55,7 @@ let sbPromise = null;
 function loadSupabase() {
   if (sb) return Promise.resolve(sb);
   if (sbPromise) return sbPromise;
+  if (navigator.onLine === false) return Promise.resolve(null); // v2.4: offline, tidak mencoba jaringan
   sbPromise = new Promise((resolve) => {
     const done = () => {
       try {
@@ -73,6 +74,112 @@ function loadSupabase() {
     document.head.appendChild(s);
   });
   return sbPromise;
+}
+
+/* =========================================================
+   MODE OFFLINE OTOMATIS (v2.4)
+   - Terdeteksi sendiri lewat status jaringan browser; bar "Mode offline" muncul/hilang otomatis.
+   - Semua fitur personal (amalan, Qur'an, Tahlil, jadwal, tema) tetap jalan tanpa internet.
+   - Kiriman chat/agenda/infaq/amalan saat offline masuk antrean dan terkirim otomatis saat online.
+   ========================================================= */
+const isOnline = () => navigator.onLine !== false;
+let outboxBusy = false;
+function outboxGet() { const o = store.get('outbox', []); return Array.isArray(o) ? o : []; }
+function outboxAdd(t, row) { const o = outboxGet(); o.push({ t, row, n: 0, at: Date.now() }); store.set('outbox', o.slice(-200)); updateOfflineBar(); }
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+function updateOfflineBar() {
+  const bar = document.getElementById('offlineBar');
+  if (!bar) return;
+  const n = outboxGet().length;
+  const off = !isOnline();
+  bar.classList.toggle('show', off);
+  document.body.classList.toggle('is-offline', off);
+  const txt = document.getElementById('offlineTxt');
+  if (txt) txt.textContent = off ? (n ? `Mode offline • ${n} menunggu dikirim` : 'Mode offline • data tersimpan di perangkat') : '';
+  const cs = document.getElementById('chatConnState');
+  if (cs && off) cs.textContent = 'Offline';
+}
+async function flushOutbox() {
+  if (outboxBusy || !isOnline() || !state.user) return;
+  const list = outboxGet();
+  if (!list.length) return;
+  outboxBusy = true;
+  const client = await Promise.race([loadSupabase(), sleep(6000).then(() => null)]);
+  if (!client) { outboxBusy = false; return; }
+  const rest = [];
+  let sent = 0;
+  for (const it of list) {
+    try {
+      let r;
+      if (it.t === 'msg') {
+        r = await withTimeout(client.from('qalbu_messages').insert([it.row]).select().single(), 10000);
+        if (!r.error && r.data) addMessages([r.data]);
+      } else if (it.t === 'event') r = await withTimeout(client.from('qalbu_events').insert([it.row]), 10000);
+      else if (it.t === 'don') r = await withTimeout(client.from('qalbu_donations').insert([it.row]), 10000);
+      else continue;
+      if (r && r.error) throw r.error;
+      sent++;
+    } catch (e) {
+      // Ditolak server (ada kode galat) = buang; masalah jaringan = coba lagi nanti (maks. 6x)
+      it.n = (it.n || 0) + 1;
+      if (!(e && e.code) && it.n < 6) rest.push(it);
+    }
+  }
+  store.set('outbox', rest);
+  outboxBusy = false;
+  updateOfflineBar();
+  if (sent) { persist('messages'); showToast(`${sent} kiriman tertunda terkirim ✓`); renderChatMessages(); }
+}
+function goOffline() {
+  updateOfflineBar();
+  showToast('Offline — aplikasi tetap bisa dipakai');
+  try { stopRealtime(); } catch (_) {}
+}
+async function goOnline() {
+  updateOfflineBar();
+  showToast('Kembali online — menyinkronkan…');
+  if (!state.user) return;
+  await sleep(600); // beri waktu jaringan stabil
+  if (!isOnline()) return;
+  if (store.get('habitsDirty', '') ) saveProgress(true);
+  if (store.get('quranDirty', false)) pushQuranPos();
+  await flushOutbox();
+  hydrateRemote();
+  fetchJadwal();
+}
+window.addEventListener('offline', goOffline);
+window.addEventListener('online', goOnline);
+
+/* Unduh seluruh font Al-Qur'an agar bisa dibaca tanpa internet (sekali saja) */
+async function downloadQuranOffline() {
+  const btn = document.getElementById('btnQuranOffline');
+  const msg = document.getElementById('quranOffMsg');
+  if (!btn || btn.disabled) return;
+  if (!isOnline()) return showToast('Perlu internet untuk mengunduh');
+  const bases = ['https://cdn.jsdelivr.net/npm/quran-qcf4@1.1.0/fonts-woff2/', 'https://unpkg.com/quran-qcf4@1.1.0/fonts-woff2/'];
+  const files = ['QCF4_QBSML.woff2'];
+  for (let i = 1; i <= 604; i++) files.push(`QCF4_Hafs_${String(i).padStart(2, '0')}_W.woff2`);
+  btn.disabled = true;
+  let done = 0, fail = 0, idx = 0;
+  const upd = () => { msg.textContent = `Mengunduh Al-Qur'an… ${done}/${files.length}`; btn.textContent = `${Math.round(done * 100 / files.length)}%`; };
+  upd();
+  const worker = async () => {
+    while (idx < files.length) {
+      const f = files[idx++];
+      let ok = false;
+      for (const b of bases) {
+        try { const r = await withTimeout(fetch(b + f), 20000); if (r.ok) { await r.arrayBuffer(); ok = true; break; } } catch (_) {}
+        if (!isOnline()) break;
+      }
+      if (ok) done++; else fail++;
+      if (((done + fail) % 6) === 0) upd();
+      if (!isOnline()) { idx = files.length; }
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  btn.disabled = false;
+  if (done === files.length) { store.set('quranOffline', true); msg.textContent = "Al-Qur'an tersimpan untuk offline ✓"; btn.textContent = 'Unduh ulang'; showToast("Al-Qur'an siap dibaca offline ✓"); }
+  else { msg.textContent = `Terunduh ${done}/${files.length}. Ketuk lagi untuk melanjutkan.`; btn.textContent = 'Lanjutkan'; }
 }
 
 /* =========================================================
@@ -636,7 +743,39 @@ const addMin = (s, m) => { const t = (toMin(s) + m + 1440) % 1440; return `${pad
 
 function currentJadwal() {
   const k = dateKey(new Date());
-  return jadwal && jadwal.date === k ? jadwal : { date: k, t: JADWAL_DEFAULT, src: 'perkiraan' };
+  if (jadwal && jadwal.date === k) return jadwal;
+  const days = store.get('jadwalDays', {});
+  if (days[k]) return { date: k, t: days[k], src: 'api' }; // dari simpanan offline
+  return { date: k, t: JADWAL_DEFAULT, src: 'perkiraan' };
+}
+/* Simpan jadwal 7 hari ke depan agar tetap akurat saat offline */
+let prefetching = false;
+async function prefetchJadwal(now) {
+  if (prefetching) return;
+  prefetching = true;
+  try {
+    const days = store.get('jadwalDays', {});
+    const keep = {};
+    const today = dateKey(now);
+    Object.keys(days).forEach((d) => { if (d >= today) keep[d] = days[d]; });
+    for (let i = 1; i <= 7; i++) {
+      const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      const dk = dateKey(dt);
+      if (keep[dk]) continue;
+      if (!isOnline()) break;
+      try {
+        const res = await withTimeout(fetch(`https://api.myquran.com/v2/sholat/jadwal/1612/${dt.getFullYear()}/${pad(dt.getMonth() + 1)}/${pad(dt.getDate())}`), 8000);
+        if (!res.ok) break;
+        const j = ((await res.json()).data || {}).jadwal;
+        if (!j) break;
+        const t = {};
+        PRAYERS.forEach(([key]) => { if (j[key]) t[key] = addMin(j[key], -1); });
+        keep[dk] = t;
+      } catch (_) { break; }
+    }
+    store.set('jadwalDays', keep);
+  } catch (_) {}
+  prefetching = false;
 }
 function renderNextPrayer(now) {
   const j = currentJadwal().t;
@@ -663,7 +802,8 @@ async function fetchJadwal() {
   const k = dateKey(now);
   if (jadwal && jadwal.date === k && jadwal.src === 'api') return;
   try {
-    const res = await fetch(`https://api.myquran.com/v2/sholat/jadwal/1612/${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())}`);
+    if (!isOnline()) return;
+    const res = await withTimeout(fetch(`https://api.myquran.com/v2/sholat/jadwal/1612/${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())}`), 8000);
     if (!res.ok) return;
     const json = await res.json();
     const j = json && json.data && json.data.jadwal;
@@ -673,6 +813,7 @@ async function fetchJadwal() {
     PRAYERS.forEach(([key]) => { if (j[key]) t[key] = addMin(j[key], -1); });
     jadwal = { date: k, t, src: 'api' };
     store.set('jadwal', jadwal);
+    prefetchJadwal(now);
     renderNextPrayer(new Date());
     if ($('modalImsak').classList.contains('active')) renderJadwal();
   } catch (_) {}
@@ -816,18 +957,19 @@ function deleteHabit(id) {
 async function saveProgress(silent) {
   persist('done');
   if (!state.user) return;
-  const client = await Promise.race([loadSupabase(), sleep(4000).then(() => null)]);
+  const client = isOnline() ? await Promise.race([loadSupabase(), sleep(4000).then(() => null)]) : null;
   if (client) {
     try {
       const { list } = todayHabits();
       const d = state.done[state.today] || {};
       const today = state.today;
-      await client.from('qalbu_habits').delete().eq('user_wa', state.user.wa).eq('habit_date', today);
-      const { error } = await client.from('qalbu_habits').insert(list.map((h) => ({ user_wa: state.user.wa, habit_date: today, title: h.title, is_completed: !!d[h.id] })));
-      if (!error) return silent ? undefined : showToast('Progres tersinkron ke server ✓');
+      await withTimeout(client.from('qalbu_habits').delete().eq('user_wa', state.user.wa).eq('habit_date', today), 10000);
+      const { error } = await withTimeout(client.from('qalbu_habits').insert(list.map((h) => ({ user_wa: state.user.wa, habit_date: today, title: h.title, is_completed: !!d[h.id] }))), 10000);
+      if (!error) { store.set('habitsDirty', ''); return silent ? undefined : showToast('Progres tersinkron ke server ✓'); }
     } catch (_) {}
   }
-  if (!silent) showToast('Progres tersimpan di perangkat');
+  store.set('habitsDirty', state.today); // dikirim otomatis saat online lagi
+  if (!silent) showToast(isOnline() ? 'Progres tersimpan di perangkat' : 'Offline — progres tersimpan, dikirim saat online');
 }
 
 /* =========================================================
@@ -975,7 +1117,7 @@ function renderChatMessages() {
     if (dk && dk !== lastDay) { lastDay = dk; sep = `<div class="chat-day-sep">${dk === dateKey(new Date()) ? 'Hari ini' : `${d.getDate()} ${MONTHS_GS[d.getMonth()]}`}</div>`; }
     const mine = m.sender_wa === me;
     return sep + (mine
-      ? `<div class="msg-group me"><div class="msg-meta"><span>${fmtTime(m.created_at)}${m.pending ? ' • mengirim…' : ''}</span></div><div class="msg-bubble-me">${esc(m.message_text)}</div></div>`
+      ? `<div class="msg-group me"><div class="msg-meta"><span>${fmtTime(m.created_at)}${m.pending ? (m.queued ? ' • menunggu koneksi' : ' • mengirim…') : ''}</span></div><div class="msg-bubble-me">${esc(m.message_text)}</div></div>`
       : `<div class="msg-group other"><div class="msg-meta"><strong>${esc(m.sender_name)}</strong> <span>${fmtTime(m.created_at)}</span></div><div class="msg-bubble-other">${esc(m.message_text)}</div></div>`);
   }).join('') || '<p style="font-size:11.5px; color:#64748b; text-align:center; margin:auto 0; padding:12px;">Belum ada pesan. Kirim pesan pertama Anda!</p>';
   box.scrollTop = box.scrollHeight;
@@ -1020,17 +1162,20 @@ async function sendChatMessage(e) {
   state.messages.push(msg);
   input.value = '';
   renderChatMessages();
-  const client = await loadSupabase();
-  if (!client) { msg.pending = false; persist('messages'); renderChatMessages(); return showToast('Offline — pesan tersimpan di perangkat'); }
+  const row = { sender_wa: msg.sender_wa, sender_name: msg.sender_name, sender_avatar: '', room: msg.room, message_text: msg.message_text };
+  const client = isOnline() ? await Promise.race([loadSupabase(), sleep(5000).then(() => null)]) : null;
+  if (!client) { msg.queued = true; persist('messages'); outboxAdd('msg', row); renderChatMessages(); return showToast('Offline — pesan dikirim otomatis saat online'); }
   try {
-    const { data, error } = await client.from('qalbu_messages').insert([{ sender_wa: msg.sender_wa, sender_name: msg.sender_name, sender_avatar: '', room: msg.room, message_text: msg.message_text }]).select().single();
+    const { data, error } = await withTimeout(client.from('qalbu_messages').insert([row]).select().single(), 10000);
     if (error) throw error;
     addMessages([data]);
-  } catch (_) {
-    msg.pending = false;
+  } catch (e) {
+    if (e && e.code) { msg.pending = false; persist('messages'); renderChatMessages(); return showToast('Pesan ditolak server'); }
+    msg.queued = true;
     persist('messages');
+    outboxAdd('msg', row);
     renderChatMessages();
-    showToast('Gagal mengirim ke server');
+    showToast('Koneksi lemah — pesan dikirim otomatis nanti');
   }
 }
 
@@ -1104,8 +1249,11 @@ async function addEvent() {
   ['newEventDay', 'newEventTitle', 'newEventTime'].forEach((i) => { $(i).value = ''; });
   closeModal('modalAddEvent');
   showToast('Kegiatan tersimpan');
-  const client = await loadSupabase();
-  if (client) { try { await client.from('qalbu_events').insert([{ day_label, title, event_time, location: 'Komunitas', is_done: false }]); } catch (_) {} }
+  const erow = { day_label, title, event_time, location: 'Komunitas', is_done: false };
+  const client = isOnline() ? await Promise.race([loadSupabase(), sleep(5000).then(() => null)]) : null;
+  let okE = false;
+  if (client) { try { const r = await withTimeout(client.from('qalbu_events').insert([erow]), 10000); okE = !r.error; if (r.error && r.error.code) return; } catch (_) {} }
+  if (!okE) { outboxAdd('event', erow); showToast('Offline — agenda dikirim otomatis saat online'); }
 }
 
 /* Infaq */
@@ -1127,8 +1275,11 @@ async function addDonation() {
   $('donorAmount').value = '';
   $('donorNote').value = '';
   showToast('Infaq tercatat');
-  const client = await loadSupabase();
-  if (client) { try { await client.from('qalbu_donations').insert([{ donor_name, amount, note }]); } catch (_) {} }
+  const drow = { donor_name, amount, note };
+  const client = isOnline() ? await Promise.race([loadSupabase(), sleep(5000).then(() => null)]) : null;
+  let okD = false;
+  if (client) { try { const r = await withTimeout(client.from('qalbu_donations').insert([drow]), 10000); okD = !r.error; if (r.error && r.error.code) return; } catch (_) {} }
+  if (!okD) { outboxAdd('don', drow); showToast('Offline — infaq dikirim otomatis saat online'); }
 }
 
 /* Tasbih & zakat */
@@ -1151,16 +1302,16 @@ let hydrating = false;
 async function hydrateRemote() {
   if (hydrating || !state.user) return;
   hydrating = true;
-  const client = await loadSupabase();
+  const client = isOnline() ? await Promise.race([loadSupabase(), sleep(6000).then(() => null)]) : null;
   if (!client) { $('chatConnState').textContent = 'Offline'; hydrating = false; return; }
   const me = state.user.wa;
   try {
-    const [ev, us, msg, don] = await Promise.all([
+    const [ev, us, msg, don] = await withTimeout(Promise.all([
       client.from('qalbu_events').select('id, day_label, title, event_time, location, is_done, created_at').order('created_at', { ascending: false }).limit(30),
       client.from('qalbu_users').select('wa, full_name, avatar_url').limit(500),
       client.from('qalbu_messages').select('id, sender_wa, sender_name, room, message_text, created_at').or(`room.eq.komunitas,room.like.%${me}%`).order('created_at', { ascending: false }).limit(150),
       client.from('qalbu_donations').select('donor_name, amount, note, created_at').order('created_at', { ascending: false }).limit(50)
-    ]);
+    ]), 15000);
     if (ev.data) { state.events = ev.data; persist('events'); }
     if (us.data) { state.users = us.data.map((u) => ({ wa: normalizeWa(u.wa), full_name: u.full_name, avatar_url: u.avatar_url || '' })); persist('users'); }
     if (don.data) { state.donations = don.data; persist('donations'); }
@@ -1175,6 +1326,7 @@ async function hydrateRemote() {
     if (state.tab === 2) { renderChatRoster(); renderChatMessages(); }
     startRealtime();
     pullQuranPos();
+    flushOutbox();
   } catch (e) {
     $('chatConnState').textContent = 'Offline';
   }
@@ -1251,7 +1403,7 @@ function autoMarkTilawah() {
 async function pushQuranPos() {
   const last = store.get('quranLast', null);
   if (!state.user || !last || !last.page) return;
-  const client = await Promise.race([loadSupabase(), sleep(4000).then(() => null)]);
+  const client = isOnline() ? await Promise.race([loadSupabase(), sleep(4000).then(() => null)]) : null;
   if (!client) return store.set('quranDirty', true);
   try {
     const { error } = await client.from('qalbu_quran').upsert([{ user_wa: state.user.wa, last_page: last.page, last_surah: last.surah || '', updated_at: new Date(last.at || Date.now()).toISOString() }], { onConflict: 'user_wa' });
@@ -1277,7 +1429,6 @@ async function pullQuranPos() {
 const syncQuranSoon = debounce(() => { saveProgress(true); pushQuranPos(); }, 4000);
 window.addEventListener('qalbu:quranread', () => { autoMarkTilawah(); renderHabits(); syncQuranSoon(); });
 window.addEventListener('qalbu:quransave', () => { autoMarkTilawah(); saveProgress(true); pushQuranPos(); });
-window.addEventListener('online', () => { if (store.get('quranDirty', false)) pushQuranPos(); });
 
 
 let tahlilLoading = null;
@@ -1285,7 +1436,7 @@ async function openTahlil(kind) {
   if (!window.QalbuTahlil) {
     showLoading('Membuka…');
     try {
-      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=2.3').then(() => loadScript('./tahlil.js?v=2.3'));
+      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=2.4').then(() => loadScript('./tahlil.js?v=2.4'));
       await tahlilLoading;
     } catch (_) {
       tahlilLoading = null; hideLoading();
@@ -1327,7 +1478,7 @@ async function checkUpdate() {
     showToast(msg);
     updating = false;
   };
-  if (!remote) return finish('Tidak bisa memeriksa. Periksa koneksi internet.', 'err');
+  if (!remote) return finish(isOnline() ? 'Tidak bisa memeriksa. Periksa koneksi internet.' : 'Sedang offline. Aplikasi tetap bisa dipakai; periksa update saat online.', 'err');
   if (cmpVer(remote, APP_VERSION) <= 0) return finish(`Sudah versi terbaru (${APP_VERSION})`, 'ok');
   setUpdateMsg(`Versi ${remote} ditemukan (terpasang ${APP_VERSION}). Memperbarui…`, 'new');
   showToast(`Memperbarui ke versi ${remote}…`);
@@ -1359,6 +1510,7 @@ function bindEvents() {
     if (th) return openTahlil(th.dataset.tahlil);
     const del = t.closest('[data-delhabit]');
     if (del) { e.stopPropagation(); return deleteHabit(del.dataset.delhabit); }
+    if (t.closest('#btnQuranOffline')) return downloadQuranOffline();
     const ths = t.closest('[data-theme-set]');
     if (ths) { store.set('theme', ths.getAttribute('data-theme-set')); return applyTheme(ths.getAttribute('data-theme-set')); }
     const hb = t.closest('[data-habit]');
@@ -1440,6 +1592,8 @@ function boot() {
   syncWithNawa();
   startClock();
   fetchJadwal();
+  updateOfflineBar();
+  if (store.get('quranOffline', false) && $('btnQuranOffline')) { $('btnQuranOffline').textContent = 'Unduh ulang'; $('quranOffMsg').textContent = "Al-Qur'an tersimpan untuk offline ✓"; }
   setTimeout(() => {
     $('splashScreen').classList.add('hidden');
     if (state.user) { enterApplication(); guard(true); }

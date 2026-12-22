@@ -1,7 +1,7 @@
 {
   "name": "Qalbu App — Mutaba'ah, Al-Qur'an & Komunitas",
   "short_name": "Qalbu App",
-  "version": "2.3",
+  "version": "2.4",
   "description": "Mutaba'ah harian sesuai kalender Hijriah, Al-Qur'an mode mushaf, chat & agenda komunitas.",
   "start_url": "./index.html",
   "scope": "./",

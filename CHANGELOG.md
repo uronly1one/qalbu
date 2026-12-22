@@ -1,5 +1,13 @@
 # Changelog — Qalbu App
 
+## 2.4
+- Mode offline otomatis: terdeteksi sendiri, bar "Mode offline" muncul/hilang otomatis.
+- Service worker baru: seluruh aplikasi (Beranda, Amalan, Al-Qur'an, Tahlil, tema) tersimpan dan terbuka tanpa internet; sinyal lemah otomatis memakai simpanan.
+- Antrean kiriman: chat, agenda, infaq, progres amalan dan posisi Qur'an terkirim otomatis saat online lagi.
+- Jadwal sholat 7 hari ke depan tersimpan untuk offline.
+- Tombol "Unduh" di menu "!" untuk menyimpan font Al-Qur'an (604 halaman) agar bisa dibaca offline.
+- Tidak ada perubahan SQL.
+
 ## 2.3
 - Qalbu memakai proyek Supabase Nawa (tabel berawalan qalbu_), sehingga proyek Supabase Qalbu tidak diperlukan lagi.
 - database.sql dijalankan sekali di SQL Editor proyek Nawa (aman diulang, tabel Nawa tidak disentuh).

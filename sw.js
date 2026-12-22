@@ -1,11 +1,20 @@
-/* Qalbu App v2.3 — Service Worker. Hak cipta © 2026 Qalbu App (uronly1one). */
-const VERSION = '2.3';
+/* Qalbu App v2.4 — Service Worker (mode offline). Hak cipta © 2026 Qalbu App (uronly1one). */
+const VERSION = '2.4';
 const APP_CACHE = 'qalbu-app-' + VERSION;
-const QURAN_CACHE = 'qalbu-quran-v1'; // font & data mushaf (tetap tersimpan antar versi)
-const CORE = ['./', './index.html', './style.css?v=2.3', './app.js?v=2.3', './manifest.json', './icon.svg'];
+const QURAN_CACHE = 'qalbu-quran-v1'; // font Qur'an & library pihak ketiga (tetap tersimpan antar versi)
+const V = '?v=' + VERSION;
+// Semua file yang dibutuhkan agar aplikasi (termasuk Qur'an & Tahlil) bisa dibuka tanpa internet
+const CORE = ['./', './index.html', './style.css' + V, './app.js' + V, './manifest.json', './icon.svg'];
+const LAZY = ['./page-flip.js?v=2.0.7', './mushaf-data.js?v=2.1', './quran.js?v=2.1', './tahlil-data.js' + V, './tahlil.js' + V];
+const NET_TIMEOUT = 3500; // sinyal lemah: setelah ini pakai simpanan
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(APP_CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(APP_CACHE);
+    await c.addAll(CORE);
+    await Promise.all(LAZY.map((u) => c.add(u).catch(() => {}))); // gagal satu tidak membatalkan pemasangan
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {
@@ -22,11 +31,22 @@ function cacheFirst(req, cacheName) {
   })));
 }
 
-function networkFirst(req) {
-  return fetch(req).then((res) => {
-    if (res && res.ok) { const copy = res.clone(); caches.open(APP_CACHE).then((c) => c.put(req, copy)); }
-    return res;
-  }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')));
+// Jaringan dulu (maks. NET_TIMEOUT), lalu simpanan. Cocok untuk index.html & manifest.
+function networkFirst(req, fallbackUrl) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const fromCache = () => caches.open(APP_CACHE).then((c) => c.match(req, { ignoreSearch: true }))
+      .then((hit) => hit || (fallbackUrl ? caches.match(fallbackUrl) : undefined));
+    const timer = setTimeout(() => { fromCache().then((hit) => { if (hit && !settled) { settled = true; resolve(hit); } }); }, NET_TIMEOUT);
+    fetch(req).then((res) => {
+      clearTimeout(timer);
+      if (res && res.ok) { const copy = res.clone(); caches.open(APP_CACHE).then((c) => c.put(req, copy)); }
+      if (!settled) { settled = true; resolve(res); }
+    }).catch(() => {
+      clearTimeout(timer);
+      fromCache().then((hit) => { if (!settled) { settled = true; resolve(hit || new Response('Offline', { status: 503, statusText: 'Offline' })); } });
+    });
+  });
 }
 
 self.addEventListener('fetch', (e) => {
@@ -34,19 +54,25 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Font & data mushaf: simpan permanen (cache-first)
-  if (/quran-qcf4@/.test(url.pathname) || /\/(mushaf-data|page-flip|quran)\.js$/.test(url.pathname)) {
-    e.respondWith(cacheFirst(req, QURAN_CACHE));
+  // Font Qur'an (QCF4), library berversi & font web: simpan permanen
+  if (/quran-qcf4@/.test(url.pathname) || /@supabase\/supabase-js@/.test(url.pathname) ||
+      url.hostname === 'fonts.gstatic.com' || url.hostname === 'fonts.googleapis.com') {
+    e.respondWith(cacheFirst(req, QURAN_CACHE).catch(() => new Response('', { status: 504 })));
     return;
   }
-  // Library & font pihak ketiga yang berversi: cache-first
-  if (url.hostname === 'fonts.gstatic.com' || url.hostname === 'fonts.googleapis.com' || /@supabase\/supabase-js@/.test(url.pathname)) {
-    e.respondWith(cacheFirst(req, APP_CACHE));
+  if (url.origin !== self.location.origin) return; // Supabase, jadwal sholat, dll.: langsung ke jaringan
+
+  // Pemeriksaan versi: harus jaringan asli, jangan dijawab dari simpanan
+  if (url.searchParams.has('ts')) return;
+
+  // File berversi (?v=): URL-nya sudah menjadi kunci versi → simpanan dulu (cepat & offline)
+  if (url.searchParams.has('v')) {
+    e.respondWith(caches.open(APP_CACHE).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res && res.ok) c.put(req, res.clone());
+      return res;
+    }).catch(() => c.match(req, { ignoreSearch: true }).then((h) => h || new Response('Offline', { status: 503 }))))));
     return;
   }
-  // File aplikasi sendiri: jaringan dulu, cadangan cache (offline)
-  if (url.origin === self.location.origin) {
-    e.respondWith(networkFirst(req));
-  }
-  // Supabase, API jadwal sholat, dll. tidak di-cache
+  // Halaman & manifest: jaringan dulu, cadangan simpanan
+  e.respondWith(networkFirst(req, './index.html'));
 });
