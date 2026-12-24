@@ -1,5 +1,10 @@
 # Changelog — Qalbu App
 
+## 2.6
+- Perbaikan unduhan Al-Qur'an offline yang macet: hanya 48 berkas font (±36 MB) yang diunduh, bukan 605.
+- Unduhan bisa dilanjutkan (berkas yang sudah tersimpan dilewati) dan menampilkan jumlah MB.
+- Tidak ada perubahan SQL.
+
 ## 2.5
 - Perbaikan mode offline: Qalbu yang dibuka dari Nawa saat tanpa internet tidak lagi menampilkan tulisan "Offline" kosong.
 - Simpanan offline diperiksa dan diisi ulang otomatis setiap kali dibuka saat online.

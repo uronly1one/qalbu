@@ -1,5 +1,5 @@
-/* Qalbu App v2.5 — Service Worker (mode offline). Hak cipta © 2026 Qalbu App (uronly1one). */
-const VERSION = '2.5';
+/* Qalbu App v2.6 — Service Worker (mode offline). Hak cipta © 2026 Qalbu App (uronly1one). */
+const VERSION = '2.6';
 const APP_CACHE = 'qalbu-app-' + VERSION;
 const QURAN_CACHE = 'qalbu-quran-v1'; // font Qur'an & library pihak ketiga (tetap tersimpan antar versi)
 const V = '?v=' + VERSION;

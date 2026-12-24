@@ -1,10 +1,10 @@
 /*!
- * Qalbu App v2.5
+ * Qalbu App v2.6
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  */
 'use strict';
 
-const APP_VERSION = '2.5';
+const APP_VERSION = '2.6';
 const SUPABASE_URL = 'https://xtopjgxpcuzllzggnhny.supabase.co'; // v2.3: memakai proyek Supabase Nawa (tabel qalbu_*)
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0b3BqZ3hwY3V6bGx6Z2duaG55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTMwNjYsImV4cCI6MjExMTI4OTA2Nn0.M-l4JppxPgOfN7uYprjgElsz5eCt6sxode_jbMKYJhs';
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
@@ -171,29 +171,36 @@ async function downloadQuranOffline() {
   if (!btn || btn.disabled) return;
   if (!isOnline()) return showToast('Perlu internet untuk mengunduh');
   const bases = ['https://cdn.jsdelivr.net/npm/quran-qcf4@1.1.0/fonts-woff2/', 'https://unpkg.com/quran-qcf4@1.1.0/fonts-woff2/'];
+  // Mushaf memakai 47 font (bukan 604) + 1 font basmalah = 48 berkas, ±36 MB
   const files = ['QCF4_QBSML.woff2'];
-  for (let i = 1; i <= 604; i++) files.push(`QCF4_Hafs_${String(i).padStart(2, '0')}_W.woff2`);
+  for (let i = 1; i <= 47; i++) files.push(`QCF4_Hafs_${String(i).padStart(2, '0')}_W.woff2`);
   btn.disabled = true;
-  let done = 0, fail = 0, idx = 0;
-  const upd = () => { msg.textContent = `Mengunduh Al-Qur'an… ${done}/${files.length}`; btn.textContent = `${Math.round(done * 100 / files.length)}%`; };
+  let done = 0, idx = 0, bytes = 0;
+  const failed = [];
+  const upd = () => { msg.textContent = `Mengunduh Al-Qur'an… ${done}/${files.length} • ${(bytes / 1048576).toFixed(1)} MB`; btn.textContent = `${Math.round(done * 100 / files.length)}%`; };
   upd();
+  const have = async (f) => { try { return !!(await caches.match(bases[0] + f)) || !!(await caches.match(bases[1] + f)); } catch (_) { return false; } };
   const worker = async () => {
     while (idx < files.length) {
       const f = files[idx++];
+      if (await have(f)) { done++; upd(); continue; } // sudah tersimpan: lewati (bisa dilanjutkan)
       let ok = false;
-      for (const b of bases) {
-        try { const r = await withTimeout(fetch(b + f), 20000); if (r.ok) { await r.arrayBuffer(); ok = true; break; } } catch (_) {}
-        if (!isOnline()) break;
+      for (let round = 0; round < 2 && !ok && isOnline(); round++) {
+        for (const b of bases) {
+          try {
+            const r = await withTimeout(fetch(b + f), 90000);
+            if (r.ok) { bytes += (await r.arrayBuffer()).byteLength; ok = true; break; }
+          } catch (_) {}
+        }
       }
-      if (ok) done++; else fail++;
-      if (((done + fail) % 6) === 0) upd();
-      if (!isOnline()) { idx = files.length; }
+      if (ok) done++; else failed.push(f);
+      upd();
     }
   };
-  await Promise.all([worker(), worker(), worker(), worker()]);
+  await Promise.all([worker(), worker(), worker()]);
   btn.disabled = false;
   if (done === files.length) { store.set('quranOffline', true); msg.textContent = "Al-Qur'an tersimpan untuk offline ✓"; btn.textContent = 'Unduh ulang'; showToast("Al-Qur'an siap dibaca offline ✓"); }
-  else { msg.textContent = `Terunduh ${done}/${files.length}. Ketuk lagi untuk melanjutkan.`; btn.textContent = 'Lanjutkan'; }
+  else { msg.textContent = `Terunduh ${done}/${files.length}${isOnline() ? '' : ' (koneksi putus)'}. Ketuk lanjutkan.`; btn.textContent = 'Lanjutkan'; }
 }
 
 /* =========================================================
@@ -1450,7 +1457,7 @@ async function openTahlil(kind) {
   if (!window.QalbuTahlil) {
     showLoading('Membuka…');
     try {
-      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=2.5').then(() => loadScript('./tahlil.js?v=2.5'));
+      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=2.6').then(() => loadScript('./tahlil.js?v=2.6'));
       await tahlilLoading;
     } catch (_) {
       tahlilLoading = null; hideLoading();
