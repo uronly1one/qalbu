@@ -1,10 +1,10 @@
 /*!
- * Qalbu App v2.4
+ * Qalbu App v2.5
  * Hak cipta © 2026 Qalbu App (uronly1one). Seluruh hak dilindungi.
  */
 'use strict';
 
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.5';
 const SUPABASE_URL = 'https://xtopjgxpcuzllzggnhny.supabase.co'; // v2.3: memakai proyek Supabase Nawa (tabel qalbu_*)
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0b3BqZ3hwY3V6bGx6Z2duaG55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTMwNjYsImV4cCI6MjExMTI4OTA2Nn0.M-l4JppxPgOfN7uYprjgElsz5eCt6sxode_jbMKYJhs';
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
@@ -149,6 +149,20 @@ async function goOnline() {
 }
 window.addEventListener('offline', goOffline);
 window.addEventListener('online', goOnline);
+
+async function checkOfflineReady() {
+  const el = document.getElementById('offReady');
+  if (!el) return;
+  let ok = false;
+  try {
+    const need = ['./index.html', './app.js?v=' + APP_VERSION, './style.css?v=' + APP_VERSION];
+    const hits = await Promise.all(need.map((u) => caches.match(u, { ignoreVary: true })));
+    ok = hits.every(Boolean) && !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+  } catch (_) {}
+  el.textContent = ok ? '✓ Aplikasi siap dipakai offline' : '⚠ Belum siap offline — tetap online sebentar, lalu buka ulang';
+  el.className = 'off-ready ' + (ok ? 'ok' : 'no');
+}
+window.addEventListener('online', () => { try { navigator.serviceWorker.ready.then((r) => r.active && r.active.postMessage('ensure')); } catch (_) {} setTimeout(checkOfflineReady, 3000); });
 
 /* Unduh seluruh font Al-Qur'an agar bisa dibaca tanpa internet (sekali saja) */
 async function downloadQuranOffline() {
@@ -1436,7 +1450,7 @@ async function openTahlil(kind) {
   if (!window.QalbuTahlil) {
     showLoading('Membuka…');
     try {
-      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=2.4').then(() => loadScript('./tahlil.js?v=2.4'));
+      tahlilLoading = tahlilLoading || loadScript('./tahlil-data.js?v=2.5').then(() => loadScript('./tahlil.js?v=2.5'));
       await tahlilLoading;
     } catch (_) {
       tahlilLoading = null; hideLoading();
@@ -1601,7 +1615,12 @@ function boot() {
   }, 750);
   setTimeout(() => loadSupabase(), 300);
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      // v2.5: pastikan semua file tersimpan untuk offline, lalu tampilkan statusnya
+      navigator.serviceWorker.ready.then((r) => { if (r.active && isOnline()) r.active.postMessage('ensure'); }).catch(() => {});
+      setTimeout(checkOfflineReady, 2500);
+    });
   }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

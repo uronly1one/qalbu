@@ -1515,3 +1515,5 @@ html, body {
 .off-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--sage-100); border-radius: 14px; padding: 8px 8px 8px 12px; font-size: 11.5px; font-weight: 700; color: var(--sage-800); }
 .off-btn { border: 0; border-radius: 999px; padding: 8px 14px; background: var(--sage-700); color: #fff; font-family: inherit; font-weight: 800; font-size: 12px; cursor: pointer; min-width: 74px; }
 .off-btn:disabled { opacity: .7; }
+.off-ready { font-size: 11.5px; font-weight: 800; margin: 0 0 6px; }
+.off-ready.ok { color: #2e7d4f; } .off-ready.no { color: #b45309; }

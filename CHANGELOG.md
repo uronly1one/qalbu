@@ -1,5 +1,11 @@
 # Changelog — Qalbu App
 
+## 2.5
+- Perbaikan mode offline: Qalbu yang dibuka dari Nawa saat tanpa internet tidak lagi menampilkan tulisan "Offline" kosong.
+- Simpanan offline diperiksa dan diisi ulang otomatis setiap kali dibuka saat online.
+- Halaman cadangan yang jelas bila simpanan belum ada; status "siap offline" ditampilkan di menu "!".
+- Tidak ada perubahan SQL.
+
 ## 2.4
 - Mode offline otomatis: terdeteksi sendiri, bar "Mode offline" muncul/hilang otomatis.
 - Service worker baru: seluruh aplikasi (Beranda, Amalan, Al-Qur'an, Tahlil, tema) tersimpan dan terbuka tanpa internet; sinyal lemah otomatis memakai simpanan.
